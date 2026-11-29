@@ -24,7 +24,6 @@ howToHelp:
   - label: "Denver Health"
     url: "https://www.denverhealth.org/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the KFYR story"
     url: "https://www.kfyrtv.com/2026/11/24/its-good-live-again-smile-again-wild-west-widows-bring-joy-laughter-women/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

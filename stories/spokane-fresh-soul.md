@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the KHQ story"
     url: "https://www.khq.com/news/fresh-soul-gives-out-1-000-meals-and-150-000-for-thanksgiving/article_13b47726-381a-4e08-abe6-0d5a8e0602fd.html"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

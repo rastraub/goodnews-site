@@ -24,8 +24,7 @@ howToHelp:
   - label: "Read the Alaska Public Media story"
     url: "https://alaskapublic.org/news/anchorage/2026-11-25/she-knows-what-its-like-to-be-hungry-now-she-feeds-hundreds-in-anchorage-every-thanksgiving"
     kind: learn
-featured: true
-top5: 1
+featured: false
 cheers: 0
 draft: false
 editorApproved: true

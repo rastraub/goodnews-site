@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the KKTV story"
     url: "https://www.kktv.com/2026/11/27/colorado-researchers-use-drones-study-black-footed-ferrets-after-release/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true
