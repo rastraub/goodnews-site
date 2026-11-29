@@ -66,6 +66,14 @@ import { SMARTNEWS_DESCRIPTION, feedCatalog, renderRss, renderSmartNews, storyHt
 import { currentHelp, followUpEntries, FOLLOW_UPS_PATH, renderFollowUpsRss, storyContentDate } from "../lib/follow-ups";
 import { feedImageReport } from "../lib/feed-image";
 import { largeJpegPath, storyThumbPath } from "../lib/images";
+import {
+  ENFORCE_FROM,
+  REUSE_WINDOW_DAYS,
+  hashStoryImages,
+  normalizeImageCreditUrl,
+  photoReuseViolations,
+  type PhotoReuseStory,
+} from "../lib/photo-reuse";
 import { citySlug } from "../lib/cities";
 import { formatCityReport } from "../lib/city-report";
 import {
@@ -2504,6 +2512,185 @@ function assertWorldKindnessDay() {
   );
 }
 
+function photoStory(
+  partial: Partial<PhotoReuseStory> & Pick<PhotoReuseStory, "slug" | "date" | "imageCreditUrl">,
+): PhotoReuseStory {
+  return {
+    image: `/images/stories/${partial.slug}.webp`,
+    ...partial,
+  };
+}
+
+function assertPhotoReuseRules() {
+  const credit = "https://commons.wikimedia.org/wiki/File:Red_Panda.jpg";
+  const within = photoReuseViolations([
+    photoStory({ slug: "newer", date: "2026-12-02", imageCreditUrl: credit }),
+    photoStory({ slug: "older", date: "2026-11-20", imageCreditUrl: credit }),
+  ]);
+  if (
+    within.length !== 1 ||
+    within[0].slug !== "newer" ||
+    within[0].otherSlug !== "older" ||
+    !within[0].message.includes(credit) ||
+    !within[0].message.includes("Find a different, story-specific photo") ||
+    !within[0].message.includes("ADDING_STORIES.md")
+  ) {
+    throw new Error("Reuse inside 90 days should fail and name both slugs, the credit URL, and a different photo.");
+  }
+
+  const reason = "Follow-up on the same named red panda.";
+  const excused = photoReuseViolations([
+    photoStory({ slug: "newer", date: "2026-12-02", imageCreditUrl: credit, imageReuseReason: reason }),
+    photoStory({ slug: "older", date: "2026-11-20", imageCreditUrl: credit }),
+  ]);
+  if (excused.length) throw new Error("imageReuseReason should allow a real reuse.");
+  const half = photoReuseViolations([
+    photoStory({ slug: "newer", date: "2026-12-05", imageCreditUrl: credit, imageReuseReason: reason }),
+    photoStory({ slug: "also-new", date: "2026-12-04", imageCreditUrl: credit }),
+  ]);
+  if (half.length !== 1 || half[0].slug !== "also-new" || half[0].otherSlug !== "newer") {
+    throw new Error("imageReuseReason only excuses the story that sets it.");
+  }
+  const shortReason = photoReuseViolations([
+    photoStory({ slug: "newer", date: "2026-12-02", imageCreditUrl: credit, imageReuseReason: "too short" }),
+    photoStory({ slug: "older", date: "2026-11-20", imageCreditUrl: credit }),
+  ]);
+  if (shortReason.length !== 1) throw new Error("A short imageReuseReason should not excuse a reuse.");
+
+  const legacy = photoReuseViolations([
+    photoStory({ slug: "left", date: "2026-11-28", imageCreditUrl: credit }),
+    photoStory({ slug: "right", date: "2026-11-26", imageCreditUrl: credit }),
+  ]);
+  if (legacy.length) throw new Error("Stories before ENFORCE_FROM should not fail.");
+  const mixed = photoReuseViolations([
+    photoStory({ slug: "legacy", date: "2026-11-30", imageCreditUrl: credit }),
+    photoStory({ slug: "enforced", date: ENFORCE_FROM, imageCreditUrl: credit }),
+  ]);
+  if (mixed.length !== 1 || mixed[0].slug !== "enforced" || mixed[0].otherSlug !== "legacy") {
+    throw new Error("A story on ENFORCE_FROM should fail against a recent photo. The older story stays grandfathered.");
+  }
+
+  const stale = photoReuseViolations([
+    photoStory({ slug: "newer", date: "2026-12-01", imageCreditUrl: credit }),
+    photoStory({ slug: "ancient", date: "2026-08-01", imageCreditUrl: credit }),
+  ]);
+  if (stale.length) throw new Error("Reuse older than 90 days should pass.");
+  const onTheLine = photoReuseViolations([
+    photoStory({ slug: "newer", date: "2026-12-01", imageCreditUrl: credit }),
+    photoStory({ slug: "edge", date: "2026-09-02", imageCreditUrl: credit }),
+  ]);
+  if (onTheLine.length !== 1 || onTheLine[0].otherSlug !== "edge") {
+    throw new Error("A photo from exactly 90 days earlier should fail.");
+  }
+  const pastTheLine = photoReuseViolations([
+    photoStory({ slug: "newer", date: "2026-12-01", imageCreditUrl: credit }),
+    photoStory({ slug: "past", date: "2026-09-01", imageCreditUrl: credit }),
+  ]);
+  if (pastTheLine.length) throw new Error("A photo from 91 days earlier should pass.");
+  const later = photoReuseViolations([
+    photoStory({ slug: "early", date: "2026-12-01", imageCreditUrl: credit }),
+    photoStory({ slug: "much-later", date: "2027-06-01", imageCreditUrl: credit }),
+  ]);
+  if (later.length !== 1 || later[0].slug !== "early" || later[0].otherSlug !== "much-later") {
+    throw new Error("A later story should fail the earlier one even when it is more than 90 days ahead.");
+  }
+
+  const variants = [
+    "https://commons.wikimedia.org/wiki/File:Red_Panda.jpg",
+    "https://commons.wikimedia.org/wiki/File:Red%20Panda.jpg",
+    "https://commons.wikimedia.org/wiki/File:red panda.jpg?download",
+    "https://commons.wikimedia.org/wiki/File%3ARed_Panda.jpg#file",
+  ];
+  const keys = new Set(variants.map((url) => normalizeImageCreditUrl(url)));
+  if (keys.size !== 1) {
+    throw new Error(`URL-encoding variants should be one photo. Got ${[...keys].join(" | ")}`);
+  }
+  const galapagos = [
+    "https://commons.wikimedia.org/wiki/File:Green%20Sea%20Turtle%20Swimming%20in%20the%20Gal%C3%A1pagos.jpg",
+    "https://commons.wikimedia.org/wiki/File:Green_Sea_Turtle_Swimming_in_the_Galápagos.jpg",
+  ];
+  if (normalizeImageCreditUrl(galapagos[0]) !== normalizeImageCreditUrl(galapagos[1])) {
+    throw new Error("A percent-encoded accent and the same character should be one photo.");
+  }
+  const encoded = photoReuseViolations([
+    photoStory({ slug: "encoded", date: "2026-12-02", imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Red%20Panda.jpg" }),
+    photoStory({
+      slug: "underscores",
+      date: "2026-12-01",
+      imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Red_Panda.jpg?oldid=1",
+    }),
+  ]);
+  if (
+    encoded.length !== 2 ||
+    !encoded.some((item) => item.slug === "encoded" && item.otherSlug === "underscores" && item.message.includes("Red%20Panda.jpg"))
+  ) {
+    throw new Error("URL-encoding variants should be treated as the same photo.");
+  }
+
+  const distinct = photoReuseViolations([
+    photoStory({ slug: "one", date: "2026-12-02", imageCreditUrl: credit }),
+    photoStory({ slug: "two", date: "2026-12-02", imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Other_animal.jpg" }),
+  ]);
+  if (distinct.length) throw new Error("Different photos should not be treated as a reuse.");
+
+  const hashes = new Map<string, string>([
+    ["/images/stories/alpha.webp", "same-hash"],
+    ["/images/stories/beta.webp", "same-hash"],
+    ["/images/stories/gamma.webp", "other-hash"],
+  ]);
+  const bytes = photoReuseViolations(
+    [
+      photoStory({
+        slug: "alpha",
+        date: "2026-12-03",
+        image: "/images/stories/alpha.webp",
+        imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Alpha.jpg",
+      }),
+      photoStory({
+        slug: "beta",
+        date: "2026-12-03",
+        image: "/images/stories/beta.webp",
+        imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Beta.jpg",
+      }),
+      photoStory({
+        slug: "gamma",
+        date: "2026-12-03",
+        image: "/images/stories/gamma.webp",
+        imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Gamma.jpg",
+      }),
+    ],
+    { imageHashes: hashes },
+  );
+  if (bytes.length !== 2 || !bytes.every((item) => item.message.includes("byte-identical"))) {
+    throw new Error("Byte-identical images should fail only the stories that share a file.");
+  }
+
+  const tooShort = storySchema.safeParse(minimalStory({ state: "OH", imageReuseReason: "Named animal o" }));
+  if (tooShort.success) throw new Error("imageReuseReason shorter than 15 characters should fail.");
+  const blank = storySchema.safeParse(minimalStory({ state: "OH", imageReuseReason: "               " }));
+  if (blank.success) throw new Error("A blank imageReuseReason should fail.");
+  const accepted = storySchema.safeParse(minimalStory({ state: "OH", imageReuseReason: "  Named animal ok  " }));
+  if (!accepted.success || accepted.data.imageReuseReason !== "Named animal ok") {
+    throw new Error("A 15-character imageReuseReason should pass and be trimmed.");
+  }
+  const omitted = storySchema.safeParse(minimalStory({ state: "OH" }));
+  if (!omitted.success || omitted.data.imageReuseReason !== undefined) {
+    throw new Error("imageReuseReason should stay optional.");
+  }
+}
+
+function assertFreshPhotos(stories: Story[]) {
+  assertPhotoReuseRules();
+  const hashes = hashStoryImages(stories, path.join(process.cwd(), "public"));
+  const violations = photoReuseViolations(stories, { imageHashes: hashes });
+  if (violations.length) {
+    throw new Error(`Photo reuse:\n- ${violations.map((item) => item.message).join("\n- ")}`);
+  }
+  console.log(
+    `Fresh photos: a story dated ${ENFORCE_FROM} or later cannot reuse a photo from the previous ${REUSE_WINDOW_DAYS} days.`,
+  );
+}
+
 function assertImageVariants() {
   const versioned = "/images/stories/pony-v2.webp";
   if (storyThumbPath(versioned) !== "/images/stories/pony-v2-sm.webp") {
@@ -4570,6 +4757,7 @@ async function main() {
   assertListenText();
   assertVeteransDayHub();
   assertSchemaRejectsGarbage();
+  assertFreshPhotos(stories);
   assertCountryRules();
   assertGoodNewsMap();
   assertWorldSpotlight();

@@ -14,6 +14,7 @@ Open [http://localhost:3000](http://localhost:3000).
 ```bash
 npm run validate-stories   # check story files and the rename rule
 npm run credited-outlets-report   # CSV of newsrooms credited in published stories
+npm run photo-reuse-report   # groups of stories that share a photo
 npm run giving-tuesday-coverage   # states still missing a Giving Tuesday pick
 npm run calendar-coverage   # observances in the next 60 days with fewer than 2 stories
 npm run lint

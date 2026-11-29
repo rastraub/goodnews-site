@@ -85,6 +85,7 @@ correction: "Optional. If set, it shows on the story and the corrections page."
 | `imageLicense` | yes | Short license name. |
 | `imageLicenseUrl` | yes | Link to the license. |
 | `imageTreatment` | no | `none` (default) or `warm` (a light sepia, used for diner photos). |
+| `imageReuseReason` | no | Why this story reuses a photo. At least 15 characters. Leave it off unless the reuse is specific, such as a follow-up on the same named animal. See Photos must be fresh. |
 | `howToHelp` | yes | At least one link. `kind` is `donate`, `volunteer`, `thank`, or `learn`. |
 | `featured` | no | `true` makes it eligible to be the story of the day. The newest featured story wins. |
 | `top5` | no | Rank `1` through `5`. Each number can be used once. |
@@ -215,6 +216,18 @@ Listing pages are paginated and cards use the thumbnail through `srcSet`, so a l
 
 The photo has to evoke the story's emotion and its subject. Prefer people, animals, or action. Do not use a generic empty building, an empty gym, an empty classroom, an empty pool, a vacant playground, a vacant street, or a plain exterior for a story about a person, an animal, or something that happened. Prefer a relevant scene over a literal picture of the town, the campus, or the building where it took place. A pep rally should look like a crowd celebrating, not an empty gym in another state. A swim lesson should show people in the water, not a pool under construction. A mural should show the art or someone painting, not a highway. A trail story should show a hiker or the woods, not a sign by itself. Skip product shots on a white background, parked vehicles with nobody in them, and generic signage. If the photo is not the actual scene, the caption has to include the words "Illustrative photo". Do not use a copyrighted news photo of the real people, and do not use a photo with an identifiable child's face.
 
+### Photos must be fresh
+
+Each story needs its own photo. Before you choose one, search the repo for the `imageCreditUrl` and run:
+
+```bash
+npm run photo-reuse-report -- --since YYYY-MM-DD
+```
+
+Use the date 90 days before the story. Do not reuse a photo another story used in those 90 days. Spacing, underscores, and URL encoding do not make it a different photo, and the same file under a different URL still counts. Prefer a photo of this story's people, animals, or place.
+
+`npm run validate-stories` fails a story dated 2026-12-01 or later when the photo matches another story from the previous 90 days, or any later story. The error names both slugs. Pick a different photo. Set `imageReuseReason` only when the reuse is specific and you can say why in one sentence of at least 15 characters, such as a follow-up on the same named animal. Leave the field off otherwise.
+
 Feeds, `og:image`, and the NewsArticle image prefer a sibling JPEG, `pony-1600.jpg` (about 1600px wide, 16:9 or 4:3, roughly 200 to 400 KB). The morning job does not have to create it. If the file is missing, the build still passes and those slots use the WebP.
 
 When you want the JPEG, run:
@@ -230,7 +243,7 @@ The script reads `imageCreditUrl`. It downloads a larger copy only from Wikimedi
 A morning batch is new story files. Verify each one, then rotate the homepage so the freshest news is what people see first.
 
 1. Open the source article and confirm the URL, the date, and the facts you plan to summarize. Reputable newsrooms only, including a reputable desk outside the United States. Skip politics, tragedy-with-a-silver-lining framing, and anything already in `stories/`. For `health-tech`, also follow the rules in the next section. Aim for the mix in "Stories outside the United States": about one in four of a large batch from outside the United States, across more than one region, and only when the reporting is strong enough.
-2. Add `stories/some-new-slug.md`, the full WebP, and the `-sm` thumbnail. Choose the photo with the rule in Photos: it has to evoke the story's emotion and subject (people, animals, or action), not a generic empty building, and a relevant scene is better than a literal location. Write an original summary of at least 40 words. Do not paste the article. Set `tags` to two, three, four, or five slugs from `lib/tags.ts`. Read that file and reuse a label people already search. Do not coin a near-duplicate (`dog` next to `dogs`) or a tag that only this story would ever use. If the story truly needs a new label, add it to `lib/tags.ts` with a title and intro before you tag the story. Put the tags in the new story's front matter. Do not add them to `data/story-enrichment.json`. That file is the backfill for stories published before tags existed. Front matter wins if both places set tags, which is why new stories should carry their own.
+2. Add `stories/some-new-slug.md`, the full WebP, and the `-sm` thumbnail. Choose the photo with the rule in Photos: it has to evoke the story's emotion and subject (people, animals, or action), not a generic empty building, and a relevant scene is better than a literal location. Before you keep it, search the repo for its `imageCreditUrl` and follow Photos must be fresh. A photo another story used in the last 90 days fails the build. Write an original summary of at least 40 words. Do not paste the article. Set `tags` to two, three, four, or five slugs from `lib/tags.ts`. Read that file and reuse a label people already search. Do not coin a near-duplicate (`dog` next to `dogs`) or a tag that only this story would ever use. If the story truly needs a new label, add it to `lib/tags.ts` with a title and intro before you tag the story. Put the tags in the new story's front matter. Do not add them to `data/story-enrichment.json`. That file is the backfill for stories published before tags existed. Front matter wins if both places set tags, which is why new stories should carry their own.
 3. Set `cheers: 0` on every new story. Do not invent a cheer count.
 4. Set `editorApproved: true` and `draft: false` only after that check. Until then, keep `draft: true`.
 5. Rotate the homepage. Ranks live in front matter. Each `top5` number can be used only once.
