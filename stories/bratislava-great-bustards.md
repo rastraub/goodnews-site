@@ -26,7 +26,6 @@ howToHelp:
     url: "https://www.birdlife.org/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "BirdLife reported on November 27, 2026, that counters in western Slovakia found 638 great bustards at a protected place called Sysľovské polia, near Bratislava. That is the most counted there since 1973. The bird is endangered. About thirty years ago only 129 were left along the border of Slovakia, Hungary, and Austria, and from 2006 to 2015 none nested in Slovakia. In 2017 conservationists restored the first hectare of grassland. Farmers now grow rapeseed, alfalfa, and peas that give the birds food and cover. About ten females have been nesting there in recent years. The fields are also a winter refuge for bustards from Austria and western Hungary."
 kidQuestions:
