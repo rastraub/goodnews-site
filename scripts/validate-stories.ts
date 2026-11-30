@@ -258,6 +258,7 @@ import {
 import { badgeEmbedHtml, embedDocumentForSlug, embedScriptSource, iframeSnippet, renderEmbedDocument, storyShareLines } from "../lib/partner-kit";
 import { newsBreakJsonLd } from "../lib/seo";
 import { newsBreakBanner, siteConfig, socialLinks } from "../site.config";
+import { LLMS_FULL_BYTE_CAP, renderLlmsFullTxt, renderLlmsTxt } from "../lib/llms";
 
 const REQUIRED_SOURCES = [
   "https://www.ideastream.org/health/2026-10-06/mane-attraction-therapy-pony-brings-smiles-and-healing-to-local-hospitals",
@@ -4563,6 +4564,108 @@ function assertTableTalk() {
   );
 }
 
+function assertLlms() {
+  const text = renderLlmsTxt();
+  if (!text.startsWith(`# ${siteConfig.name}\n`)) throw new Error("llms.txt should start with the site name.");
+  const quotes = text.split("\n").filter((line) => line.startsWith("> "));
+  if (quotes.length !== 1) throw new Error("llms.txt summary should be one paragraph.");
+  for (const heading of ["## Latest", "## Classroom & families", "## About & standards", "## Feeds"]) {
+    if (!text.includes(`${heading}\n`)) throw new Error(`llms.txt is missing ${heading}.`);
+  }
+  for (const path of [
+    "/",
+    "/kids",
+    "/heroes",
+    "/first-responders-day",
+    "/world",
+    "/local",
+    "/map",
+    "/topics",
+    "/about",
+    "/editorial-standards",
+    "/corrections",
+    "/sources",
+    "/contact",
+    "/rss.xml",
+    "/atom.xml",
+    "/sitemap.xml",
+    "/news-sitemap.xml",
+    "/llms-full.txt",
+    "/classroom",
+    "/kids/print",
+    "/morning-announcements",
+    "/kindness-ambassadors",
+  ]) {
+    const url = path === "/" ? siteConfig.url : `${siteConfig.url}${path}`;
+    if (!text.includes(url)) throw new Error(`llms.txt should link ${path}.`);
+  }
+  const week = getPublishedWeeks().at(-1);
+  if (week && !text.includes(absoluteUrl(week.path))) throw new Error("llms.txt should link the current week.");
+  const packs = getClassroomPacks();
+  for (const pack of packs.slice(-4)) {
+    if (!text.includes(absoluteUrl(pack.path))) throw new Error(`llms.txt should link ${pack.path}.`);
+  }
+  if (getPublishedExplainers().length && !text.includes(absoluteUrl("/explainers"))) {
+    throw new Error("llms.txt should link explainers when they exist.");
+  }
+  for (const match of text.matchAll(/\]\((https:\/\/[^)]+)\)/g)) {
+    const url = match[1] ?? "";
+    if (!url.startsWith(`${siteConfig.url}/`) && url !== siteConfig.url) {
+      throw new Error(`llms.txt should only link this site, not ${url}.`);
+    }
+  }
+  const full = renderLlmsFullTxt();
+  if (Buffer.byteLength(full, "utf8") > LLMS_FULL_BYTE_CAP) throw new Error("llms-full.txt is over 300 KB.");
+  if (!full.startsWith(`# ${siteConfig.name}\n`)) throw new Error("llms-full.txt should start with the site name.");
+  const today = mountainDay();
+  const start = addDays(today, -6);
+  const recent = getPublishedStories().filter((story) => story.date >= start && story.date <= today);
+  const sample = recent[0];
+  if (sample && !full.includes(absoluteUrl(`/story/${sample.slug}`))) {
+    throw new Error("llms-full.txt should include a story from the last 7 days.");
+  }
+  if (sample && !full.includes(sample.dek.replace(/\s+/g, " ").trim().slice(0, 80))) {
+    throw new Error("llms-full.txt should use the story summary already on the file.");
+  }
+  const currentPack = packs.at(-1);
+  if (currentPack && !full.includes("## Current classroom pack")) {
+    throw new Error("llms-full.txt should include the current classroom pack.");
+  }
+  if (currentPack && !full.includes(absoluteUrl(currentPack.path))) {
+    throw new Error("llms-full.txt should link the current classroom pack.");
+  }
+
+  const weekPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/week/[start]/page.tsx"), "utf8");
+  const packPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/week/[start]/page.tsx"), "utf8");
+  if (!weekPage.includes("OlderWeekBanner") || !weekPage.includes('week.start !== latest.start')) {
+    throw new Error("Older week roundups should show the banner, and the current week should not.");
+  }
+  if (!packPage.includes("OlderWeekBanner") || !packPage.includes("pack.start !== latest.start")) {
+    throw new Error("Older classroom packs should show the banner, and the current pack should not.");
+  }
+  const weekRedirect = fs.readFileSync(path.join(process.cwd(), "app/(site)/week/this-week/route.ts"), "utf8");
+  const packRedirect = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/this-week/route.ts"), "utf8");
+  const helper = fs.readFileSync(path.join(process.cwd(), "lib/llms.ts"), "utf8");
+  if (!weekRedirect.includes("redirectToLatest") || !packRedirect.includes("redirectToLatest") || !helper.includes("status: 307")) {
+    throw new Error("This-week redirects should be temporary (307).");
+  }
+  const llmsRoute = fs.readFileSync(path.join(process.cwd(), "app/(site)/llms.txt/route.ts"), "utf8");
+  const fullRoute = fs.readFileSync(path.join(process.cwd(), "app/(site)/llms-full.txt/route.ts"), "utf8");
+  if (!llmsRoute.includes("text/plain") || !fullRoute.includes("text/plain")) {
+    throw new Error("LLM text routes should use text/plain.");
+  }
+  const readme = fs.readFileSync(path.join(process.cwd(), "README.md"), "utf8");
+  if (!readme.includes("/llms.txt") || !readme.includes("/llms-full.txt")) {
+    throw new Error("README should list llms.txt and llms-full.txt.");
+  }
+  const config = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+  if (!config.includes('"/llms.txt"') || !config.includes('"/llms-full.txt"')) {
+    throw new Error("LLM text files should use the feed cache header.");
+  }
+  const robots = fs.readFileSync(path.join(process.cwd(), "app/robots.ts"), "utf8");
+  if (!robots.includes('allow: "/"')) throw new Error("robots.txt should keep allowing the site.");
+}
+
 const stories = loadAllStories();
 
 async function main() {
@@ -4591,6 +4694,7 @@ async function main() {
   assertOutlets();
   assertFollowUps();
   assertFeeds();
+  assertLlms();
   assertPartnerKit();
   assertThanksBoard();
   assertTableTalk();
