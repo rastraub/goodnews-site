@@ -35,6 +35,11 @@ kidDefinition: "A turtle that has just come out of the egg. These hatchlings cra
 cheers: 0
 draft: false
 editorApproved: true
+updates:
+  - date: "2026-11-29"
+    text: "The Inquirer reported that volunteers released 197 more olive ridley hatchlings at Barangay Bignay 2: 87 on November 26 and 110 on November 28 at 4:30 p.m. Edwin Frias said 1,986 eggs were still waiting, and that these hatchlings were healthy. Simeon Geron, 85, of Barangay Kiling, brought in 85 eggs he found along the coast."
+    sourceName: "Philippine Daily Inquirer"
+    sourceUrl: "https://newsinfo.inquirer.net/2348806/197-baby-sea-turtles-released-in-tayabas-bay-amid-el-nino-threat"
 ---
 
 The Philippine Daily Inquirer reported on November 13, 2026, that as many as 83 olive ridley hatchlings were released into Tayabas Bay off Sariaya, Quezon, on Wednesday. It was the first batch of the nesting season. They entered the water at 4:30 p.m. on the shore of Barangay Bignay 2, watched by fishermen and their families, barangay officials, and visitors. Edwin Frias, a deputized fish warden, told the Inquirer that another 100 hatchlings are scheduled for release on November 27. On November 12 his group recovered 224 freshly laid eggs on that coastline. Since September 24 they have recovered 1,650 eggs along the Sariaya coast.

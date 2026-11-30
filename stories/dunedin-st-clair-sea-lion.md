@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.doc.govt.nz/nature/native-animals/marine-mammals/seals/new-zealand-sea-lion/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "1News reported that a sea lion named Tui walked into the Starfish Café and Bar at St Clair beach in Dunedin, New Zealand, on Sunday, November 29, 2026, and napped on the floor. Owners Sarah and Riki Flutey were not surprised. Tui had already spent weeks in the sandpit and the park across the road. Sarah called her pregnant, sociable, and fond of flicking sand for people nearby. Sea lions often cross roads and wander through Dunedin. This is one animal's afternoon, not a count of every sea lion on the coast."
 kidQuestions:
