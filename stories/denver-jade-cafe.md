@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the Denverite story"
     url: "https://denverite.com/2026/11/26/jade-cafe-denver-pay-it-forward/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true
