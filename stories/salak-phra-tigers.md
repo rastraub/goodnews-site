@@ -25,7 +25,6 @@ howToHelp:
     url: "https://panthera.org/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "Mongabay reported on November 30, 2026, that tigers are living and having cubs again in Salak Phra Wildlife Sanctuary in western Thailand. Cameras set in 2025 photographed five Indochinese tigers, including two young cubs and three adults. The adults had walked in from protected forests nearby. For years the sanctuary had too few deer and wild cattle for tigers to stay. Starting in 2011, people released deer, and later some banteng, a kind of wild cow. A scientist at Mahidol University said many people did not think tigers could come back because people live nearby. The photos are a sign the work is helping. They are not a promise that every tiger in Thailand is safe."
 kidQuestions:
