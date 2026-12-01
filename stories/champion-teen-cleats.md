@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WKBN story"
     url: "https://www.wkbn.com/news/local-news/champion-news/cleveland-browns-player-to-wear-local-teens-cleat-design/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the FOX 5 Atlanta story"
     url: "https://www.fox5atlanta.com/news/no-family-found-fallen-94-year-old-vet-300-strangers-showed-up"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

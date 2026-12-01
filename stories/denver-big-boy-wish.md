@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the CBS Colorado story"
     url: "https://www.cbsnews.com/colorado/news/steam-locomotives-big-boy-colorado-make-a-wish/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true
