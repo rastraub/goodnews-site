@@ -134,7 +134,7 @@ export default function MorningAnnouncementsIndex() {
             <li>Saturday and Sunday open the previous Friday. Those days are left off this list.</li>
           </ol>
           <p>
-            Stories are chosen from that day&apos;s kid-friendly reports. Anything with crime, violence, injury details, politics, or anything scary is left out. {siteConfig.name} is published by {siteConfig.owner.name}. A class that wants to keep a weekly act of kindness can join <Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link>.
+            Stories are chosen from that day&apos;s kid-friendly reports. Anything with crime, violence, injury details, politics, or anything scary is left out. {siteConfig.name} is published by {siteConfig.owner.name.replace(/\.+$/, "")}. A class that wants to keep a weekly act of kindness can join <Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link>.
           </p>
         </div>
       </section>
