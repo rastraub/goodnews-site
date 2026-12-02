@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.frogid.net.au/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "ABC News reported on December 1, 2026, that southern bell frogs are living again at Currency Creek in South Australia. The frogs had disappeared from the Lower Murray after a long drought in the early 2000s. About 40 frogs were collected in New South Wales, checked for a skin fungus called chytrid, and warmed just enough to clear it. Students at Investigator College, with Indigenous community leaders, turned an old jet-boat track into a wetland and still grow about 10,000 trees a year. Early checks found several frogs moving around and looking healthier. More frogs and tadpoles are planned. This is one wetland, not every frog in Australia."
 kidQuestions:
