@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read the WTKR story"
     url: "https://www.wtkr.com/news/in-the-community/chesapeake/9-year-old-turns-hundreds-of-leftover-pumpkins-into-food-for-chesapeake-farm-animals"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

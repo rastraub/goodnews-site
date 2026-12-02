@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Aspen Public Radio story"
     url: "https://www.aspenpublicradio.org/environment/2026-11-30/carbondales-aquatics-center-wins-award-for-renewable-energy-design"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

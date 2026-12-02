@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the KATU story"
     url: "https://katu.com/news/local/community-donations-nearly-replace-trees-stolen-from-portland-scout-troop-oregon-crime-investigation-christmas-grinch-boy-scouts-local-community"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true
