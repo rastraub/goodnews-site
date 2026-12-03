@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the 9NEWS story"
     url: "https://www.9news.com/article/features/colorado-paramedic-honored-nationally-for-first-of-its-kind-wilderness-rescue/73-b2477db3-a952-4a79-a55f-346a1337432d"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read The Guardian story"
     url: "https://www.theguardian.com/us-news/2026/dec/01/ohio-teen-raylan-drake-saves-man-pinned-suv"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

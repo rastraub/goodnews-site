@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WNEP story"
     url: "https://www.wnep.com/article/news/local/luzerne-county/wilkes-university-athletes-bring-holiday-cheer-to-hundreds-of-kids-with-gift-giving-tradition/523-05c67e25-7ad4-4c77-8890-88748c0e8659"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

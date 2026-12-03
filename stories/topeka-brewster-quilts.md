@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WIBW story"
     url: "https://www.wibw.com/2026/12/01/operation-warmth-brewster-place-residents-donate-69-quilts-topeka-rescue-mission/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true
