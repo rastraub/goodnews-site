@@ -25,7 +25,6 @@ howToHelp:
     url: "https://innovaschools.edu.pe/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "Andina, Peru's news agency, reported on December 2, 2026, that students in Pucallpa have been helping yellow-spotted river turtles, called taricayas. The turtles live in rivers, not the ocean, and they are listed as vulnerable because people have taken too many. Since 2022, more than 300 students have cared for nests, waited for the eggs, and carried young turtles back to the river. More than 500 have been protected and released. The project, TaricaLovers, is on a shortlist for an education award. Winners will be named in London between December 6 and December 8. A place on that list is not the same as winning."
 kidQuestions:
