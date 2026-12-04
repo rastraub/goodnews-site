@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WBBJ story"
     url: "https://www.wbbjtv.com/2026/12/02/gibson-county-baby-receives-new-heart-ahead-first-christmas/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

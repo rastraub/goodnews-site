@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read The Gazette story"
     url: "https://gazette.com/2026/12/02/orphaned-rehabbed-bear-cubs-rejoin-the-pikes-peak-regions-wilderness/"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

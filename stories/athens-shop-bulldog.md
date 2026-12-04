@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Franklin College story"
     url: "https://franklin.uga.edu/news/stories/2026/tis-season-shop-bulldog"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

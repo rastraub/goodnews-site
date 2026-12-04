@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Detroit Free Press story"
     url: "https://www.freep.com/story/news/local/michigan/detroit/2026/12/02/metro-detroit-breastmilk-community-milk-sharing-depot/93017272007/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

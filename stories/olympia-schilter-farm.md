@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the KIRO 7 story"
     url: "https://www.kiro7.com/news/local/beloved-lacey-family-christmas-tree-farm-re-opens-after-fire/CT5Q5I342RBSTHGELTNK5FATK4/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true
