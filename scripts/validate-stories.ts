@@ -220,6 +220,7 @@ import {
   YEAR_IN_REVIEW_EDITIONS,
   YEAR_IN_REVIEW_INDEX_PATH,
   YEAR_IN_REVIEW_LIMITS,
+  YEAR_IN_REVIEW_MONTH_MINIMUM,
   YEAR_IN_REVIEW_PREVIEW,
   YEAR_IN_REVIEW_SCORE,
   YEAR_IN_REVIEW_TIME_ZONE,
@@ -230,6 +231,8 @@ import {
   parseYearInReviewEditorConfig,
   storyQualifiesForYear,
   yearInReviewBlockReason,
+  yearInReviewDailyPublishingNote,
+  yearInReviewDescription,
   yearInReviewIndexable,
   yearInReviewIndexPublic,
   yearInReviewPath,
@@ -4704,18 +4707,77 @@ function assertYearInReview() {
     dek: "Caregivers released the otter after it could swim on its own.",
   });
   const config = emptyYearInReviewConfig();
-  const sample = [featured, later, january, old, shooting, world, kid, responder, animal];
+  if (YEAR_IN_REVIEW_MONTH_MINIMUM !== 20) {
+    throw new Error("The month grid minimum should stay at 20 qualifying stories.");
+  }
+  const octoberFillers = Array.from({ length: 16 }, (_, index) =>
+    yearFixture({ slug: `oct-fill-${index + 1}`, date: "2026-10-11", state: "CO" }),
+  );
+  const september = Array.from({ length: 19 }, (_, index) =>
+    yearFixture({ slug: `sep-fill-${index + 1}`, date: "2026-09-15", state: "NH" }),
+  );
+  const december = Array.from({ length: 20 }, (_, index) =>
+    yearFixture({ slug: `dec-fill-${index + 1}`, date: "2026-12-05", state: "WA" }),
+  );
+  const sample = [featured, later, january, old, shooting, world, kid, responder, animal, ...octoberFillers, ...september, ...december];
   const review = buildYearInReview(sample, config, 2026);
   if (review.pinErrors.length) throw new Error(review.pinErrors.join("; "));
+  const octoberQualifying = sample.filter(
+    (story) => story.date.startsWith("2026-10") && storyQualifiesForYear(story, 2026, config),
+  ).length;
+  if (octoberQualifying !== YEAR_IN_REVIEW_MONTH_MINIMUM) {
+    throw new Error(`The October fixture should sit on the minimum, not ${octoberQualifying}.`);
+  }
   const october = review.months.find((month) => month.key === "10");
-  if (october?.story.slug !== "oct-featured") {
+  if (october?.story.slug !== "oct-featured" || october.qualifying !== YEAR_IN_REVIEW_MONTH_MINIMUM) {
     throw new Error("Story of the Day should win its month over a later Top 5 story.");
   }
-  if (!review.months.some((month) => month.key === "01" && month.story.slug === "jan-story")) {
-    throw new Error("A real January story should appear.");
+  const decemberMonth = review.months.find((month) => month.key === "12");
+  if (!decemberMonth || decemberMonth.qualifying !== 20) {
+    throw new Error("December should appear once it reaches the minimum. It is not held back for being incomplete.");
   }
-  if (review.months.some((month) => month.key === "02")) {
-    throw new Error("A month with no story should be omitted.");
+  if (review.months.some((month) => month.key === "01" || month.key === "09" || month.key === "11")) {
+    throw new Error("A month below the minimum should stay off the month grid.");
+  }
+  if (!review.belowMinimum.some((month) => month.key === "01" && month.qualifying === 1)) {
+    throw new Error("January's one story should be counted as below the minimum.");
+  }
+  if (!review.belowMinimum.some((month) => month.key === "09" && month.qualifying === 19)) {
+    throw new Error("A month with 19 qualifying stories should stay below the minimum.");
+  }
+  if (!review.belowMinimum.some((month) => month.key === "02" && month.qualifying === 0)) {
+    throw new Error("A month with no story should be listed below the minimum.");
+  }
+  if (review.numbers.months !== review.months.length || review.numbers.months !== 2) {
+    throw new Error("Months of daily publishing should count only the months on the grid.");
+  }
+  const maine = review.slots.find((slot) => slot.state.code === "ME");
+  if (maine?.story?.slug !== "jan-story") {
+    throw new Error("A story from a thin month should stay eligible for its state.");
+  }
+  const note = yearInReviewDailyPublishingNote(review);
+  if (note !== `${siteConfig.name} began publishing every day in October 2026.`) {
+    throw new Error(`The daily publishing note should name the first month at the minimum. Got: ${note}`);
+  }
+  const march = Array.from({ length: 20 }, (_, index) =>
+    yearFixture({ slug: `mar-fill-${index + 1}`, date: "2026-03-04", state: "ID" }),
+  );
+  const november = Array.from({ length: 20 }, (_, index) =>
+    yearFixture({ slug: `nov-fill-${index + 1}`, date: "2026-11-04", state: "ID" }),
+  );
+  const shifted = buildYearInReview([...march, ...november], config, 2026);
+  if (shifted.months[0]?.key !== "03" || yearInReviewDailyPublishingNote(shifted) !== `${siteConfig.name} began publishing every day in March 2026.`) {
+    throw new Error("The daily publishing note should follow the earliest month that meets the minimum.");
+  }
+  const report = formatYearInReviewGapReport(review);
+  if (!report.includes("Stories are never backdated.")) {
+    throw new Error("The gap report should say stories are never backdated.");
+  }
+  if (report.includes("daily run") || report.includes("can fill")) {
+    throw new Error("The gap report should not suggest filling empty months.");
+  }
+  if (!report.includes("September (19)") || !report.includes("January (1)") || !report.includes("December (20)")) {
+    throw new Error("The gap report should list qualifying counts for thin months and months on the page.");
   }
   if (review.stories.some((story) => story.slug === "old-story" || story.slug === "co-shooting")) {
     throw new Error("A prior-year story or a shooting story should stay off the roundup.");
@@ -4736,6 +4798,13 @@ function assertYearInReview() {
   const pinned = buildYearInReview(sample, { ...config, months: { "10": "oct-later" } }, 2026);
   if (pinned.months.find((month) => month.key === "10")?.story.slug !== "oct-later" || !pinned.months.find((month) => month.key === "10")?.pinned) {
     throw new Error("A month pin should replace the automatic pick.");
+  }
+  const thinPin = buildYearInReview(sample, { ...config, months: { "01": "jan-story" } }, 2026);
+  if (thinPin.months.some((month) => month.key === "01")) {
+    throw new Error("A pin should not put a thin month on the grid.");
+  }
+  if (!thinPin.pinErrors.some((error) => error.includes("months.01") && error.includes("minimum"))) {
+    throw new Error("A pin on a thin month should explain the minimum.");
   }
   const blockedPin = buildYearInReview(sample, { ...config, months: { "10": "co-shooting" }, states: { CO: "co-shooting" } }, 2026);
   if (!blockedPin.pinErrors.some((error) => error.includes("co-shooting") && error.includes("content filter"))) {
@@ -4785,11 +4854,36 @@ function assertYearInReview() {
     if (yearInReviewBlockReason(month.story)) {
       throw new Error(`${month.story.slug} is on the roundup but matches the content filter.`);
     }
-  }
-  for (const month of live.emptyMonths) {
-    if (live.months.some((pick) => pick.key === month.key)) {
-      throw new Error(`${month.name} is both shown and listed as empty.`);
+    if (month.qualifying < YEAR_IN_REVIEW_MONTH_MINIMUM) {
+      throw new Error(`${month.name} is on the month grid with only ${month.qualifying} qualifying stories.`);
     }
+  }
+  for (const month of live.belowMinimum) {
+    if (month.qualifying >= YEAR_IN_REVIEW_MONTH_MINIMUM) {
+      throw new Error(`${month.name} meets the minimum and should be on the month grid.`);
+    }
+    if (live.months.some((pick) => pick.key === month.key)) {
+      throw new Error(`${month.name} is both shown and listed as below the minimum.`);
+    }
+  }
+  if (live.numbers.months !== live.months.length) {
+    throw new Error("Months of daily publishing should count the months on the grid.");
+  }
+  const liveNote = yearInReviewDailyPublishingNote(live);
+  if (live.months[0]) {
+    const expectedNote = `${siteConfig.name} began publishing every day in ${live.months[0].name} ${live.year}.`;
+    if (liveNote !== expectedNote) {
+      throw new Error(`The daily publishing note should be derived from the first month on the grid. Got: ${liveNote}`);
+    }
+  } else if (liveNote) {
+    throw new Error("The daily publishing note should be omitted when no month meets the minimum.");
+  }
+  const description = yearInReviewDescription(live);
+  if (!description.includes("Year in Review 2026")) {
+    throw new Error("The meta description should keep the Year in Review title.");
+  }
+  if (/best good news stories of 2026|each month of|full year|every month/i.test(description)) {
+    throw new Error("The meta description should not claim a full calendar year.");
   }
   for (const slot of live.covered) {
     if (!slot.story) continue;
@@ -4822,6 +4916,9 @@ function assertYearInReview() {
   if (banner.includes("activeHomepageBanner")) {
     throw new Error("The year in review banner should coexist with the single seasonal banner, not replace it.");
   }
+  if (banner.includes("stories of the year")) {
+    throw new Error("The year in review banner should not claim a full calendar year.");
+  }
   const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
   if (!footer.includes("yearInReviewPromo")) throw new Error("The footer link should follow the promo window.");
   const header = fs.readFileSync(path.join(process.cwd(), "components/header.tsx"), "utf8");
@@ -4842,9 +4939,31 @@ function assertYearInReview() {
   if (page.includes("Jane ") || page.includes("By John")) {
     throw new Error("The year in review page should use the public masthead, not a personal name.");
   }
+  if (page.includes("Best story of each month") || page.includes("one story for each month")) {
+    throw new Error("The month section should not claim a story for every month of the year.");
+  }
+  if (!page.includes("Month by month since daily publishing began") || !page.includes("yearInReviewDailyPublishingNote")) {
+    throw new Error("The month section should describe daily publishing from the archive.");
+  }
+  if (!page.includes("Months of daily publishing")) {
+    throw new Error("The numbers block should count months of daily publishing.");
+  }
+  const indexPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/year-in-review/page.tsx"), "utf8");
+  if (indexPage.includes("one story for every month") || indexPage.includes("stories of that year")) {
+    throw new Error("The year index should not claim a story for every month.");
+  }
   const docs = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
   if (!docs.includes("data/year-in-review-2026.json") || !docs.includes("year-in-review-gaps")) {
     throw new Error("ADDING_STORIES.md should explain year in review pins and the gap report.");
+  }
+  const yearDocsStart = docs.indexOf("## Good News Year in Review");
+  const yearDocsEnd = docs.indexOf("## Weekly Kindness Challenge");
+  const yearDocs = yearDocsStart >= 0 && yearDocsEnd > yearDocsStart ? docs.slice(yearDocsStart, yearDocsEnd) : "";
+  if (!yearDocs.includes("never backdated") || !yearDocs.includes("YEAR_IN_REVIEW_MONTH_MINIMUM")) {
+    throw new Error("ADDING_STORIES.md should explain the month minimum and that stories are never backdated.");
+  }
+  if (yearDocs.includes("fill holes") || yearDocs.includes("can fill")) {
+    throw new Error("ADDING_STORIES.md should not suggest filling empty year-in-review months.");
   }
   console.log(formatYearInReviewGapReport(live));
 }

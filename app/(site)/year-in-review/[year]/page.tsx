@@ -20,6 +20,8 @@ import {
   isYearInReviewEdition,
   YEAR_IN_REVIEW_EDITIONS,
   YEAR_IN_REVIEW_INDEX_PATH,
+  YEAR_IN_REVIEW_MONTH_MINIMUM,
+  yearInReviewDailyPublishingNote,
   yearInReviewDescription,
   yearInReviewEdition,
   yearInReviewIndexable,
@@ -129,7 +131,7 @@ function numberCards(numbers: YearInReviewNumbers): { label: string; value: numb
     { label: "Stories", value: numbers.stories },
     { label: "States and D.C.", value: numbers.places },
     { label: "Countries", value: numbers.countries },
-    { label: "Months", value: numbers.months },
+    { label: "Months of daily publishing", value: numbers.months },
   ];
   if (numbers.classroom > 0) items.push({ label: "Classroom stories", value: numbers.classroom });
   if (numbers.world > 0) items.push({ label: "Stories outside the U.S.", value: numbers.world });
@@ -169,6 +171,7 @@ export default async function YearInReviewPage({
   const review = getYearInReview(year);
   const lead = review.imageStory?.slug;
   const stats = numberCards(review.numbers);
+  const dailyNote = yearInReviewDailyPublishingNote(review);
 
   return (
     <>
@@ -185,10 +188,9 @@ export default async function YearInReviewPage({
           <p className="kicker">Good news {year}</p>
           <h1>{yearInReviewTitle(year)}</h1>
           <p className="lede">
-            The best good news stories of {year}, chosen from reports already in the archive. Positive news this year,
-            one story for each month and state the archive can match, plus the world, classrooms, first responders, and
-            animals. Each story is checked and linked to the original source. Political, use-of-force, and shooting
-            stories stay off.
+            A look back at the verified good news in the {year} archive. The month section starts when daily publishing
+            did. States, countries, classrooms, first responders, and animals draw from every qualifying story. Each
+            story is checked and linked to its source. Political, use-of-force, and shooting stories stay off.
           </p>
           <p className="byline">
             By <Link href="/about#masthead">{siteConfig.editor.name}</Link>
@@ -219,8 +221,8 @@ export default async function YearInReviewPage({
         <div className="wrap yir-screen" id="numbers">
           <h2 className="side-title">By the numbers</h2>
           <p className="lede">
-            Counted from published {year} stories that clear the content filter. A month with no qualifying story is not
-            in the month count, and it is not given a stand-in story.
+            Counted from published {year} stories that clear the content filter. Months of daily publishing are the
+            months with at least {YEAR_IN_REVIEW_MONTH_MINIMUM} qualifying stories.
           </p>
           <dl className="yir-numbers">
             {stats.map((item) => (
@@ -233,11 +235,12 @@ export default async function YearInReviewPage({
         </div>
 
         <div className="wrap yir-screen" id="months">
-          <h2 className="side-title">Best story of each month</h2>
+          <h2 className="side-title">Month by month since daily publishing began</h2>
+          {dailyNote ? <p className="lede">{dailyNote}</p> : null}
           <p className="lede">
-            {review.months.length
-              ? `${review.months.map((month) => month.name).join(", ")} ${review.months.length === 1 ? "is" : "are"} the ${review.months.length === 1 ? "month" : "months"} with a qualifying story. Months with none are left off.`
-              : `No qualifying ${year} story is in the archive yet.`}
+            One story from each month with at least {YEAR_IN_REVIEW_MONTH_MINIMUM} qualifying stories. A thinner month
+            stays off this grid. Its stories can still appear with the states, countries, classrooms, first responders,
+            and animals.
           </p>
           {review.months.length ? (
             <div className="grid">
@@ -253,8 +256,8 @@ export default async function YearInReviewPage({
             </div>
           ) : (
             <GapCard
-              title={`No ${year} stories yet`}
-              text="This page fills in as the daily run publishes stories. It will not invent a month."
+              title="No month of daily publishing yet"
+              text={`A month is added here once it has at least ${YEAR_IN_REVIEW_MONTH_MINIMUM} qualifying stories. Stories are never backdated.`}
               href="/stories"
               label="Browse the archive"
             />

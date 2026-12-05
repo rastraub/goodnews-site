@@ -3,8 +3,14 @@
  *
  * `/year-in-review` lists editions. `/year-in-review/2026` is the roundup.
  * Stories are chosen from the archive. Nothing on the page is invented.
- * A month or a topic with no qualifying story is left off, except state
- * slots, which stay visible so a gap links to that state's hub.
+ * Stories are never backdated.
+ * The month grid includes a month only when it has at least
+ * `YEAR_IN_REVIEW_MONTH_MINIMUM` qualifying stories. A thinner month stays
+ * off that grid. Its stories can still be picked for a state, a country,
+ * classrooms, first responders, or animals. December is included once it
+ * reaches the minimum. It is not held back for being the current month.
+ * A topic with no qualifying story is left off. State slots stay visible
+ * so a gap links to that state's hub.
  *
  * Scoring, high to low, for an automatic pick:
  * - Story of the Day (`featured`) is the strongest mark.
@@ -85,6 +91,12 @@ export const YEAR_IN_REVIEW_LIMITS = {
   firstResponders: 6,
   animals: 8,
 } as const;
+
+/**
+ * A month is shown on the month grid only when at least this many stories
+ * qualify. Thin months stay eligible for every other section.
+ */
+export const YEAR_IN_REVIEW_MONTH_MINIMUM = 20;
 
 export const YEAR_IN_REVIEW_MONTHS = [
   { key: "01", name: "January" },
@@ -274,12 +286,22 @@ export type YearMonth<T extends YearReviewStory = YearReviewStory> = {
   story: T;
   pinned: boolean;
   score: number;
+  /** Qualifying stories dated in this month, including the one on the card. */
+  qualifying: number;
+};
+
+/** A month that stays off the month grid, with its qualifying-story count. */
+export type YearMonthTally = {
+  key: string;
+  name: string;
+  qualifying: number;
 };
 
 export type YearInReviewNumbers = {
   stories: number;
   places: number;
   countries: number;
+  /** Months with at least YEAR_IN_REVIEW_MONTH_MINIMUM qualifying stories. */
   months: number;
   classroom: number;
   world: number;
@@ -290,7 +312,7 @@ export type YearInReviewNumbers = {
 export type YearInReview<T extends YearReviewStory = YearReviewStory> = {
   year: number;
   months: YearMonth<T>[];
-  emptyMonths: { key: string; name: string }[];
+  belowMinimum: YearMonthTally[];
   slots: StateHubSlot<T>[];
   covered: StateHubSlot<T>[];
   gaps: StateHubSlot<T>[];
@@ -380,11 +402,25 @@ export function yearInReviewDescription(review: { year: number; numbers: YearInR
   const storyLabel = numbers.stories === 1 ? "1 verified story" : `${numbers.stories} verified stories`;
   const placeLabel = numbers.places === 1 ? "1 state or D.C." : `${numbers.places} states or D.C.`;
   const countryLabel = numbers.countries === 1 ? "1 country" : `${numbers.countries} countries`;
-  return `Good news ${year}: the best good news stories of ${year}, chosen from ${storyLabel}. Positive news this year from ${placeLabel} and ${countryLabel}, plus classrooms, first responders, and animals.`;
+  return `Good News Year in Review ${year}. A look back at ${storyLabel} from the archive, across ${placeLabel} and ${countryLabel}.`;
 }
 
 export function yearInReviewShare(year: number): string {
-  return `Good news ${year}: the best verified stories of the year, for readers and classrooms.`;
+  return `Good News Year in Review ${year}: verified stories for readers and classrooms.`;
+}
+
+/**
+ * Names the earliest month on the grid. That month is the first one with at
+ * least `YEAR_IN_REVIEW_MONTH_MINIMUM` qualifying stories. Returns undefined
+ * when no month qualifies. The month is read from the review, not hardcoded.
+ */
+export function yearInReviewDailyPublishingNote(review: {
+  year: number;
+  months: { key: string; name: string }[];
+}): string | undefined {
+  const first = review.months.slice().sort((a, b) => a.key.localeCompare(b.key))[0];
+  if (!first) return undefined;
+  return `${siteConfig.name} began publishing every day in ${first.name} ${review.year}.`;
 }
 
 export function emptyYearInReviewConfig(): YearInReviewEditorConfig {
@@ -604,34 +640,68 @@ export function buildYearInReview<T extends YearReviewStory>(
     if (!bySlug.has(slug)) pinErrors.push(`exclude: ${slug} is not a published story.`);
   }
 
+  const qualifyingByMonth = new Map<string, T[]>();
+  for (const story of qualifying) {
+    const key = monthKeyOf(story);
+    const bucket = qualifyingByMonth.get(key);
+    if (bucket) bucket.push(story);
+    else qualifyingByMonth.set(key, [story]);
+  }
+
+  function monthPinProblem(monthKey: string, monthName: string, pinSlug: string): string | undefined {
+    const story = bySlug.get(pinSlug);
+    if (!story) return `months.${monthKey}: pinned slug ${pinSlug} is not a published story.`;
+    if (config.exclude.includes(pinSlug)) return `months.${monthKey}: pinned slug ${pinSlug} is on the exclude list.`;
+    if (!storyInReviewYear(story, year) || monthKeyOf(story) !== monthKey) {
+      return `months.${monthKey}: pinned slug ${pinSlug} is not dated in ${monthName} ${year}.`;
+    }
+    const blocked = yearInReviewBlockReason(story);
+    if (blocked) return `months.${monthKey}: pinned slug ${pinSlug} is excluded by the content filter (${blocked}).`;
+    return undefined;
+  }
+
   const months: YearMonth<T>[] = [];
+  const belowMinimum: YearMonthTally[] = [];
   for (const month of YEAR_IN_REVIEW_MONTHS) {
+    const pool = (qualifyingByMonth.get(month.key) ?? []).slice().sort(compareScored("base"));
+    const qualifyingCount = pool.length;
     const pinSlug = config.months[month.key];
+    // December uses this same count. A short December is left off until it
+    // reaches the minimum. Stories are never backdated to fill a month.
+    if (qualifyingCount < YEAR_IN_REVIEW_MONTH_MINIMUM) {
+      belowMinimum.push({ key: month.key, name: month.name, qualifying: qualifyingCount });
+      if (pinSlug) {
+        const problem = monthPinProblem(month.key, month.name, pinSlug);
+        if (problem) pinErrors.push(problem);
+        else {
+          const storyLabel = qualifyingCount === 1 ? "story" : "stories";
+          pinErrors.push(
+            `months.${month.key}: ${month.name} has ${qualifyingCount} qualifying ${storyLabel}, below the ${YEAR_IN_REVIEW_MONTH_MINIMUM}-story minimum, so the pin stays off the month grid.`,
+          );
+        }
+      }
+      continue;
+    }
+
     if (pinSlug) {
-      const story = bySlug.get(pinSlug);
-      if (!story) {
-        pinErrors.push(`months.${month.key}: pinned slug ${pinSlug} is not a published story.`);
-      } else if (config.exclude.includes(pinSlug)) {
-        pinErrors.push(`months.${month.key}: pinned slug ${pinSlug} is on the exclude list.`);
-      } else if (!storyInReviewYear(story, year) || monthKeyOf(story) !== month.key) {
-        pinErrors.push(`months.${month.key}: pinned slug ${pinSlug} is not dated in ${month.name} ${year}.`);
+      const problem = monthPinProblem(month.key, month.name, pinSlug);
+      if (problem) {
+        pinErrors.push(problem);
       } else {
-        const blocked = yearInReviewBlockReason(story);
-        if (blocked) {
-          pinErrors.push(`months.${month.key}: pinned slug ${pinSlug} is excluded by the content filter (${blocked}).`);
-        } else {
+        const story = bySlug.get(pinSlug);
+        if (story) {
           months.push({
             key: month.key,
             name: month.name,
             story,
             pinned: true,
             score: sectionScore(story, "base"),
+            qualifying: qualifyingCount,
           });
           continue;
         }
       }
     }
-    const pool = qualifying.filter((story) => monthKeyOf(story) === month.key).sort(compareScored("base"));
     const story = pool[0];
     if (!story) continue;
     months.push({
@@ -640,12 +710,9 @@ export function buildYearInReview<T extends YearReviewStory>(
       story,
       pinned: false,
       score: sectionScore(story, "base"),
+      qualifying: qualifyingCount,
     });
   }
-  const emptyMonths = YEAR_IN_REVIEW_MONTHS.filter((month) => !months.some((pick) => pick.key === month.key)).map((month) => ({
-    key: month.key,
-    name: month.name,
-  }));
 
   const statePins = { ...config.states };
   for (const [code, slug] of Object.entries(config.states)) {
@@ -748,7 +815,7 @@ export function buildYearInReview<T extends YearReviewStory>(
     stories: qualifying.length,
     places: placeCodes.size,
     countries: countries.size,
-    months: new Set(qualifying.map((story) => monthKeyOf(story))).size,
+    months: months.length,
     classroom: qualifying.filter((story) => storyIsClassroomReady(story)).length,
     world: qualifying.filter((story) => story.country !== "US").length,
     firstResponders: qualifying.filter((story) => isFirstResponderCandidate(story)).length,
@@ -775,7 +842,7 @@ export function buildYearInReview<T extends YearReviewStory>(
   return {
     year,
     months,
-    emptyMonths,
+    belowMinimum,
     slots: statePick.slots,
     covered: statePick.slots.filter((slot) => slot.story),
     gaps: statePick.slots.filter((slot) => !slot.story),
@@ -819,15 +886,17 @@ export function formatYearInReviewGapReport(review: YearInReview): string {
     `First responder stories: ${review.numbers.firstResponders}`,
     `Animal and nature stories: ${review.numbers.animals}`,
     `Stories outside the United States: ${review.numbers.world}`,
+    `Months of daily publishing: ${review.numbers.months}`,
     review.months.length
-      ? `Months with a story: ${review.months.map((month) => month.name).join(", ")}`
-      : "Months with a story: none",
-    review.emptyMonths.length
-      ? `Months with no qualifying story: ${review.emptyMonths.map((month) => month.name).join(", ")}`
-      : "Months with no qualifying story: none",
+      ? `Months on the page: ${review.months.map((month) => `${month.name} (${month.qualifying})`).join(", ")}`
+      : "Months on the page: none",
+    review.belowMinimum.length
+      ? `Months below ${YEAR_IN_REVIEW_MONTH_MINIMUM} qualifying stories: ${review.belowMinimum.map((month) => `${month.name} (${month.qualifying})`).join(", ")}`
+      : `Months below ${YEAR_IN_REVIEW_MONTH_MINIMUM} qualifying stories: none`,
     review.gaps.length
       ? `States with no qualifying story: ${review.gaps.map((slot) => slot.state.name).join(", ")}`
       : "States with no qualifying story: none",
+    "Stories are never backdated. Months below the minimum stay off the month grid.",
   ];
   if (review.numbers.classroom === 0) lines.push("No qualifying classroom story yet.");
   if (review.numbers.firstResponders === 0) lines.push("No qualifying first responder story yet.");

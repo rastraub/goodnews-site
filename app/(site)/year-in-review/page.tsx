@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 const TITLE = "Good News Year in Review";
 const DESCRIPTION =
-  "Year-end roundups of verified good news. Each edition collects the best good news stories of that year for readers, teachers, and the newsletter.";
+  "Year-end roundups of verified good news from the archive, for readers, teachers, and the newsletter.";
 
 export function generateMetadata(): Metadata {
   const indexable = yearInReviewIndexPublic();
@@ -58,9 +58,9 @@ export default function YearInReviewIndexPage() {
         <p className="kicker">Year-end roundup</p>
         <h1>Good News Year in Review</h1>
         <p className="lede">
-          A shareable roundup of verified good news from the archive. Each year page keeps one story for every month
-          and state the archive can match, plus the world, classrooms, first responders, and animals. Months with no
-          story are left off. Nothing on these pages is invented.
+          A shareable roundup of verified good news from the archive. Each edition keeps the months of daily publishing,
+          one story for each state the archive can match, plus the world, classrooms, first responders, and animals.
+          Nothing on these pages is invented.
         </p>
         <p className="byline">
           By <Link href="/about#masthead">{siteConfig.editor.name}</Link>
@@ -80,8 +80,9 @@ export default function YearInReviewIndexPage() {
                   </h2>
                   <p>
                     {review.numbers.stories} verified {review.numbers.stories === 1 ? "story" : "stories"} from{" "}
-                    {edition.year}. {review.months.length} {review.months.length === 1 ? "month has" : "months have"} a
-                    pick. {review.gaps.length} of {STATES.length} states and D.C. are still open.
+                    {edition.year}. {review.months.length}{" "}
+                    {review.months.length === 1 ? "month of daily publishing" : "months of daily publishing"}.{" "}
+                    {review.gaps.length} of {STATES.length} states and D.C. are still open.
                   </p>
                   <p>
                     {published ? (

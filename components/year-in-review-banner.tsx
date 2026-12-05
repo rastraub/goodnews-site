@@ -13,7 +13,7 @@ export function YearInReviewBanner() {
       <div className="wrap">
         <p>
           <b>Good News Year in Review {promo.year}.</b>{" "}
-          <Link href={promo.href}>The best verified stories of the year</Link>
+          <Link href={promo.href}>Verified stories from the archive</Link>
           , for readers and classrooms.
         </p>
       </div>

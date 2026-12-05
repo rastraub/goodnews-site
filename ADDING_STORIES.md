@@ -485,7 +485,9 @@ Open `/year-in-review/2026` or `/year-in-review/2026?preview=1` to read it early
 
 ### How a story is picked
 
-Picks come from published stories dated in that year. A month with no qualifying story is left off the page. A state with none keeps an open card that links to `/state/{slug}`. Nothing is invented.
+Picks come from published stories dated in that year. The month grid shows a month only when it has at least `YEAR_IN_REVIEW_MONTH_MINIMUM` qualifying stories (20). That count uses the same filter as the rest of the page. December is included once it reaches the minimum. It is not held back for being the current month. A thinner month stays off the grid. Its stories can still be picked for a state, a country, the classroom sheet, first responders, or animals. A state with no story keeps an open card that links to `/state/{slug}`. Nothing is invented. Stories are never backdated.
+
+The month heading is "Month by month since daily publishing began." The one-line note names the first month that reaches the minimum and uses the site name from `site.config.ts`. The month is computed from the archive. Do not hardcode it.
 
 The automatic score, highest first:
 
@@ -518,11 +520,11 @@ Editor pins live in `data/year-in-review-2026.json`. The committed file is empty
 }
 ```
 
-`exclude` drops a slug even when it would qualify. `months` pins one story to a month key from `01` to `12`. The story's date has to fall in that month of 2026. `states` pins one story to a USPS code, including `DC`. The story has to be filed in that state and dated in 2026. `world` pins stories filed outside the United States. `kids` pins classroom stories. `firstResponders` pins stories that already qualify as first responder stories. `animals` pins stories in the animals category or with an animal or nature tag.
+`exclude` drops a slug even when it would qualify. `months` pins one story to a month key from `01` to `12`. The story's date has to fall in that month of 2026, and that month has to meet the minimum or the pin fails. `states` pins one story to a USPS code, including `DC`. The story has to be filed in that state and dated in 2026. `world` pins stories filed outside the United States. `kids` pins classroom stories. `firstResponders` pins stories that already qualify as first responder stories. `animals` pins stories in the animals category or with an animal or nature tag.
 
-A bad pin, a duplicate slug, or an unknown slug fails `npm run validate-stories` and the build. The card says "Pinned" when a pin is in use.
+A bad pin, a duplicate slug, an unknown slug, or a pin on a month below the minimum fails `npm run validate-stories` and the build. The card says "Pinned" when a pin is in use.
 
-`npm run year-in-review-gaps` prints the months and states that still have no qualifying story, plus whether the classroom, first responder, animal, and world sections are empty. The same list is logged by `npm run validate-stories`. Open gaps do not fail the build. The daily run can use that list to fill holes before December 15.
+`npm run year-in-review-gaps` prints the months on the page, the months below the minimum with their qualifying counts, and the states that still have no qualifying story. It also says whether the classroom, first responder, animal, and world sections are empty. The same list is logged by `npm run validate-stories`. Open states do not fail the build. The month list is not a list of holes to fill. Stories are never backdated.
 
 The printable classroom sheet is the kids section. Printing hides the rest of the page. The newsletter block is the usual signup component.
 

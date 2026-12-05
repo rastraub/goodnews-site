@@ -11,7 +11,7 @@ export default async function Image({ params }: { params: Promise<{ year: string
   const editionYear = Number(year);
   const kicker = isYearInReviewEdition(editionYear) ? `Good news ${editionYear}` : "Good news";
   return new ImageResponse(
-    <OgFrame kicker={kicker} title="Year in Review" footer="Verified stories from the year" />,
+    <OgFrame kicker={kicker} title="Year in Review" footer="Verified stories from the archive" />,
     { ...size, fonts: ogFonts() },
   );
 }

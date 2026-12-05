@@ -15,7 +15,7 @@ Open [http://localhost:3000](http://localhost:3000).
 npm run validate-stories   # check story files and the rename rule
 npm run credited-outlets-report   # CSV of newsrooms credited in published stories
 npm run giving-tuesday-coverage   # states still missing a Giving Tuesday pick
-npm run year-in-review-gaps   # months and states still missing a 2026 year-in-review story
+npm run year-in-review-gaps   # 2026 months below the daily-publishing minimum, and states still open
 npm run calendar-coverage   # observances in the next 60 days with fewer than 2 stories
 npm run lint
 npm run build
