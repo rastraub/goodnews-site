@@ -6,6 +6,16 @@ export function parseEmailInterest(value: unknown): EmailInterest {
   return "daily";
 }
 
+/**
+ * Tags on the Buttondown subscriber body.
+ * Daily and membership stay a single tag.
+ * The teacher form keeps `teachers` and also sends `classroom-weekly`.
+ */
+export function buttondownTags(interest: EmailInterest): string[] {
+  if (interest === "teachers") return ["teachers", "classroom-weekly"];
+  return [interest];
+}
+
 export type SubscribeResult =
   | { ok: true; mode: "provider" | "logged" }
   | { ok: false; error: string };
@@ -17,7 +27,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  *
  * EMAIL_PROVIDER and EMAIL_API_KEY, when both are set, take precedence.
  * Otherwise BUTTONDOWN_API_KEY sends the address to Buttondown.
- * Both Buttondown paths send one tag: daily, membership, or teachers.
+ * Both Buttondown paths send tags from buttondownTags.
+ * Daily and membership send one tag. The teacher form sends teachers and classroom-weekly.
  * With no key at all, this logs the address and reports success so the form
  * works in local dev. See README.
  */
@@ -83,7 +94,7 @@ async function subscribeButtondown(
   interest?: EmailInterest,
 ): Promise<SubscribeResult> {
   const body: { email_address: string; tags?: string[] } = { email_address: email };
-  if (interest) body.tags = [interest];
+  if (interest) body.tags = buttondownTags(interest);
 
   const response = await postJson("https://api.buttondown.com/v1/subscribers", `Token ${key}`, body);
   if (response.ok) return { ok: true, mode: "provider" };

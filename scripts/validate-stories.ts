@@ -60,7 +60,7 @@ import {
 } from "../lib/good-neighbor";
 import { loadGoodNeighborOverrides } from "../lib/good-neighbor-data";
 import { castFileVote, countsFromRedis, requestIpHash, voteMode } from "../lib/good-neighbor-store";
-import { parseEmailInterest } from "../lib/email";
+import { buttondownTags, parseEmailInterest } from "../lib/email";
 import { loadEnrichment, mergeStoryFields } from "../lib/enrichment";
 import { SMARTNEWS_DESCRIPTION, feedCatalog, renderRss, renderSmartNews, storyHtml } from "../lib/feed";
 import { currentHelp, followUpEntries, FOLLOW_UPS_PATH, renderFollowUpsRss, storyContentDate } from "../lib/follow-ups";
@@ -577,7 +577,15 @@ function assertKidClassrooms() {
 
   if (parseEmailInterest("teachers") !== "teachers") throw new Error("The teacher list tag should be accepted.");
   if (parseEmailInterest("membership") !== "membership") throw new Error("Membership should stay its own tag.");
-  if (parseEmailInterest("nope") !== "daily") throw new Error("Unknown email interest should stay on the daily list.");
+  if (parseEmailInterest("nope") !== "daily" || parseEmailInterest("classroom-weekly") !== "daily") {
+    throw new Error("Unknown email interest should stay on the daily list.");
+  }
+  if (buttondownTags("teachers").join(" ") !== "teachers classroom-weekly") {
+    throw new Error("The teacher form should keep the teachers tag and add classroom-weekly.");
+  }
+  if (buttondownTags("daily").join(" ") !== "daily" || buttondownTags("membership").join(" ") !== "membership") {
+    throw new Error("Daily and membership should stay a single tag.");
+  }
 
   const places = kidPlaces();
   for (const place of places) {
@@ -3406,6 +3414,34 @@ function assertClassroomPacks() {
   }
   if (readyWeeks.has(launch) && packs[0]?.start !== launch) {
     throw new Error("Launch week has classroom stories and should be the first pack.");
+  }
+  const teacherForm = 'variant="inline" interest="teachers"';
+  const indexPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/page.tsx"), "utf8");
+  const weekPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/week/[start]/page.tsx"), "utf8");
+  const homePage = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  const signup = fs.readFileSync(path.join(process.cwd(), "components/email-signup.tsx"), "utf8");
+  if ((indexPage.match(/<EmailSignup/g) || []).length !== 1 || !indexPage.includes(teacherForm)) {
+    throw new Error("The classroom index should keep one teacher form.");
+  }
+  if (indexPage.indexOf(teacherForm) < indexPage.indexOf("week-index")) {
+    throw new Error("The teacher form should sit after the pack list.");
+  }
+  if ((weekPage.match(/<EmailSignup/g) || []).length !== 1 || weekPage.indexOf(teacherForm) < weekPage.lastIndexOf("</article>")) {
+    throw new Error("Each classroom pack page should show the teacher form after the pack.");
+  }
+  if (!signup.includes("Join the teacher list") || !signup.includes("Get the Top 5")) {
+    throw new Error("The teacher form and the daily signup should keep their labels.");
+  }
+  if (homePage.includes('interest="teachers"')) throw new Error("The homepage signup should stay the daily list.");
+  for (const file of [
+    "app/(site)/morning-announcements/page.tsx",
+    "app/(site)/morning-announcements/[date]/page.tsx",
+    "app/(site)/morning-announcements/teacher-signup.tsx",
+  ]) {
+    const text = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (text.includes("owner.name}.")) {
+      throw new Error(`${file} adds a second period after the owner name.`);
+    }
   }
   const short = packs.filter((pack) => pack.stories.length < PACK_SIZE).map((pack) => `${pack.start} (${pack.stories.length})`);
   console.log(
