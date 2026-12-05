@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Guinness World Records story"
     url: "https://www.guinnessworldrecords.com/news/2026/12/utah-teenagers-team-up-to-create-over-10000-origami-frogs-for-largest-display-ever"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

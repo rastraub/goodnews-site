@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WAGM story"
     url: "https://www.wagmtv.com/2026/12/03/building-christmas-joy-limestone/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read the Spectrum News 1 story"
     url: "https://spectrumnews1.com/wi/milwaukee/news/2026/12/03/stem-cell-donation-milwaukee"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

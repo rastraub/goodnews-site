@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Axios Columbus story"
     url: "https://www.axios.com/local/columbus/2026/12/03/baby-rhino-the-wilds-ohio-columbus-zoo-born"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

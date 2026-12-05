@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Durango Herald story"
     url: "https://www.durangoherald.com/articles/news/durango-pilot-flies-38-rescued-chinchillas-to-new-homes-in-operation-chin-force-one/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true
