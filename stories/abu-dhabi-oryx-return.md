@@ -24,7 +24,6 @@ howToHelp:
     url: "https://www.ead.gov.ae/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "The International Union for Conservation of Nature said on December 3, 2026, that the Arabian oryx has moved from Vulnerable to Near Threatened. Near Threatened means the animal is not in the most urgent danger groups, and it still needs watching. The oryx was extinct in the wild in the 1970s because of uncontrolled hunting. Zoos and parks bred it, and people reintroduced herds in Saudi Arabia, Oman, the United Arab Emirates, and Israel. More than 1,200 grown oryx now live wild. New releases are underway in Saudi Arabia, and Jordan is planning some. The animals can take great heat and long dry spells. Roads, too many grazing animals, and harder droughts can still shrink the places they use."
 kidQuestions:
