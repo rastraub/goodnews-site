@@ -242,6 +242,8 @@ A morning batch is new story files. Verify each one, then rotate the homepage so
 7. Commit the new stories, the images, and the rank edits, then push to `main`. The next deploy publishes them.
 8. While the Thanksgiving hub is open, run `npm run thanks-gaps` and aim a real kindness or gratitude story at a state that is still missing. Do not force a weak story just to close a gap. See 50 States of Thanks below.
 
+Standing and seasonal slots for the Top 5 email, and the Internet Archive save for every run that publishes stories, are in Standing and seasonal slots (approved Dec 6, 2026) at the end of this file.
+
 ## 50 States of Thanks
 
 `/50-states-of-thanks` is the Thanksgiving hub for 2026. It picks one published United States story for each state and Washington, D.C. The pick prefers gratitude, kindness, neighbors, giving back, community, veterans, and thank-you moments, and it prefers a recent people-centered story when two of them fit. A state with nothing that fits shows a link to `/submit` instead of an empty card. The page is rebuilt with the rest of the site, so a morning batch fills a gap on the next deploy. It is in the sitemap and in the IndexNow ping.
@@ -836,3 +838,106 @@ A follow-up in `updates`, and a `correction`, is appended to the wire item so a 
 ## SEO check
 
 After a batch of stories, run `npm run seo:audit`. It reads the generated routes and reports broken links, missing images, metadata, canonical and hreflang tags, sitemap gaps, structured data, orphan pages, and the news sitemap. It does not rename URLs or write stories. Warnings about large feed JPEGs and the shared Spanish week intro are expected. See the README for the noindex rules and what the command treats as a failure.
+
+## Standing and seasonal slots (approved Dec 6, 2026)
+
+These slots are part of the daily story runs. The US run is the 3 AM America/Denver job that also writes the Top 5 morning email. The world run and the heroes run follow the Internet Archive step on every day they publish stories. Dates in this section are America/Denver.
+
+A seasonal line is part of the email body. It does not bring back the old closing paragraph. See Top 5 email footer.
+
+### Snow Angels (Dec 1 through Mar 15)
+
+The US run, from Dec 1 through Mar 15: after any significant snowfall in the US, try to include one sourced story of neighbors, volunteers, students, plow or lineman crews, or first responders helping people through the snow. Add the tag `snow-angels` alongside the normal category and tags. Use a photo that fits the story (people shoveling or a cleared path, not an empty snowy street). Skip weather-death, crash, and outage-blame stories, and skip storms that caused deaths in the area unless the story is clearly about recovery help. Where a city runs a Snow Angels program (for example Pittsfield MA, Pittsburgh PA, Toledo OH), add its page as a `howToHelp` link (`kind: volunteer`). On a big-storm day, the closing section of the Top 5 email may end with: "**Snow Angels:** {one-line story}. Know a neighbor who shovels for others? Tell us: {the public /submit URL}". The host is `siteConfig.url` in `site.config.ts`. Verify every source before publishing. Use the Nucla CO article only if a second source confirms it.
+
+### Internet Archive save (from Dec 6, 2026, ongoing)
+
+Every run that publishes stories does this, including the US run, the world run, and the heroes run. The save is best-effort and never blocks a run.
+
+After the new stories are published and pushed, request an Internet Archive snapshot of each new story's `sourceUrl`:
+
+```bash
+curl -s -o /dev/null -m 60 "https://web.archive.org/save/<sourceUrl>"
+```
+
+The save is free and needs no account. Space the requests a few seconds apart. When a request fails or times out, record the URL in the run log and continue the run. Do not save `howToHelp` links. Skip URLs behind a login.
+
+### Big-city coverage (Dec 6, 2026 through Jan 31, 2027)
+
+The US run, from Dec 6, 2026 through Jan 31, 2027.
+
+Each day, at least one US story should come from a top-25 metro: NYC, LA, Chicago, Dallas–Fort Worth, Houston, Atlanta, Washington, Philadelphia, Miami, Phoenix, Boston, Riverside, SF Bay Area, Detroit, Seattle, Minneapolis, Tampa, San Diego, Denver, Baltimore, Orlando, Charlotte, St. Louis, San Antonio, Portland.
+
+Through Jan 31, 2027, give extra weight to California, Texas, Florida, and New York. Target about 30 CA/TX/FL/NY stories a week combined, and a story from LA, Houston, Dallas, Miami, the SF Bay Area, or San Diego most days. Do not use Denver or Colorado Springs for this metro slot.
+
+Keep the existing state rotation and the usual filters: good news only, no politics, no use of force or shootings, a verified original source link, and a photo that fits the story.
+
+Use these pages only as discovery feeds, then link the original reporting for every story:
+
+- LA: https://abc7.com/allgoodnews/ and https://www.cbsnews.com/losangeles/uplift/
+- SF Bay Area: https://abc7news.com/tag/good-news/
+- San Diego: https://www.nbcsandiego.com/tag/good-news/
+- Dallas–Fort Worth: https://www.wfaa.com/section/good-news
+- Houston: https://www.click2houston.com/topic/Good_News/ and https://www.khou.com/section/features
+- Miami: https://www.nbcmiami.com/tag/good-news/ and https://www.cbsnews.com/miami/miami-proud/
+- Tampa Bay: https://baynews9.com/fl/tampa/community/good-news
+- Orlando: https://www.fox35orlando.com/tag/news/good-news-florida (irregular)
+- NYC: https://abc7ny.com/feelgood/ (mixed national and local; check the dateline)
+
+Some tag pages mix in old or syndicated national items. Check dates and datelines. Skip anything about crime, a shooting, or use of force even when it is tagged "good news."
+
+On Jan 4, 2027, report the CA/TX/FL/NY count for the last 30 days in the run summary so Russ can see whether the gap is closing.
+
+### Eight Nights of Light (Dec 7 through Dec 11, 2026)
+
+The US run, from Dec 7 through Dec 11, 2026, closes the Top 5 email with the Eight Nights of Light slot. The header is "🕎 Eight Nights of Light — Night {N}". The slot is no more than 2 sentences: "Tonight is night {N} of Hanukkah. Tonight's light: {one-sentence summary of the story}. [Read it →]({story url}?utm_source=buttondown&utm_medium=email&utm_campaign=eight-nights-2026)". `{story url}` is `siteConfig.url` in `site.config.ts` plus the path below.
+
+The stories, by morning:
+
+- Mon Dec 7 (night 4): `/story/indianapolis-flock-lights`
+- Tue Dec 8 (night 5): `/story/tyler-white-cane-day`
+- Wed Dec 9 (night 6): `/story/atlanta-lions-lighthouse`
+- Thu Dec 10 (night 7): `/story/cincinnati-light-the-night`
+- Fri Dec 11 (night 8): `/story/lexington-county-cemetery`
+
+On night 8, use: "The last candle is lit tonight. Hanukkah means 'dedication,' so our last light goes to two Lexington County congregations, one Lutheran and one AME, who rededicated a 200-year-old burial ground of enslaved people that had disappeared under brush." Keep the same read-it link, with the `eight-nights-2026` campaign parameters, on `/story/lexington-county-cemetery`.
+
+Check that each story page returns 200 on the raw GitHub copy before use. Say "Happy Hanukkah" or "Chag sameach" only. Guardrails: no politics, no Middle East news, and no claims about religious practice beyond the dates and the meaning of the word. Russ posts nights 4 through 8 on X by hand. This run writes the email slot.
+
+### Seven Days, Seven Principles (Dec 26, 2026 through Jan 1, 2027)
+
+The US run, from Dec 26, 2026 through Jan 1, 2027, includes the Kwanzaa slot as item 5 of the Top 5 email. The header is "Kwanzaa, Day {n}: {Principle} ({meaning})". Write one sentence about the story, then "[Read it →]({URL}?utm_source=newsletter&utm_medium=email&utm_campaign=kwanzaa-2026)". `{URL}` is `siteConfig.url` in `site.config.ts` plus the path below.
+
+Dec 26 also opens with: "Kwanzaa starts today. For seven days we'll pair each of its seven principles with a real story of neighbors living it."
+
+The days:
+
+- Dec 26, Day 1, Umoja (unity): `/story/denver-bandstand-beam`
+- Dec 27, Day 2, Kujichagulia (self-determination): `/story/new-haven-worker-coop`
+- Dec 28, Day 3, Ujima (collective work and responsibility): `/story/greer-rebuild-ramp`
+- Dec 29, Day 4, Ujamaa (cooperative economics): `/story/birmingham-we-all-eat`
+- Dec 30, Day 5, Nia (purpose): `/story/washington-woodson-home` (verify the Woodson/Negro History Week 1926 line before using it)
+- Dec 31, Day 6, Kuumba (creativity): `/story/falls-church-culmore-mural`
+- Jan 1, Day 7, Imani (faith): `/story/pikeville-one-church`
+
+Alternates if a link fails: `/story/colorado-springs-dunlap-wall` or `/story/washington-noma-mural` (Kuumba), and `/story/richton-park-house-rebuild` (Ujima).
+
+Use respectful, celebratory framing. No politics, and no claims about who celebrates or how. Do not describe anyone's race unless the story page does. On Jan 1, Imani goes as the second item, below the Resolutions lead (see Good News Resolutions 2027). Russ posts the Dec 26, Dec 29, and Jan 1 notes on X by hand. This run writes the email slot.
+
+### Good News Resolutions 2027 (Jan 1, 2027)
+
+The US run, on Jan 1, 2027, makes the Top 5 email the "12 Months of Good" edition.
+
+- Subject (default, or Russ's pick): "12 small resolutions that help somebody else".
+- Opening: "Happy New Year. Here are 12 resolutions for 2027, one a month, and every one comes from a real person we covered this year who already did it."
+- Body: the 12 one-line resolutions, from January blood donation through December neighbor rides. See the owner's Resolutions doc. Link each line to its story with `?utm_source=buttondown&utm_medium=email&utm_campaign=resolutions-2027`. For July, stick to the foster ask and leave out the sad detail about four guinea pigs.
+- Close: "Pick one. We'll bring the next one back at the start of each month, with fresh stories of people doing it."
+- Forward line: "Know someone who makes a resolution list every year? Forward this one."
+- Kwanzaa Day 7 (Imani) goes as the second item, below the Resolutions lead.
+
+The monthly "This month's Good News Resolution" box stays out of the Top 5 email until that list is provided. See the owner's Resolutions doc.
+
+### Top 5 email footer (from Dec 6, 2026, ongoing)
+
+Buttondown now adds the email footer itself, so the US run's Top 5 email body must not include the old "Forward this to a friend / Submit a story" closing paragraph. Leave out this paragraph: "Know someone who could use some good news? Forward this to a friend. Seen something wonderful in your town?" followed by a "Submit a story" link to the site homepage (`siteConfig.url` in `site.config.ts`).
+
+End the body after the last story and its source line, then any seasonal closing this section names (Snow Angels on a big-storm day, Eight Nights of Light, or the Jan 1 resolutions close and its forward line). Leave off the trailing `---`. Buttondown adds the footer (subscribe link, personal referral link, and the fixed /submit link) from the newsletter footer setting.
