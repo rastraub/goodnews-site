@@ -473,7 +473,90 @@ The banner is eligible November 6 through November 14, America/Denver, every yea
 - November 16 through November 23: Good News Table Talk
 - November 24 through December 2: Giving Tuesday. Table Talk is still eligible through November 27 and does not stack on top of Giving Tuesday.
 
-A banner that is the only one in season still shows. The rules live in `lib/homepage-banner.ts`.
+A banner that is the only one in season still shows. The rules live in `lib/homepage-banner.ts`. From November 30 through December 24, 2026, a slim Advent of Good News line can sit under that banner. It does not take the single slot, so Giving Tuesday still leads on December 1 and 2. See the next section.
+
+## December Advent of Good News
+
+`/advent` redirects to `/advent/2026`. The calendar runs December 1 through December 24. Each door pairs one real archive story with one free kind act a family or a class can do that day. The acts are written in `lib/advent.ts`. They do not ask anyone to buy something or give money.
+
+A door stays locked until that date in America/Denver. The door pages render on request, so the lock follows the clock and does not wait for the next deploy. The homepage line is still chosen at build time, like the other seasonal banners. A locked door is a teaser: no story, no kind act, `noindex`, and left out of the sitemap. An open door is a normal page with the headline, photo, kid summary, source, and act. `/advent/2026/print` is a one-page calendar. `/advent/2026/{day}/print` is the daily card. The daily card is `noindex` because the door page is the canonical URL.
+
+The byline is `siteConfig.editor.name`. Do not put a personal name on these pages.
+
+### Pin a story for a day
+
+Edit `data/advent-2026.json`. Keys are the day numbers `"1"` through `"24"`, without a leading zero. Values are story slugs. Leave a day out to keep the automatic pick. An empty `pins` object means every day is automatic.
+
+```json
+{
+  "pins": {
+    "1": "your-story-slug"
+  }
+}
+```
+
+The story has to be published, `kidFriendly`, and clear of violence, politics, crime, and use of force. A pin cannot put a blocked story back. The same slug cannot be used on two doors. A bad pin fails `npm run validate-stories` and the build. The card says "Pinned" when a pin is in use.
+
+On a day with no pin, the site picks an unused classroom story whose tags fit that day's act. The most specific acts choose first, so a rare theme is not lost to a broad one. A new story in the archive can change an unpinned day on the next deploy. Pin a day when the pick should stay put.
+
+`npm run advent-gaps` lists every day that still has no editor pin, the act, the match score, and the story the automatic pick would use. A score of 0 is a weak match. Open days do not fail the build. The daily run can use that list to fill the gaps before December 1.
+
+On a local dev server, add `?asOf=2026-12-10` to preview that Denver date. Production ignores the query.
+
+The page is in the sitemap. A production deploy pings the open doors through IndexNow. `/kids`, the Kindness Challenge, and the Good News Calendar link here. Giving Tuesday and International Volunteer Day on the calendar link here too. The homepage line shows from November 30 through December 24, 2026, and then comes down. The doors stay up after that.
+
+## Good News Year in Review
+
+`/year-in-review` lists editions. `/year-in-review/2026` is the 2026 roundup. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+The page is on the site now so editors can read it. Until December 15, 2026, on the America/Denver clock, it sends `noindex`, stays out of the sitemap, and is not linked from the header, footer, or homepage. On that date it becomes indexable. The sitemap entry is added on the next build. The header link, footer link, and homepage banner show from December 15 through January 10, and they sit beside any other seasonal banner instead of replacing it. The banner rules for the other hubs still live in `lib/homepage-banner.ts`.
+
+Open `/year-in-review/2026` or `/year-in-review/2026?preview=1` to read it early. The query does not change robots. `YEAR_IN_REVIEW_PREVIEW` in `lib/year-in-review.ts` forces the published chrome for a local look at the nav and banner. Leave it `false`. `npm run validate-stories` fails while it is `true`.
+
+### How a story is picked
+
+Picks come from published stories dated in that year. The month grid shows a month only when it has at least `YEAR_IN_REVIEW_MONTH_MINIMUM` qualifying stories (20). That count uses the same filter as the rest of the page. December is included once it reaches the minimum. It is not held back for being the current month. A thinner month stays off the grid. Its stories can still be picked for a state, a country, the classroom sheet, first responders, or animals. A state with no story keeps an open card that links to `/state/{slug}`. Nothing is invented. Stories are never backdated.
+
+The month heading is "Month by month since daily publishing began." The one-line note names the first month that reaches the minimum and uses the site name from `site.config.ts`. The month is computed from the archive. Do not hardcode it.
+
+The automatic score, highest first:
+
+1. Story of the Day (`featured: true`).
+2. Today's Top 5. Rank 1 outranks rank 5.
+3. The world pick (`worldPick: true`), a smaller bonus.
+4. A credited image. Published stories already have one, so this is a small bonus on every normal story.
+5. Recency within the month. A story later in the month gets a few points. That bonus cannot pass a story of the day from earlier in the same month.
+6. Cheers, a few points at most.
+
+The classroom, first responder, and animal sections add points for a matching tag after that base score. The weights live in `YEAR_IN_REVIEW_SCORE` in `lib/year-in-review.ts`.
+
+A story stays off the whole page when the news-break heavy-news filter matches. That list covers politics, shootings, and use of force, and it leaves "Library of Congress" and "Democratic Republic" alone. The roundup also rejects violence wording that list does not already name, including assault, murder, and guns. A pin cannot put a blocked story back.
+
+The classroom section is stricter. The story has to be `kidFriendly`, with a read-aloud summary and discussion questions, and it has to clear the morning-announcement kid-safe check.
+
+### Pins
+
+Editor pins live in `data/year-in-review-2026.json`. The committed file is empty:
+
+```json
+{
+  "exclude": [],
+  "months": {},
+  "states": {},
+  "world": [],
+  "kids": [],
+  "firstResponders": [],
+  "animals": []
+}
+```
+
+`exclude` drops a slug even when it would qualify. `months` pins one story to a month key from `01` to `12`. The story's date has to fall in that month of 2026, and that month has to meet the minimum or the pin fails. `states` pins one story to a USPS code, including `DC`. The story has to be filed in that state and dated in 2026. `world` pins stories filed outside the United States. `kids` pins classroom stories. `firstResponders` pins stories that already qualify as first responder stories. `animals` pins stories in the animals category or with an animal or nature tag.
+
+A bad pin, a duplicate slug, an unknown slug, or a pin on a month below the minimum fails `npm run validate-stories` and the build. The card says "Pinned" when a pin is in use.
+
+`npm run year-in-review-gaps` prints the months on the page, the months below the minimum with their qualifying counts, and the states that still have no qualifying story. It also says whether the classroom, first responder, animal, and world sections are empty. The same list is logged by `npm run validate-stories`. Open states do not fail the build. The month list is not a list of holes to fill. Stories are never backdated.
+
+The printable classroom sheet is the kids section. Printing hides the rest of the page. The newsletter block is the usual signup component.
 
 ## Weekly Kindness Challenge
 
@@ -650,7 +733,7 @@ Edit `data/good-news-calendar.ts`. One object per observance. Do not add a date 
 - `classroom` is one short prompt for a teacher. Every observance needs one, including the ones that are not kid-friendly.
 - `takePart` is two to four free actions. No fee, no student email address, and no trip a child would take alone.
 - `infoUrl` is optional. It has to be `https` and a page from the organization that keeps the date. `infoLabel` is the link text, such as "United Nations observances". Both fields go together.
-- `hubs` links an existing hub. The ids are `veterans`, `giving`, `thanks`, `kindness`, `world-kindness`, `responders`, and `neighbor`. `world-kindness` is `/world-kindness-day`. Do not add a hub path that this repo does not already serve.
+- `hubs` links an existing hub. The ids are `veterans`, `giving`, `thanks`, `kindness`, `world-kindness`, `responders`, `neighbor`, and `advent`. `world-kindness` is `/world-kindness-day`. `advent` is `/advent/2026`. Do not add a hub path that this repo does not already serve.
 - `storyFilter: "first-responders"` keeps the same exclusion rules as `/first-responders-day`. Use it only for that observance.
 
 Skip elections, partisan dates, and observances whose point is a religious dispute. The byline stays the public masthead from `site.config.ts`.
@@ -736,3 +819,7 @@ The signup and the weekly note both use `/submit`. `type=kindness-ambassadors` i
 `/wire` republishes the headline, deck, and summary you write in the story file. It does not republish the source article or the photo. A story with `kidFriendly: true` is also in `/wire/kids/feed.xml`, using `kidSummary` rather than the adult body. State feeds live at `/wire/{state-slug}/feed.xml`.
 
 A follow-up in `updates`, and a `correction`, is appended to the wire item so a publisher does not keep a stale summary. The photo is included only when `imageCredit` or `imageLicense` names the publication or its owner. Otherwise leave the picture off the wire. The credit line is generated. Do not add a person's name to it.
+
+## SEO check
+
+After a batch of stories, run `npm run seo:audit`. It reads the generated routes and reports broken links, missing images, metadata, canonical and hreflang tags, sitemap gaps, structured data, orphan pages, and the news sitemap. It does not rename URLs or write stories. Warnings about large feed JPEGs and the shared Spanish week intro are expected. See the README for the noindex rules and what the command treats as a failure.
