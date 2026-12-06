@@ -26,7 +26,6 @@ howToHelp:
     url: "https://www.doc.govt.nz/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "The NZ Herald reported on December 5, 2026, that two green sea turtles went back into the sea at Rangiputa Beach, on Rangaunu Harbour in Northland, New Zealand. Their names are Dozer and Wae Wae Junior. They had been cared for at Kelly Tarlton's aquarium in Auckland. The paper described a recovery of about three years. Dozer weighed 100 kilograms when she was released, the largest turtle that aquarium has cared for. She arrived more than a year earlier underweight and not eating. Wae Wae Junior had been tangled in marine debris. Fishing line had hurt one front flipper so badly that it had to be removed. Turtles do not nest in New Zealand. A turtle on the beach is usually sick or hurt. Since 1991 the aquarium has released more than 50 sea turtles."
 kidQuestions:
