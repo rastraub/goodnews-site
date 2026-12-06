@@ -336,6 +336,7 @@ import {
 import { badgeEmbedHtml, embedDocumentForSlug, embedScriptSource, iframeSnippet, renderEmbedDocument, storyShareLines } from "../lib/partner-kit";
 import { newsBreakJsonLd } from "../lib/seo";
 import { alexaBriefing, newsBreakBanner, siteConfig, socialLinks } from "../site.config";
+import { selectWebStoryStories } from "../lib/web-stories";
 
 const REQUIRED_SOURCES = [
   "https://www.ideastream.org/health/2026-10-06/mane-attraction-therapy-pony-brings-smiles-and-healing-to-local-hospitals",
