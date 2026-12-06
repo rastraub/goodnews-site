@@ -181,7 +181,7 @@ import {
 } from "../lib/good-news-index";
 import { renderIndexMap } from "../components/index-map";
 import { POPULATION_US_TOTAL, populationOf, populationTotal } from "../lib/population";
-import { absoluteUrl, storyJsonLd, storyModifiedIso, storyPublishedIso, webPageJsonLd } from "../lib/seo";
+import { absoluteUrl, faithJsonLd, giftJsonLd, storyJsonLd, storyModifiedIso, storyPublishedIso, webPageJsonLd } from "../lib/seo";
 import { STATES } from "../lib/states";
 import { buildOutlets, formatOutletCsv, getOutletForStory, getOutlets, outletNameKey, type OutletCredit } from "../lib/outlets";
 import { monthDayFromIso, onThisDayPath, parseMonthDaySlug } from "../lib/calendar-day";
