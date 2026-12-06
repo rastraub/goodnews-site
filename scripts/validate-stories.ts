@@ -4978,6 +4978,7 @@ function assertYearInReview() {
     throw new Error("ADDING_STORIES.md should not suggest filling empty year-in-review months.");
   }
   console.log(formatYearInReviewGapReport(live));
+}
 
 function assertLargePrint() {
   const ranked = selectLargePrintStories(
