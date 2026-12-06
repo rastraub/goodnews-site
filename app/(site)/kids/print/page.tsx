@@ -117,6 +117,8 @@ export default function KidsPrintPage() {
               <Link href="/kids">All classroom stories</Link>
               <Link href={LARGE_PRINT_PATH}>Large-print edition</Link>
               <Link href="/classroom">Good News Friday packs</Link>
+              <Link href="/homeschool">Homeschool packs</Link>
+              <Link href="/word-search">Word search</Link>
               <Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link>
             </div>
           </>

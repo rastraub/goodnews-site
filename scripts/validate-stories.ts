@@ -103,6 +103,8 @@ import { buildHubs, getHubIndex, indexableHubs, MAX_PRERENDERED_HUBS, MIN_CITY_I
 import { getStateByCode } from "../lib/states";
 import { assertKindnessHelpers, getKindnessChallenges, KINDNESS_INDEX_PATH } from "../lib/kindness";
 import { getKidStories, kidPlaces, storyOfTheDay } from "../lib/kids";
+import { assertHomeschoolPacks } from "../lib/homeschool";
+import { assertWordSearches } from "../lib/word-search";
 import { assertListenText } from "../lib/listen-text";
 import {
   MAX_ANNOUNCEMENT_DAYS,
@@ -4848,6 +4850,36 @@ function assertCaregiversAndPress() {
 }
 
 
+function assertFamilyPuzzles() {
+  assertHomeschoolPacks();
+  assertWordSearches();
+  const sitemapSource = fs.readFileSync(path.join(process.cwd(), "app/sitemap.ts"), "utf8");
+  const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
+  const kids = fs.readFileSync(path.join(process.cwd(), "app/(site)/kids/browse.tsx"), "utf8");
+  const classroom = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/page.tsx"), "utf8");
+  const classroomWeek = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/week/[start]/page.tsx"), "utf8");
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  for (const file of [sitemapSource, footer, indexNow]) {
+    if (!file.includes("HOMESCHOOL_INDEX_PATH") || !file.includes("WORD_SEARCH_INDEX_PATH")) {
+      throw new Error("Homeschool and word search should be in the sitemap, footer, and IndexNow list.");
+    }
+  }
+  if (!kids.includes("HOMESCHOOL_INDEX_PATH") || !kids.includes("WORD_SEARCH_INDEX_PATH")) {
+    throw new Error("The kids page should link to homeschool and the word search.");
+  }
+  if (!classroom.includes("HOMESCHOOL_INDEX_PATH") || !classroom.includes("WORD_SEARCH_INDEX_PATH")) {
+    throw new Error("The classroom index should link to homeschool and the word search.");
+  }
+  if (!classroomWeek.includes("/homeschool/week/") || !classroomWeek.includes("/word-search/")) {
+    throw new Error("A classroom week should link to that week's homeschool pack and word search.");
+  }
+  if (home.includes("/homeschool") || home.includes("/word-search")) {
+    throw new Error("The homepage should not grow a new banner for homeschool or word search.");
+  }
+}
+
+
 async function assertGoodNeighbor() {
   if (voteShareText("Example", "Ada") !== "I voted for Ada on Example") {
     throw new Error("The share line should say who the reader picked.");
@@ -6351,6 +6383,7 @@ async function main() {
   assertNewsBreak();
   assertGoodNewsCalendar();
   assertCaregiversAndPress();
+  assertFamilyPuzzles();
   await assertGoodNeighbor();
   const published = stories.filter((story) => !story.draft);
   const images = feedImageReport(published.map((story) => story.image));
