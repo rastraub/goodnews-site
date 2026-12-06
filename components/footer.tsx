@@ -11,13 +11,16 @@ import { VETERANS_DAY_PATH } from "@/lib/veterans-day";
 import { WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
 import { newsBreakBanner, siteConfig, socialLinks } from "@/site.config";
 import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
+import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
+import { yearInReviewPromo } from "@/lib/year-in-review";
 
 export function Footer() {
   const year = editionYear();
   const socials = socialLinks();
   const quiz = latestQuiz();
+  const yearInReview = yearInReviewPromo();
   return (
     <footer>
       <div className="wrap">
@@ -39,6 +42,11 @@ export function Footer() {
             <p className="flabel">Read</p>
             <ul>
               <li><Link href="/">Today</Link></li>
+              {yearInReview ? (
+                <li>
+                  <Link href={yearInReview.href}>{yearInReview.label}</Link>
+                </li>
+              ) : null}
               <li><Link href={newsBreakBanner.path}>A news break</Link></li>
               <li><Link href="/local">Local</Link></li>
               <li><Link href="/world">World</Link></li>
@@ -59,6 +67,7 @@ export function Footer() {
               <li><Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link></li>
               <li><Link href={WORLD_KINDNESS_PATH}>World Kindness Day</Link></li>
               <li><Link href="/morning-announcements">Morning announcements</Link></li>
+              <li><Link href={LARGE_PRINT_PATH}>Large print</Link></li>
               <li><Link href={VETERANS_DAY_PATH}>Veterans Day</Link></li>
               <li><Link href={FIRST_RESPONDERS_DAY_PATH}>First Responders Day</Link></li>
               <li><Link href="/topics">Topics</Link></li>

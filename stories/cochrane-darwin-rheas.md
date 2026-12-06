@@ -34,6 +34,11 @@ kidQuestions:
 cheers: 0
 draft: false
 editorApproved: true
+updates:
+  - date: "2026-12-01"
+    text: "Mongabay's December 1 account puts the Chacabuco Valley population at about 66 birds, up from older surveys of 11 to 15, counting yearly releases and breeding in the wild. Of 20 birds checked this year, 13 were fit to release. Rangers said they grazed and moved off calmly. Fences, loose dogs, and grazing still make the first days of watching matter."
+    sourceName: "Mongabay"
+    sourceUrl: "https://news.mongabay.com/short-article/2026/12/chiles-darwins-rheas-make-a-comeback-through-a-women-led-rewilding-effort/"
 ---
 
 Darwin's rheas are walking the Chacabuco Valley again because a women-led crew stayed with the eggs. Mongabay's October 10, 2026, film follows the Rheas Reproduction Center in Patagonia National Park, where the team works with Rewilding Chile. The report says 13 birds were released in April 2026. In the footage, keepers describe another opening as the third release of the year, after the birds spent about two months getting used to the valley.
