@@ -42,6 +42,7 @@ import {
   tableTalkBannerVisible,
   tableTalkBlockReason,
   tableTalkDeck,
+  tableTalkHarmReason,
   splitTableTalkSentences,
   tableTalkExcerpt,
   tableTalkQuestions,
