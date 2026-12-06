@@ -686,7 +686,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .questions{margin:8px 0 18px 20px;display:grid;gap:12px}
 .questions li{font-size:18px;line-height:1.5}
 .teacher-note{color:var(--muted);font-size:14.5px;margin:0 0 8px}
-.print-source{font-size:14.5px;color:var(--ink2)}
+.print-source{font-size:14.5px;color:var(--ink2);overflow-wrap:anywhere}
+.print-source a{overflow-wrap:anywhere;word-break:break-word}
 .print-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:22px}
 .home-pack-link{margin:14px 0 0;font-size:14px;font-weight:600}
 .home-pack-link a{color:var(--blue-d)}
@@ -1062,7 +1063,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .gn-card h3,.gn-share h2{font-size:24px}
   .gn-quote{font-size:20px}
   .print-sheet h1 { font-size: 28pt; }
-  .print-source a[href]::after { content: " (" attr(href) ")"; font-weight: 400; }
+  .print-source a[href]::after { content: " (" attr(href) ")"; font-weight: 400; word-break: break-all; }
   .kind-ways{grid-template-columns:1fr}
   .kind-tracker{border-color:#000}
   .kind-days li,.kind-tally{break-inside:avoid}
@@ -1206,4 +1207,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .advent-cell b{font-size:14pt;color:#000}
   .advent-cell p,.advent-cell.is-locked b{font-size:8pt;color:#000}
   .advent-read,.advent-act{break-inside:avoid}
+}
+
+.yir-numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:8px 0 18px}
+.yir-numbers div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.yir-numbers dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d);font-weight:700}
+.yir-numbers dd{font-family:var(--font-serif);font-size:32px;font-weight:600;margin:4px 0 0;letter-spacing:-.02em}
+.yir-note{background:#fff;border:1px dashed #E4D8C4;border-radius:16px;padding:14px 16px;color:var(--ink2);max-width:68ch}
+.yir-class-story{margin-top:22px;padding-top:8px;border-top:1px solid var(--line)}
+.yir-class-story h3{font-family:var(--font-serif);font-size:28px;font-weight:600;letter-spacing:-.02em;margin:8px 0}
+.yir-print .print-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+#numbers,#months,#states,#world,#classroom,#responders,#animals,#share{scroll-margin-top:24px}
+@media print {
+  .yir-screen{display:none !important}
+  .yir-print{display:block !important}
+  .yir-numbers div{break-inside:avoid;border-color:#000;border-radius:0}
+  .yir-numbers dd{color:#000}
+  .yir-class-story{break-inside:avoid;page-break-inside:avoid}
+  .yir-class-story h3,.yir-print h2{color:#000}
 }
