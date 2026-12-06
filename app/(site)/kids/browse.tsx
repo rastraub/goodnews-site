@@ -15,7 +15,10 @@ import { listingJsonLd, listingMeta } from "@/lib/seo";
 import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
 import { HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
 import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
+
+import { ADVENT_PATH } from "@/lib/advent";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
+import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
 
 const TITLE = "Good news for kids";
@@ -75,6 +78,7 @@ export function KidsBrowse({ page }: { page: number }) {
         </p>
         <p className="link-pills">
           <Link href="/kids/print">Print the story of the day</Link>
+          <Link href={LARGE_PRINT_PATH}>Large-print edition</Link>
           <Link href="/classroom">Good News Friday packs</Link>
           <Link href={HOMESCHOOL_INDEX_PATH}>Homeschool packs</Link>
           <Link href={WORD_SEARCH_INDEX_PATH}>Word search</Link>
@@ -85,6 +89,7 @@ export function KidsBrowse({ page }: { page: number }) {
           ) : null}
           <Link href="/on-this-day/today">Good news on this day</Link>
           <Link href={CALENDAR_PATH}>Good News Calendar</Link>
+          <Link href={ADVENT_PATH}>Advent of Good News</Link>
           <Link href="/morning-announcements">Morning announcements</Link>
           <a href="#teachers">Teacher email</a>
         </p>
