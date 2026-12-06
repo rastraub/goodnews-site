@@ -30,6 +30,8 @@ export default function WidgetsPage() {
         </p>
         <p>
           The iframe is a small HTML page, up to {WIDGET_STORY_COUNT} stories, with no scripts inside it. The script option only inserts that same iframe. Paste either one where the list should appear. The frame is 340 pixels tall. Change the height if you want a shorter box. Part of the <Link href="/featured">featured kit</Link>. More free kits: <Link href={FAITH_INDEX_PATH}>faith community bulletins</Link>, <Link href={CLASSROOM_INDEX_PATH}>Good News Friday</Link>, and <Link href={GIFT_PATH}>gift the daily email</Link>.
+
+          The iframe is a small HTML page, up to {WIDGET_STORY_COUNT} stories, with no scripts inside it. The script option only inserts that same iframe. Paste either one where the list should appear. The frame is 340 pixels tall. Change the height if you want a shorter box. Part of the <Link href="/featured">featured kit</Link>. A team channel can use the <Link href="/workplace">workplace digest</Link> instead of a widget, and a library can print the <Link href="/libraries">Good News Shelf</Link>.
         </p>
 
         <section id="latest">
