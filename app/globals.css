@@ -686,7 +686,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .questions{margin:8px 0 18px 20px;display:grid;gap:12px}
 .questions li{font-size:18px;line-height:1.5}
 .teacher-note{color:var(--muted);font-size:14.5px;margin:0 0 8px}
-.print-source{font-size:14.5px;color:var(--ink2)}
+.print-source{font-size:14.5px;color:var(--ink2);overflow-wrap:anywhere}
+.print-source a{overflow-wrap:anywhere;word-break:break-word}
 .print-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:22px}
 .home-pack-link{margin:14px 0 0;font-size:14px;font-weight:600}
 .home-pack-link a{color:var(--blue-d)}
@@ -1062,7 +1063,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .gn-card h3,.gn-share h2{font-size:24px}
   .gn-quote{font-size:20px}
   .print-sheet h1 { font-size: 28pt; }
-  .print-source a[href]::after { content: " (" attr(href) ")"; font-weight: 400; }
+  .print-source a[href]::after { content: " (" attr(href) ")"; font-weight: 400; word-break: break-all; }
   .kind-ways{grid-template-columns:1fr}
   .kind-tracker{border-color:#000}
   .kind-days li,.kind-tally{break-inside:avoid}
@@ -1158,4 +1159,70 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .tt-kicker span:last-child{color:#000;font-size:8pt}
   .tt-url{display:block;word-break:break-all}
   .tt-foot a{color:#000}
+}
+
+.advent-banner{padding:10px 0 0}
+.advent-banner p{margin:0;font-size:14.5px;line-height:1.45;background:var(--gold-l);border:1px solid #F0E0B8;border-radius:999px;padding:8px 16px}
+.advent-banner a{font-weight:700;color:var(--blue-d)}
+.advent-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+.advent-door{display:flex;flex-direction:column;gap:6px;min-height:148px;padding:12px 12px 14px;border-radius:18px;background:#fff;border:1px solid #F3ECE1;box-shadow:var(--shadow);color:inherit}
+.advent-door .num{font-family:var(--font-serif);font-size:28px;line-height:1;font-weight:600;color:var(--gold-d)}
+.advent-door .door-kicker{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.advent-door .door-title{font-size:14.5px;line-height:1.35;font-weight:650;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.advent-door .door-act{margin-top:auto;font-size:13px;line-height:1.35;color:var(--ink2)}
+.advent-door.is-locked{background:transparent;border:1px dashed #E4D8C4;box-shadow:none}
+.advent-door.is-locked .num,.advent-door.is-locked .door-kicker{color:var(--muted)}
+.advent-door.is-today{outline:2px solid var(--gold);outline-offset:2px}
+.advent-door:hover{border-color:#E0B15A}
+.advent-read h1,.advent-read h2{font-family:var(--font-serif);font-weight:600;letter-spacing:-.02em;line-height:1.12;margin:8px 0 10px}
+.advent-read h1{font-size:42px}
+.advent-act{background:#E8F5EE;border-radius:16px;padding:14px 16px;margin:16px 0}
+.advent-act span{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.advent-act strong{display:block;font-family:var(--font-serif);font-size:24px;font-weight:600;margin-top:4px}
+.advent-act p{margin:6px 0 0;line-height:1.55}
+.advent-next{margin-top:18px;font-size:17px}
+.advent-next a{color:var(--blue-d);font-weight:700}
+.advent-print-page{max-width:960px}
+.advent-sheet{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.advent-cell{border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff;min-width:0}
+.advent-cell b{font-family:var(--font-serif);font-size:22px;line-height:1;color:var(--gold-d);display:block}
+.advent-cell p{font-size:12px;line-height:1.3;margin:4px 0 0}
+.advent-cell .clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.advent-cell.is-locked{background:transparent;border-style:dashed}
+.advent-cell.is-locked b{color:var(--muted)}
+@media (max-width:1000px){
+  .advent-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .advent-sheet{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  .advent-banner p{border-radius:16px}
+  .advent-grid,.advent-sheet{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .advent-read h1{font-size:32px}
+}
+@media print{
+  .advent-banner{display:none !important}
+  .advent-print-page{max-width:none}
+  .advent-sheet{gap:4pt}
+  .advent-cell{border-color:#000;border-radius:0;break-inside:avoid;page-break-inside:avoid}
+  .advent-cell b{font-size:14pt;color:#000}
+  .advent-cell p,.advent-cell.is-locked b{font-size:8pt;color:#000}
+  .advent-read,.advent-act{break-inside:avoid}
+}
+
+.yir-numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:8px 0 18px}
+.yir-numbers div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.yir-numbers dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d);font-weight:700}
+.yir-numbers dd{font-family:var(--font-serif);font-size:32px;font-weight:600;margin:4px 0 0;letter-spacing:-.02em}
+.yir-note{background:#fff;border:1px dashed #E4D8C4;border-radius:16px;padding:14px 16px;color:var(--ink2);max-width:68ch}
+.yir-class-story{margin-top:22px;padding-top:8px;border-top:1px solid var(--line)}
+.yir-class-story h3{font-family:var(--font-serif);font-size:28px;font-weight:600;letter-spacing:-.02em;margin:8px 0}
+.yir-print .print-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+#numbers,#months,#states,#world,#classroom,#responders,#animals,#share{scroll-margin-top:24px}
+@media print {
+  .yir-screen{display:none !important}
+  .yir-print{display:block !important}
+  .yir-numbers div{break-inside:avoid;border-color:#000;border-radius:0}
+  .yir-numbers dd{color:#000}
+  .yir-class-story{break-inside:avoid;page-break-inside:avoid}
+  .yir-class-story h3,.yir-print h2{color:#000}
 }
