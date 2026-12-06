@@ -85,6 +85,7 @@ const nextConfig: NextConfig = {
       cached("/category/:slug/rss.xml", FEED_CACHE_CONTROL),
       cached("/state/:slug/rss.xml", FEED_CACHE_CONTROL),
       cached("/week/rss.xml", FEED_CACHE_CONTROL),
+      cached("/workplace/rss.xml", FEED_CACHE_CONTROL),
       cached("/follow-ups/rss.xml", FEED_CACHE_CONTROL),
       cached("/wire/feed.xml", FEED_CACHE_CONTROL),
       cached("/wire/feed.json", FEED_CACHE_CONTROL),
