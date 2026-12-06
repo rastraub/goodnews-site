@@ -53,6 +53,7 @@ export default function FeaturedPage() {
           <a href="#share">Share text</a>
           <a href="#widget">Widget</a>
           <a href="#share-out">Work and libraries</a>
+          <a href="#wire">Republish a summary</a>
           <a href="#contact">Contact</a>
         </nav>
 
@@ -129,6 +130,13 @@ export default function FeaturedPage() {
           <h2>Work and libraries</h2>
           <p>
             A team can post a weekly roundup from the <Link href="/workplace">workplace digest</Link>. A public library can print a shelf talker from the <Link href="/libraries">Good News Shelf</Link>. Both are free, and neither one adds an account or a tracker.
+          </p>
+        </section>
+
+        <section id="wire">
+          <h2>Republish a summary</h2>
+          <p>
+            The badge is for a newsroom or a group named in a story. The <Link href="/wire">Good News Wire</Link> is for a school newsletter, a library, a church, an HOA, or another publisher that wants to run the summaries. It is free. The credit line links back to the story and to the original newsroom. Photos are not included.
           </p>
         </section>
 
