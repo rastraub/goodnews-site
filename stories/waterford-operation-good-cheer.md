@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WXYZ story"
     url: "https://www.wxyz.com/news/operation-good-cheer-brings-19-000-gifts-to-thousands-of-michigan-foster-children"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

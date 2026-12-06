@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Denver7 story"
     url: "https://www.denver7.com/news/local-news/make-a-wish-colorado-gives-gift-of-joy-helps-kids-shop-for-their-families"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true
