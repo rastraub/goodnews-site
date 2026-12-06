@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Jefferson story"
     url: "https://www.jefferson.edu/news/2026/12/stiff-person-syndrome-release.html"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

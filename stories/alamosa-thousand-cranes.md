@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read the Alamosa Citizen story"
     url: "https://www.alamosacitizen.com/1000-wishes-for-hope/"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

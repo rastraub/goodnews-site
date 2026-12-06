@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WAFB story"
     url: "https://www.wafb.com/2026/12/03/its-my-early-christmas-present-denham-springs-family-gets-handicap-accessible-van-after-50000-online-donations/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true
