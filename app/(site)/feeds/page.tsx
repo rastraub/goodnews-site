@@ -19,7 +19,7 @@ export default function FeedsPage() {
         <p className="kicker">Subscribe</p>
         <h1>Feeds</h1>
         <p className="lede">
-          Copy a feed, or add it to Feedly or Inoreader. Each address stays the same when new stories publish. The spoken daily briefing is on the{" "}
+          Copy a feed, or add it to Feedly or Inoreader. Each address stays the same when new stories publish. The <Link href="/wire">Good News Wire</Link> is the set made for republishing summaries, with the credit line already in each item. The spoken daily briefing is on the{" "}
           <Link href={BRIEFING_PATH}>briefing page</Link>.
         </p>
       </div>
