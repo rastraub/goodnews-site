@@ -22,7 +22,8 @@
     "first-responders-gaps": "tsx scripts/first-responders-day-gaps.ts",
     "year-in-review-gaps": "tsx scripts/year-in-review-gaps.ts",
     "next-kindness-challenge": "tsx scripts/next-kindness-challenge.ts",
-    "missing-spanish": "tsx scripts/missing-spanish-editions.ts"
+    "missing-spanish": "tsx scripts/missing-spanish-editions.ts",
+    "seo:audit": "tsx scripts/seo-audit.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
