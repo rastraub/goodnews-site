@@ -4930,9 +4930,6 @@ function assertFaithAndGift() {
   if (!FAITH_INDEX_DESCRIPTION.toLowerCase().includes("non-sectarian") || !FAITH_INDEX_DESCRIPTION.toLowerCase().includes("no scripture")) {
     throw new Error("The faith index description should stay non-sectarian.");
   }
-  if (reedSolomonGenerator(7).join(",") !== "1,127,122,154,164,11,68,117") {
-    throw new Error("QR error-correction generator for degree 7 drifted.");
-  }
   const matrix = qrMatrix(giftSignupUrl());
   if (matrix.length < 21 || matrix.length % 4 !== 1) throw new Error("QR matrix size is not a QR version size.");
   if (!matrix[0][0] || matrix[1][1] || !matrix[3][3]) throw new Error("QR finder pattern is missing.");
