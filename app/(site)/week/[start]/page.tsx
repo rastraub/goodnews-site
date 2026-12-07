@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { ListenControls } from "@/components/listen-controls";
+import { OlderWeekBanner } from "@/components/older-week-banner";
 import { StoryCard } from "@/components/story-card";
 import { packByStart } from "@/lib/classroom-pack";
 import { editionLanguageAlternates } from "@/lib/i18n";
@@ -73,6 +74,7 @@ export default async function WeekPage({ params }: Props) {
   const index = weeks.findIndex((week) => week.start === start);
   if (index < 0) notFound();
   const week = weeks[index];
+  const latest = weeks[weeks.length - 1];
   const previous = index > 0 ? weeks[index - 1] : undefined;
   const next = index < weeks.length - 1 ? weeks[index + 1] : undefined;
   const storyWord = week.kids.length === 1 ? "story" : "stories";
@@ -102,6 +104,7 @@ export default async function WeekPage({ params }: Props) {
           <span aria-hidden="true">/</span>
           <span>{week.rangeLabel}</span>
         </p>
+        {week.start !== latest.start ? <OlderWeekBanner noun="roundup" start={week.start} href={latest.path} /> : null}
         <p className="kicker">{week.inProgress ? "So far" : "This week"}</p>
         <h1>{week.heading}</h1>
         <p className="lede">{week.intro}</p>

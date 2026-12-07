@@ -194,6 +194,8 @@ Sitemaps and feeds:
 - `https://www.tazzora.com/good-news-index` (monthly editions; each month also has `/good-news-index/YYYY-MM/index.csv`)
 - `https://www.tazzora.com/rss.xml`
 - `https://www.tazzora.com/atom.xml`
+- `https://www.tazzora.com/llms.txt` (a short map of the site for answer engines, rebuilt with the other feeds)
+- `https://www.tazzora.com/llms-full.txt` (the last 7 days of stories and the current classroom pack, as plain text)
 - `https://www.tazzora.com/smartnews.xml` (SmartNews only; the other feeds do not use the SmartNews namespace)
 - `https://www.tazzora.com/world/rss.xml` (stories from outside the United States)
 - `https://www.tazzora.com/kids/rss.xml`

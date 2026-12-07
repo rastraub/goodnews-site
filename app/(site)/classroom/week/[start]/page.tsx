@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmailSignup } from "@/components/email-signup";
 import { JsonLd } from "@/components/json-ld";
+import { OlderWeekBanner } from "@/components/older-week-banner";
 import { StoryImage } from "@/components/story-image";
 import { PrintButton } from "@/app/(site)/kids/print-button";
 import { getCategory } from "@/lib/categories";
@@ -67,6 +68,7 @@ export default async function ClassroomPackPage({ params }: Props) {
   const index = packs.findIndex((pack) => pack.start === start);
   if (index < 0) notFound();
   const pack = packs[index];
+  const latest = packs[packs.length - 1];
   const previous = index > 0 ? packs[index - 1] : undefined;
   const next = index < packs.length - 1 ? packs[index + 1] : undefined;
 
@@ -95,6 +97,7 @@ export default async function ClassroomPackPage({ params }: Props) {
           <span aria-hidden="true">/</span>
           <span>{pack.rangeLabel}</span>
         </p>
+        {pack.start !== latest.start ? <OlderWeekBanner noun="pack" start={pack.start} href={latest.path} /> : null}
         <p className="kicker">{pack.inProgress ? "Good News Friday · So far" : "Good News Friday"}</p>
         <h1>{pack.heading}</h1>
         <p className="lede">{pack.intro}</p>
