@@ -23,6 +23,8 @@ import { FOLLOW_UPS_PATH, followUpEntries, storyContentDate } from "@/lib/follow
 import { getPublishedStories } from "@/lib/stories";
 import { STATES } from "@/lib/states";
 import { parseMonthDaySlug } from "@/lib/calendar-day";
+import { BINGO_PATH, BREAK_INDEX_PATH, getBreakPack, listBreakEditions } from "@/lib/break-pack";
+
 import { CAREGIVERS_PATH, editionsToPrerender } from "@/lib/caregivers";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "@/lib/classroom-pack";
 import { SERVICE_HOURS_PATH, TEENS_INDEX_PATH, teensToPrerender } from "@/lib/teens";
@@ -171,6 +173,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const spanishEditions = loadSpanishEditions();
   const newestSpanish = spanishEditions[spanishEditions.length - 1];
   const newestFollowUp = followUpEntries(stories)[0]?.update.date;
+  const breakEditions = listBreakEditions();
+  const breakPacks = breakEditions.map((edition) => getBreakPack(edition.slug));
+  const breakLatest = breakPacks.reduce<string | undefined>((latest, pack) => {
+    for (const story of pack.stories) {
+      if (!latest || story.date > latest) latest = story.date;
+    }
+    return latest;
+  }, undefined);
+
   const kudosConfig = loadKudosExclude();
   const kudosErrors = kudosExcludeErrors(stories, kudosConfig);
   if (kudosErrors.length) throw new Error(`Kudos exclude list:\n- ${kudosErrors.join("\n- ")}`);
@@ -380,6 +391,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: pack.inProgress ? 0.6 : 0.5,
       })),
     {
+      url: absoluteUrl(BREAK_INDEX_PATH),
+      lastModified: breakLatest ?? siteLatest,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    },
+    ...breakPacks.map((pack) => ({
+      url: absoluteUrl(pack.path),
+      lastModified: pack.stories.reduce<string | undefined>((latest, story) => {
+        return !latest || story.date > latest ? story.date : latest;
+      }, undefined) ?? siteLatest,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+    {
+      url: absoluteUrl(BINGO_PATH),
+      lastModified: breakLatest ?? siteLatest,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    },
+    {
+
       url: absoluteUrl(TEENS_INDEX_PATH),
       lastModified: newestTeen?.latest ?? siteLatest,
       changeFrequency: "daily" as const,

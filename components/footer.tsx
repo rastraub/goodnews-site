@@ -23,6 +23,8 @@ import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
 import { BRIEFING_PATH } from "@/lib/briefing";
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
+import { BINGO_PATH, BREAK_INDEX_PATH } from "@/lib/break-pack";
+
 import { STARTERS_INDEX_PATH } from "@/lib/starter-path";
 
 import { COACHES_INDEX_PATH } from "@/lib/coaches-pack";
@@ -89,6 +91,9 @@ export function Footer() {
               <li><Link href={HOMESCHOOL_INDEX_PATH}>Homeschool</Link></li>
               <li><Link href={WORD_SEARCH_INDEX_PATH}>Word search</Link></li>
               <li><Link href="/kindness-challenge">Kindness Challenge</Link></li>
+              <li><Link href={BREAK_INDEX_PATH}>Holiday break pack</Link></li>
+              <li><Link href={BINGO_PATH}>Kindness Bingo</Link></li>
+
               <li><Link href={STARTERS_INDEX_PATH}>Good News Starters</Link></li>
 
               <li><Link href={KUDOS_PATH}>Good News Kudos</Link></li>
