@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the KARK story"
     url: "https://www.kark.com/news/local-news/arkansas-mother-receives-life-changing-kidney-donation-after-months-of-waiting/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

@@ -15,10 +15,17 @@ import {
   type ClassroomPack,
 } from "@/lib/classroom-pack";
 import { formatStoryDate } from "@/lib/format";
+import { KUDOS_PATH } from "@/lib/kudos";
+
+import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { openGraphImage } from "@/lib/feed-image";
 import { classroomJsonLd, listingMeta } from "@/lib/seo";
 import type { Story } from "@/lib/stories";
 import { ambassadorReportHref, AMBASSADORS_PATH } from "@/lib/ambassador-tip";
+import { COACHES_INDEX_PATH } from "@/lib/coaches-pack";
+
+import { homeschoolByStart } from "@/lib/homeschool";
+import { wordSearchByStart } from "@/lib/word-search";
 import { siteConfig } from "@/site.config";
 
 export const dynamic = "force-static";
@@ -98,8 +105,14 @@ export default async function ClassroomPackPage({ params }: Props) {
           {" · "}
           For Friday, {pack.fridayLabel}
         </p>
+        <p className="link-pills no-print">
+          {homeschoolByStart(pack.start) ? <Link href={`/homeschool/week/${pack.start}`}>Homeschool pack for this week</Link> : null}
+          {wordSearchByStart(pack.start) ? <Link href={`/word-search/${pack.start}`}>Word search for this week</Link> : null}
+          <Link href="/kids">Classroom stories</Link>
+        </p>
         <div className="pack-actions no-print">
           <PrintButton label="Print this pack" pdfLabel="Download PDF" />
+          <Link href={LARGE_PRINT_PATH}>Large-print edition</Link>
           <p className="hint" id="pdf-hint">
             Download PDF opens the print dialog. Choose Save as PDF. Nothing is sent to a print service.
           </p>
@@ -107,6 +120,13 @@ export default async function ClassroomPackPage({ params }: Props) {
         <section className="pack-teacher" aria-labelledby="teacher-note">
           <h2 id="teacher-note">Teacher note</h2>
           <p>{pack.teacherNote}</p>
+          <p className="no-print">
+            <Link href={KUDOS_PATH}>Good News Kudos cards</Link> are a thank-you a class can make for a helper in a story, or for someone who helps in your own community.
+          </p>
+
+          <p className="teacher-note no-print">
+            <Link href={COACHES_INDEX_PATH}>Good news for coaches and youth sports</Link>
+          </p>
           {pack.readyCount > pack.stories.length ? (
             <p className="teacher-note no-print">
               <Link href="/kids">More classroom stories are in the kids section.</Link>
@@ -198,6 +218,8 @@ export default async function ClassroomPackPage({ params }: Props) {
             <Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link>
             {" · "}
             <Link href={ambassadorReportHref()}>Ambassador classes: tell us how it went</Link>
+            {" · "}
+            <Link href="/teens">Good News for Teens</Link>
           </p>
           <p className="print-source">
             {siteConfig.name} · Good News Friday · {pack.rangeLabel}

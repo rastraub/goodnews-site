@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read the WVLT story"
     url: "https://www.wtvy.com/2026/11/28/really-special-trooper-shares-thanksgiving-meal-with-man-seen-walking-alone-rain/"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

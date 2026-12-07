@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the KHOU story"
     url: "https://www.11alive.com/article/news/nation-world/texas-couple-picks-up-tab-hundreds-of-families-thanksgiving/507-b9b8eafd-0644-436f-ac28-2edaaf4cba23"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

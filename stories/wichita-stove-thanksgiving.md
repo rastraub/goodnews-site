@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the KAKE story"
     url: "https://www.kake.com/home/firefighters-property-manager-replace-wichita-familys-stove-after-thanksgiving-fire/article_955f0001-9d34-4ff8-ac65-97e95ba3a3eb.html"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true
