@@ -20,6 +20,7 @@ imageCredit: "Charles J. Sharp / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Yellow-spotted_river_turtles_(Podocnemis_unifilis).JPG"
 imageLicense: "CC BY-SA 4.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Innova Schools"
     url: "https://innovaschools.edu.pe/"

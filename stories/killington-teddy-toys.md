@@ -20,6 +20,7 @@ imageCredit: "U.S. Navy"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Sailors_deliver_toy_donations._(8264505706).jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the WCAX story"
     url: "https://www.wcax.com/2026/12/02/killington-toy-drive-marks-40-years-helping-local-families/"

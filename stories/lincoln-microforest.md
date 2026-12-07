@@ -20,6 +20,7 @@ imageCredit: "National Park Service"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Volunteer_planters_using_a_planting_bar_to_prepare_planting_holes_for_seedlings._(9be8e596-155d-451f-6740-2156b8517661).JPG"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read The Local Insider News story"
     url: "https://thelocalinsidernews.com/pawtuckets-groundwork-ri-reforests-sycamore-landing-in-lincoln/"

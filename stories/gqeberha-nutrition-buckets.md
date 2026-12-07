@@ -21,6 +21,7 @@ imageCredit: "U.S. Department of Agriculture / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:USDA_Foods_-_Community_FoodBank_of_New_Jersey_(20160120-FNS-LSC-0290).jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "SA Harvest"
     url: "https://www.saharvest.org/"

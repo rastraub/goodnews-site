@@ -19,6 +19,7 @@ imageCredit: "Charles J. Sharp / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Cheetah_(Acinonyx_jubatus)_cub.jpg"
 imageLicense: "CC BY-SA 4.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Hamerton Zoo Park"
     url: "https://www.hamertonzoopark.com/"

@@ -20,6 +20,7 @@ imageCredit: "Sgt. 1st Class Malcolm McClendon / Texas State Guard"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Angeline_Sanchez,_a_newly_joined_Texas_State_Guardsman,_practices_the_Heimlich_Maneuver_on_a_dummy.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the WJAC story"
     url: "https://wjactv.com/news/local/saved-a-life-penn-cambria-student-honored-for-saving-choking-classmate"

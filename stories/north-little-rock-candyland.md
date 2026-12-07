@@ -20,6 +20,7 @@ imageCredit: "Bim24 / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Christmas_gifts_or_presents.jpg"
 imageLicense: "CC0"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the KATV story"
     url: "https://katv.com/news/local/candyland-christmas-connects-arkansas-foster-children-with-prospective-adoptive-families"

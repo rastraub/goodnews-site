@@ -19,6 +19,7 @@ imageCredit: "Gary Todd / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Sias_Library_-_Students_Studying_2017.jpg"
 imageLicense: "CC0"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Seoul National University"
     url: "https://en.snu.ac.kr/"

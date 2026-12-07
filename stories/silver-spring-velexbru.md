@@ -19,6 +19,7 @@ imageCredit: "Diane A. Reid / National Institutes of Health"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Pipetting_activities.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the FDA announcement"
     url: "https://www.fda.gov/news-events/press-announcements/fda-approval-delivers-new-treatment-option-adults-rare-brain-cancer"

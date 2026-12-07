@@ -20,6 +20,7 @@ imageCredit: "Joe Mabel / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Habitat_for_Humanity_at_Fremont_Fair_2007_-_01.jpg"
 imageLicense: "CC BY-SA 3.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the WSAZ story"
     url: "https://www.wsaz.com/2026/12/03/union-mission-opens-24-bed-recovery-facility-charleston/"

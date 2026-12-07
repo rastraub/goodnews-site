@@ -19,6 +19,7 @@ imageCredit: "Ajznponar / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Horses_grazing_at_the_Danje_Pasture_01.jpg"
 imageLicense: "CC0"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the FOX 5 San Diego story"
     url: "https://fox5sandiego.com/news/local-news/san-diego/horses-rescued-tijuana-river-floods-return-home/amp/"

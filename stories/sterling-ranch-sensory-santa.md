@@ -20,6 +20,7 @@ imageCredit: "Derek Ramsey / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:North_Pole_Alaska_Santa_Claus.jpg"
 imageLicense: "GFDL 1.2"
 imageLicenseUrl: "https://www.gnu.org/licenses/old-licenses/fdl-1.2.html"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the Denver7 story"
     url: "https://www.denver7.com/news/local-news/in-your-community/dougco/sterling-ranch-families-enjoy-a-sensory-friendly-visit-with-santa"

@@ -21,6 +21,7 @@ imageCredit: "Ppmh21 / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Green_turtle_swimming_out_for_a_breath_at_the_GBR.jpg"
 imageLicense: "CC BY-SA 4.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "New Zealand Department of Conservation"
     url: "https://www.doc.govt.nz/"

@@ -20,6 +20,7 @@ imageCredit: "The White House"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:2019_National_Christmas_Tree_Lighting_Ceremony_(49178332041).jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the WLOX story"
     url: "https://www.wlox.com/2026/12/03/make-a-wish-child-switches-tree-lights-gulfport-harbor-lights/"

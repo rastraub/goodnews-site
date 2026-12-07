@@ -20,6 +20,7 @@ imageCredit: "Wilfredo Rodríguez / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Aisle_in_L_Intermarche_supermarket_in_Quebec_City.jpg"
 imageLicense: "CC BY-SA 4.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the NewsChannel 5 story"
     url: "https://www.newschannel5.com/news/predators-captain-roman-josi-helps-youth-villages-kids-pick-out-christmas-gifts"

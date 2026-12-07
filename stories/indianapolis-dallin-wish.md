@@ -20,6 +20,7 @@ imageCredit: "Staff Sgt. David Salanitri / U.S. Air Force"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:USAF_Firefighters_at_FOB_Apache.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the WTHR story"
     url: "https://www.wthr.com/article/life/heartwarming/indiana-wish-firefighters-surprise-trip-disney-world-orlando/531-1cc58c42-1de8-4887-859f-6e4e650d44f9"

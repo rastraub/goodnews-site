@@ -21,6 +21,7 @@ imageCredit: "Sgt. Valerie Eppler / U.S. Marine Corps"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Families_find_new_furry_friends_at_adoption_event_140726-M-DN141-001.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the Keene Sentinel story"
     url: "https://www.keenesentinel.com/state_news/nonprofit-brings-lost-dogs-home/article_4d9cfaa2-481f-4d9f-bf34-4188b2faca05.html"

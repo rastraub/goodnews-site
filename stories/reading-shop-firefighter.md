@@ -21,6 +21,7 @@ imageCredit: "Staff Sgt. David Salanitri / U.S. Air Force"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:USAF_Firefighters_at_FOB_Apache.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the Reading Eagle story"
     url: "https://www.readingeagle.com/2026/12/04/exeter-firefighters-help-students-shop-for-holidays-through-annual-program/"

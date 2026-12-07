@@ -19,6 +19,7 @@ imageCredit: "Harrison Keely / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Professor_and_students_in_a_university_classroom_in_Tennessee.jpg"
 imageLicense: "CC BY 4.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by/4.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "IPB University"
     url: "https://www.ipb.ac.id/"

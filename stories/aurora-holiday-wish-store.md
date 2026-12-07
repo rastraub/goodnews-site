@@ -20,6 +20,7 @@ imageCredit: "Bim24 / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:A_Christmas_tree_with_gifts_underneath.jpg"
 imageLicense: "CC0"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the Denver7 story"
     url: "https://www.denver7.com/news/local-news/make-a-wish-colorado-gives-gift-of-joy-helps-kids-shop-for-their-families"

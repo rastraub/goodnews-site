@@ -19,6 +19,7 @@ imageCredit: "Mass Communication Specialist Seaman Patrick J. Cook / U.S. Navy /
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:US_Navy_070119-N-4049C-024_Firefighter_Paramedics_William_Strickland_and_Steven_Ames_assist_a_simulated_burn_victim_during_a_mass_casualty_drill_at_Naval_Branch_Health_Clinic_Mayport.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "New York City Fire Department"
     url: "https://www.nyc.gov/site/fdny/index.page"

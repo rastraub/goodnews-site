@@ -20,6 +20,7 @@ imageCredit: "Senior Airman Ross Whitley / U.S. Air Force"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Service_members_donate_time,_toys_131208-F-ZB796-033.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the Franklin College story"
     url: "https://franklin.uga.edu/news/stories/2026/tis-season-shop-bulldog"

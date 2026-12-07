@@ -23,6 +23,7 @@ imageCredit: "Staff Sgt. Pedro Tenorio / U.S. Air Force / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Hiker_Rescue_Operation_on_Andersen_AFB,_Guam_(8976128).jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Columbia River Gorge National Scenic Area"
     url: "https://www.fs.usda.gov/r06/columbiarivergorge"
