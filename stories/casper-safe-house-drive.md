@@ -20,6 +20,7 @@ imageCredit: "U.S. Environmental Protection Agency"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:November_15,_2012_Volunteers_at_the_Food_Bank_of_Delaware_sort_through_donations._(8266408915).jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the Oil City News story"
     url: "https://oilcity.news/community/2026/12/05/leadership-casper-group-collects-donations-for-self-help-center-safe-houses/"

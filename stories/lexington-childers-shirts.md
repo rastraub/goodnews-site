@@ -19,6 +19,7 @@ imageCredit: "Christian Heilmann / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:T-Shirt_folding_skills_(4111373509).jpg"
 imageLicense: "CC BY 2.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by/2.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the WKYT story"
     url: "https://www.wkyt.com/2026/12/04/tyler-childers-makes-large-t-shirt-donation-hope-center/"

@@ -19,6 +19,7 @@ imageCredit: "Esculab / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:A_group_of_scientists_working_in_a_laboratory_Esculab.jpg"
 imageLicense: "CC0"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the Jefferson story"
     url: "https://www.jefferson.edu/news/2026/12/stiff-person-syndrome-release.html"

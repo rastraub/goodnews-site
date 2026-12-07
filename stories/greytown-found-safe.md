@@ -19,6 +19,7 @@ imageCredit: "Yellowstone National Park / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Search_and_rescue_training_exercise-_litter_team_hiking_in_(53408778710).jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Land Search and Rescue New Zealand"
     url: "https://www.landsar.org.nz/"

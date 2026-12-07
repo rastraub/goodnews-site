@@ -20,6 +20,7 @@ imageCredit: "Capt. Zachary Anderson / U.S. Air Force"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Joint_Task_Force-Bravo_volunteers_wrap_holiday_gifts_for_local_orphans_131130-F-BZ556-003.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the WNEP story"
     url: "https://www.wnep.com/article/news/local/luzerne-county/wilkes-university-athletes-bring-holiday-cheer-to-hundreds-of-kids-with-gift-giving-tradition/523-05c67e25-7ad4-4c77-8890-88748c0e8659"

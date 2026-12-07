@@ -19,6 +19,7 @@ imageCredit: "Charles J. Sharp / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:White_rhinoceros_(Ceratotherium_simum)_with_calf_Kruger.jpg"
 imageLicense: "CC BY-SA 4.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the Axios Columbus story"
     url: "https://www.axios.com/local/columbus/2026/12/03/baby-rhino-the-wilds-ohio-columbus-zoo-born"

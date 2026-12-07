@@ -20,6 +20,7 @@ imageCredit: "Yellowstone National Park"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Swiftwater_rescue_training_-_rescuing_a_stranded_swimmer_using_a_wedge_(43071142071).jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the WIBW story"
     url: "https://www.wibw.com/2026/12/01/osage-county-deputy-receives-life-saving-award-creek-rescue/"

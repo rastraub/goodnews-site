@@ -19,6 +19,7 @@ imageCredit: "Capt. Zachary Anderson / U.S. Air Force"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Joint_Task_Force-Bravo_volunteers_wrap_holiday_gifts_for_local_orphans_131130-F-BZ556-003.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the East Idaho News story"
     url: "https://www.eastidahonews.com/2026/12/woman-washing-dishes-in-the-bathtub-gets-unexpected-surprise-from-a-secret-santa/"

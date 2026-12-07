@@ -20,6 +20,7 @@ imageCredit: "AIDEPCUL / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Yog%27och_otcha.png"
 imageLicense: "CC BY 4.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by/4.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the KOLO story"
     url: "https://www.kolotv.com/2026/12/03/handmade-toys-head-local-kids-courtesy-nevada-woodchucks/"

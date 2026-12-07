@@ -21,6 +21,7 @@ imageCredit: "Charles J. Sharp / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Lesser_rhea_(Rhea_pennata_pennata)_Torres_del_Paine.jpg"
 imageLicense: "CC BY-SA 4.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Rewilding Chile"
     url: "https://www.rewildingchile.org/en/"

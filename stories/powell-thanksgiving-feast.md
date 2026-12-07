@@ -20,6 +20,7 @@ imageCredit: "Dennis Pinkham / FEMA"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:FEMA_-_42584_-_FEMA_Deputy_Administrator_helps_serve_Thanksgiving_dinner_in_Boston.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the Powell Tribune story"
     url: "https://www.powelltribune.com/stories/community-thanksgiving-feast-growing-fast,179196"

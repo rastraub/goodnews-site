@@ -19,6 +19,7 @@ imageCredit: "Jakub Hałun / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Humpback_whale,_Faxafl%C3%B3i_Bay,_Iceland,_20230507_1029_5616.jpg"
 imageLicense: "CC BY-SA 4.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Instituto Baleia Jubarte"
     url: "https://www.baleiajubarte.org.br/"

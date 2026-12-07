@@ -21,6 +21,7 @@ imageCredit: "AIDEPCUL / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Yog%27och_otcha.png"
 imageLicense: "CC BY 4.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by/4.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the WIBW story"
     url: "https://www.wibw.com/2026/12/04/washburn-tech-transforms-into-workshop-14th-annual-toys-tots-toy-build/"

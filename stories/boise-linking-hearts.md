@@ -20,6 +20,7 @@ imageCredit: "Senior Airman Ross Whitley / U.S. Air Force"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Service_members_donate_time,_toys_131208-F-ZB796-033.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the KTVB story"
     url: "https://www.10tv.com/article/news/nation-world/former-unhoused-mom-raises-23k-buys-christmas-gifts-100-idaho-families/507-db3a1cd5-9625-469d-991c-ede2f0d374c4"

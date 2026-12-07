@@ -21,6 +21,7 @@ imageCredit: "U.S. Fish and Wildlife Service / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Volunteers_carry_trees_to_planting_sites_(37287300136).jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "WWF Indonesia"
     url: "https://www.wwf.or.id/"

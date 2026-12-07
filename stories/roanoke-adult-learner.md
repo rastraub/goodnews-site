@@ -20,6 +20,7 @@ imageCredit: "University of Texas at Arlington Photograph Collection"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Arlington_State_College_Library,_students_studying_(10010394).jpg"
 imageLicense: "CC BY 4.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by/4.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the WSLS story"
     url: "https://www.wsls.com/news/local/2026/12/03/everyday-heroes-leading-by-example/"

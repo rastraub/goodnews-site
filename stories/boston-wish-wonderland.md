@@ -20,6 +20,7 @@ imageCredit: "Bim24 / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:A_Christmas_tree_with_gifts_underneath.jpg"
 imageLicense: "CC0"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the Boston 25 News story"
     url: "https://www.boston25news.com/news/local/winter-wonderland-party-brings-holiday-magic-make-a-wish-recipients-their-families/QTSKR4H55VADVNK5XPP6Z2ZMDQ/"

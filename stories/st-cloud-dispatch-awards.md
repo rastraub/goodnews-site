@@ -20,6 +20,7 @@ imageCredit: "Mark Wolfe / FEMA / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:FEMA_-_7976_-_Photograph_by_Mark_Wolfe_taken_on_05-14-2003_in_Tennessee.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Stearns County Emergency Communications"
     url: "https://www.stearnscountymn.gov/communications"

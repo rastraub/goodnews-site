@@ -22,6 +22,7 @@ imageCredit: "U.S. Department of Agriculture"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:USDA_Foods_-_Community_FoodBank_of_New_Jersey_(20160120-FNS-LSC-0295).jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the KOCO story"
     url: "https://www.koco.com/article/eastern-oklahoma-county-tradition-helps-families-christmas-gifts/74604421"

@@ -19,6 +19,7 @@ imageCredit: "Russel Wills / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Water_vole_(Arvicola_amphibius)_-_geograph.org.uk_-_3891098.jpg"
 imageLicense: "CC BY-SA 2.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/2.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "National Trust, Buscot and Coleshill"
     url: "https://www.nationaltrust.org.uk/visit/oxfordshire-buckinghamshire-berkshire/buscot-and-coleshill-estates"

@@ -20,6 +20,7 @@ imageCredit: "Capt. Zachary Anderson / U.S. Air Force"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Joint_Task_Force-Bravo_volunteers_wrap_holiday_gifts_for_local_orphans_131130-F-BZ556-005.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the KTIV story"
     url: "https://www.ktiv.com/2026/12/01/no-one-should-feel-invisible-christmas/"
