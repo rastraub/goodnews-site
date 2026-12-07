@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./logo";
+import { PreferredSourceLink } from "./preferred-source-link";
 import { CATEGORIES } from "@/lib/categories";
 import { CAREGIVERS_PATH } from "@/lib/caregivers";
 import { FIRST_RESPONDERS_DAY_PATH } from "@/lib/first-responders-day";
@@ -55,6 +56,7 @@ export function Footer() {
                 ))}
               </div>
             ) : null}
+            <PreferredSourceLink location="footer" />
           </div>
           <div>
             <p className="flabel">Read</p>
