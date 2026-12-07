@@ -6127,6 +6127,7 @@ function assertBreakPack() {
       {
         ...sample,
         slug: "bad-shooting",
+        date: "2026-11-13",
         title: "A shooting nearby",
         dek: "A shooting nearby kept people home.",
         body: "A shooting nearby kept people home while neighbors checked on one another and stayed in for the night.",
