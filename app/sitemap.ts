@@ -466,8 +466,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       .reverse()
       .map((edition) => ({
         url: absoluteUrl(edition.path),
-        lastModified: edition.latest ?? edition.start,
-
         lastModified: edition.latest,
         changeFrequency: (edition.inProgress ? "daily" : "weekly") as "daily" | "weekly",
         priority: edition.inProgress ? 0.6 : 0.5,
