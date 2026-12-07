@@ -13,13 +13,39 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
 npm run validate-stories   # check story files and the rename rule
+npm run seo:audit          # internal links, metadata, sitemap, feeds, JSON-LD
 npm run credited-outlets-report   # CSV of newsrooms credited in published stories
+npm run photo-reuse-report   # groups of stories that share a photo
 npm run giving-tuesday-coverage   # states still missing a Giving Tuesday pick
+npm run year-in-review-gaps   # 2026 months below the daily-publishing minimum, and states still open
 npm run calendar-coverage   # observances in the next 60 days with fewer than 2 stories
 npm run lint
 npm run build
 npm start
 ```
+
+## SEO audit
+
+`npm run seo:audit` checks the routes the build generates. It does not start a server and it does not call a paid API. The command writes `seo-audit-report.json` (gitignored) and prints a summary. Exit code 0 means no errors. Warnings do not fail the command.
+
+It checks broken internal links and missing story images, titles, meta descriptions, canonical URLs, and og:image, canonical and hreflang pairs (including `/es`), sitemap coverage against the noindex rules, JSON-LD on the page types that render it, orphan indexable pages, and RSS plus the news sitemap. The news sitemap is the last 48 hours of stories and web stories.
+
+Index rules the audit enforces, matching the site:
+
+- A city page is noindex below 2 stories. State topics, tag topics, and country pages publish at 3 stories.
+- A calendar observance is indexable only in the next 12 months and only with at least 2 matching stories.
+- A morning-announcement script is indexable only inside its word-count window. Weekend URLs redirect to the previous school day.
+- An empty shoutouts month is noindex.
+- Archive page 2 and later are noindex, follow. The sitemap lists page 1. Crawlers can still follow the pager to every story.
+
+Two warnings are expected and are not failures:
+
+- Stories in the news window without a JPEG at least 1200 pixels wide. Feeds fall back to the WebP. `npm run feed-images` writes a large JPEG when the credited photo is already big enough. It does not stretch a small photo.
+- Finished Spanish weeks share one intro sentence. That repeated meta description is the weekly template in `lib/spanish-editions.ts`, not a missing description.
+
+Title and description lengths are counted in the summary. A story headline is a full sentence, so many titles are longer than 60 characters. That count is informational. The command warns only for a title under 12 characters or over 140, or a description under 25 or over 360.
+
+GitHub Actions runs the audit as its own job with `continue-on-error`, so a new finding is a warning on the workflow and does not block the build.
 
 ## Rename the site
 
@@ -44,6 +70,10 @@ Story pages and classroom pages can read aloud in the browser, using the device'
 ## Good News Calendar
 
 `/calendar` lists kindness days and other positive observances for the next 12 months in America/Denver. Each date links to archive stories and, when one exists, a hub such as Veterans Day or Giving Tuesday. `/calendar/{slug}` is one observance. A page with fewer than two matching stories stays up and is left out of the sitemap. `/calendar/good-news.ics` is a static calendar file. Dates and classroom lines live in `data/good-news-calendar.ts`. See [ADDING_STORIES.md](ADDING_STORIES.md).
+
+## Good News Year in Review
+
+`/year-in-review/2026` is the year-end roundup. It can be read now and stays out of search until December 15, 2026 (America/Denver). Editor pins live in `data/year-in-review-2026.json`. See [ADDING_STORIES.md](ADDING_STORIES.md).
 
 ## Good news on this day
 
@@ -72,7 +102,7 @@ Copy `.env.example` to `.env.local`.
 
 With **no** email key, the signup form still succeeds and the address is written to the server log. That is the local and preview behavior.
 
-To send signups to Buttondown, set `BUTTONDOWN_API_KEY` to the newsletter API key (this is the variable on the Vercel project). The adapter posts to `https://api.buttondown.com/v1/subscribers` with `Authorization: Token <key>` and `{"email_address": "..."}`. Daily and membership send one tag, `daily` or `membership`. The teacher form keeps `teachers` and also sends `classroom-weekly`. An address that is already subscribed is treated as success. Any other failure is returned to the form as an error. The form does not show success when Buttondown rejects the request. See [docs/TEACHER_EMAIL.md](docs/TEACHER_EMAIL.md).
+To send signups to Buttondown, set `BUTTONDOWN_API_KEY` to the newsletter API key (this is the variable on the Vercel project). The adapter posts to `https://api.buttondown.com/v1/subscribers` with `Authorization: Token <key>` and `{"email_address": "..."}`. Daily and membership send one tag, `daily` or `membership`. The teacher form keeps `teachers` and also sends `classroom-weekly`. An optional state on the form is subscriber metadata on that same request, for example `{"state": "state-co"}`. It is left off when the reader does not pick a state. The site does not create or send a Buttondown email. An address that is already subscribed is treated as success. Any other failure is returned to the form as an error. The form does not show success when Buttondown rejects the request. See [docs/TEACHER_EMAIL.md](docs/TEACHER_EMAIL.md) and [docs/kudos-and-state-newsletters.md](docs/kudos-and-state-newsletters.md).
 
 `EMAIL_PROVIDER` and `EMAIL_API_KEY` still work, and they take precedence when **both** are set:
 
@@ -84,7 +114,7 @@ To send signups to Buttondown, set `BUTTONDOWN_API_KEY` to the newsletter API ke
 | `EMAIL_PUBLICATION_ID` | Beehiiv publication id |
 | `EMAIL_AUDIENCE_ID` | Resend audience id |
 
-When `EMAIL_PROVIDER` is `buttondown`, the same subscribers endpoint and `Token` header are used, with the same tags. The `BUTTONDOWN_API_KEY` path sends those tags too.
+When `EMAIL_PROVIDER` is `buttondown`, the same subscribers endpoint and `Token` header are used, with the same tags. Daily and membership send one tag. The teacher form sends `teachers` and `classroom-weekly`. The `BUTTONDOWN_API_KEY` path sends those tags too. Both paths add the state metadata only when the reader picked a state.
 
 Beehiiv uses `Authorization: Bearer` and `POST https://api.beehiiv.com/v2/publications/{EMAIL_PUBLICATION_ID}/subscriptions`.
 
@@ -154,6 +184,7 @@ The byline on these pages is the Tazzora Editorial Team. Vote totals never inclu
 5. Deploy. `main` (or a merged pull request) publishes the site.
 6. Add `tazzora.com` and `www.tazzora.com` in the Vercel project settings. Production currently redirects the apex to `www`, and absolute URLs in `site.config.ts` follow that host. The domain is registered at GoDaddy, so point those DNS records at Vercel after the project is deployed. A later rename is still just `site.config.ts`.
 7. Optional, for Search Console and Bing HTML-tag verification: set `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` (see `.env.example`) and redeploy. A production build also pings IndexNow when `VERCEL_ENV=production`.
+8. Google Analytics 4 reads `gaMeasurementId` in `site.config.ts`. Leave `NEXT_PUBLIC_GA_MEASUREMENT_ID` unset on Vercel unless you are overriding that ID. Vercel Web Analytics loads from the shared document shell (`components/site-frame.tsx`), which both root layouts render.
 
 Sitemaps and feeds:
 
@@ -163,6 +194,8 @@ Sitemaps and feeds:
 - `https://www.tazzora.com/good-news-index` (monthly editions; each month also has `/good-news-index/YYYY-MM/index.csv`)
 - `https://www.tazzora.com/rss.xml`
 - `https://www.tazzora.com/atom.xml`
+- `https://www.tazzora.com/llms.txt` (a short map of the site for answer engines, rebuilt with the other feeds)
+- `https://www.tazzora.com/llms-full.txt` (the last 7 days of stories and the current classroom pack, as plain text)
 - `https://www.tazzora.com/smartnews.xml` (SmartNews only; the other feeds do not use the SmartNews namespace)
 - `https://www.tazzora.com/world/rss.xml` (stories from outside the United States)
 - `https://www.tazzora.com/kids/rss.xml`
@@ -177,6 +210,20 @@ For a newsroom, nonprofit, school, or reporter named in a story:
 - `https://www.tazzora.com/featured` is the badge, the embed code, and suggested share text.
 - `https://www.tazzora.com/featured/{story-slug}` fills that kit in for one story. Those pages are noindex and are not in the sitemap.
 - `https://www.tazzora.com/widgets` has a headline widget for each state and a latest widget. `/embed/latest` and `/embed/{state-slug}` are the frames. They do not use cookies.
+
+## Good News Wire
+
+`/wire` lets a local paper, school newsletter, library, church, HOA, or other small publisher republish Tazzora's headlines and summaries for free. Commercial and non-commercial uses are both allowed. Each use needs a credit link to the Tazzora story and a credit link to the original newsroom. Web republishers should put `rel="canonical"` on the link to the story. Do not paste the original article. Photos stay off the wire unless a story's image credit or license names Tazzora or SBBnet, Inc. Creative Commons and public-domain photos are not included.
+
+Feeds are built with the site from the story files. The RSS channel helper in `lib/feed.ts` is shared with the other feeds.
+
+- `https://www.tazzora.com/wire`
+- `https://www.tazzora.com/wire/feed.xml` (RSS 2.0, full summary and credit)
+- `https://www.tazzora.com/wire/feed.json` (JSON Feed 1.1)
+- `https://www.tazzora.com/wire/kids/feed.xml` and `/wire/kids/feed.json` (stories with `kidFriendly: true`, using the classroom summary)
+- `https://www.tazzora.com/wire/colorado/feed.xml` (same pattern for every state slug; `/wire/co/feed.xml` redirects)
+
+The page also has a copy block for this week's five summaries, in HTML and plain text, and a small bulletin for print. Removal and corrections go through `/contact`, `/submit`, or cheers@tazzora.com. The page is in the sitemap as a WebPage. `/feeds`, the footer, `/featured`, and `/sources` link to it.
 
 English stays at the site root. Spanish is a weekly Top 5 at `/es/buenas-noticias/{monday}`, not a copy of every URL. `lib/i18n.ts` pairs each edition with that week's English roundup. Do not add a blanket `/es` prefix there. Current English URLs do not move. See [ADDING_STORIES.md](ADDING_STORIES.md) for how a week gets a Spanish file.
 

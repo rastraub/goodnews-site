@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the CCX Media story"
     url: "https://ccxmedia.org/news/first-responders-rescue-deer-from-icy-new-hope-pond/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

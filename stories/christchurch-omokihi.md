@@ -20,6 +20,7 @@ imageCredit: "Diliff / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:NYC_Public_Library_Research_Room_Jan_2006.jpg"
 imageLicense: "CC BY 2.5"
 imageLicenseUrl: "https://creativecommons.org/licenses/by/2.5/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Christchurch City Libraries"
     url: "https://christchurchcitylibraries.com/"

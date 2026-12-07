@@ -1,3 +1,5 @@
+import { getStateByCode } from "./states";
+
 export type EmailInterest = "daily" | "membership" | "teachers";
 
 /** Accept only known list tags. Anything else stays on the daily list. */
@@ -16,6 +18,68 @@ export function buttondownTags(interest: EmailInterest): string[] {
   return [interest];
 }
 
+/** Select value for a reader outside the United States. Not a USPS code. */
+export const OUTSIDE_US = "OUT";
+
+/**
+ * A USPS code, DC, or OUT. Anything else is dropped so the signup
+ * continues with no state, the same as a form that left the field blank.
+ */
+export function parseStatePreference(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim().toUpperCase();
+  if (!trimmed) return undefined;
+  if (trimmed === OUTSIDE_US || trimmed === "OUTSIDE") return OUTSIDE_US;
+  if (getStateByCode(trimmed)) return trimmed;
+  return undefined;
+}
+
+/** Metadata value stored for a state preference, such as state-co. */
+export function stateTag(state: string | undefined): string | undefined {
+  if (!state) return undefined;
+  if (state === OUTSIDE_US) return "state-outside-us";
+  if (getStateByCode(state)) return `state-${state.toLowerCase()}`;
+  return undefined;
+}
+
+/**
+ * Same subscriber body the site already posts. Tags come from buttondownTags.
+ * A chosen state is metadata on that request, not a new endpoint.
+ * Metadata is omitted when no state was chosen.
+ */
+export function buttondownPayload(email: string, interest: EmailInterest, state?: string): {
+  email_address: string;
+  tags: string[];
+  metadata?: { state: string };
+} {
+  const body: { email_address: string; tags: string[]; metadata?: { state: string } } = {
+    email_address: email,
+    tags: buttondownTags(interest),
+  };
+  const metadata = stateTag(parseStatePreference(state));
+  if (metadata) body.metadata = { state: metadata };
+  return body;
+}
+
+export function beehiivPayload(email: string, interest: EmailInterest, state?: string): {
+  email: string;
+  reactivate_existing: boolean;
+  send_welcome_email: boolean;
+  utm_source: string;
+  custom_fields: { name: string; value: string }[];
+} {
+  const custom_fields: { name: string; value: string }[] = [{ name: "interest", value: interest }];
+  const metadata = stateTag(parseStatePreference(state));
+  if (metadata) custom_fields.push({ name: "state", value: metadata });
+  return {
+    email,
+    reactivate_existing: true,
+    send_welcome_email: true,
+    utm_source: "website",
+    custom_fields,
+  };
+}
+
 export type SubscribeResult =
   | { ok: true; mode: "provider" | "logged" }
   | { ok: false; error: string };
@@ -29,14 +93,22 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * Otherwise BUTTONDOWN_API_KEY sends the address to Buttondown.
  * Both Buttondown paths send tags from buttondownTags.
  * Daily and membership send one tag. The teacher form sends teachers and classroom-weekly.
+ * An optional state is metadata on that same subscriber request.
+ * It is left off when the reader does not pick a state.
+ * Resend's contact call has no metadata field, so a state is not sent there.
  * With no key at all, this logs the address and reports success so the form
  * works in local dev. See README.
  */
-export async function subscribeEmail(emailRaw: string, interest: EmailInterest = "daily"): Promise<SubscribeResult> {
+export async function subscribeEmail(
+  emailRaw: string,
+  interest: EmailInterest = "daily",
+  stateRaw?: unknown,
+): Promise<SubscribeResult> {
   const email = emailRaw.trim().toLowerCase();
   if (!EMAIL_RE.test(email) || email.length > 200) {
     return { ok: false, error: "Enter a valid email address." };
   }
+  const state = parseStatePreference(stateRaw);
 
   const provider = (process.env.EMAIL_PROVIDER || "").trim().toLowerCase();
   const key = (process.env.EMAIL_API_KEY || "").trim();
@@ -44,8 +116,8 @@ export async function subscribeEmail(emailRaw: string, interest: EmailInterest =
 
   if (provider && key) {
     try {
-      if (provider === "buttondown") return await subscribeButtondown(email, key, interest);
-      if (provider === "beehiiv") return await subscribeBeehiiv(email, key, interest);
+      if (provider === "buttondown") return await subscribeButtondown(email, key, interest, state);
+      if (provider === "beehiiv") return await subscribeBeehiiv(email, key, interest, state);
       if (provider === "resend") return await subscribeResend(email, key);
       return { ok: false, error: `Unknown email provider "${provider}". Use buttondown, beehiiv, or resend.` };
     } catch (error) {
@@ -56,7 +128,7 @@ export async function subscribeEmail(emailRaw: string, interest: EmailInterest =
 
   if (buttondownKey) {
     try {
-      return await subscribeButtondown(email, buttondownKey, interest);
+      return await subscribeButtondown(email, buttondownKey, interest, state);
     } catch (error) {
       console.error("[email] buttondown request failed", error);
       return { ok: false, error: "We couldn't add you just now. Please try again in a minute." };
@@ -66,7 +138,10 @@ export async function subscribeEmail(emailRaw: string, interest: EmailInterest =
   if (provider || key) {
     console.warn("[email] Set both EMAIL_PROVIDER and EMAIL_API_KEY to deliver mail. Logging only.");
   }
-  console.log(`[email] signup logged (no provider key) interest=${interest} address=${email}`);
+  const preference = stateTag(state);
+  console.log(
+    `[email] signup logged (no provider key) interest=${interest} address=${email}${preference ? ` state=${preference}` : ""}`,
+  );
   return { ok: true, mode: "logged" };
 }
 
@@ -91,12 +166,14 @@ async function postJson(url: string, keyHeader: string, body: unknown): Promise<
 async function subscribeButtondown(
   email: string,
   key: string,
-  interest?: EmailInterest,
+  interest: EmailInterest,
+  state?: string,
 ): Promise<SubscribeResult> {
-  const body: { email_address: string; tags?: string[] } = { email_address: email };
-  if (interest) body.tags = buttondownTags(interest);
-
-  const response = await postJson("https://api.buttondown.com/v1/subscribers", `Token ${key}`, body);
+  const response = await postJson(
+    "https://api.buttondown.com/v1/subscribers",
+    `Token ${key}`,
+    buttondownPayload(email, interest, state),
+  );
   if (response.ok) return { ok: true, mode: "provider" };
   const text = await response.text();
   if (isAlreadySubscribed(response.status, text)) return { ok: true, mode: "provider" };
@@ -119,7 +196,12 @@ function isAlreadySubscribed(status: number, text: string): boolean {
   return false;
 }
 
-async function subscribeBeehiiv(email: string, key: string, interest: EmailInterest): Promise<SubscribeResult> {
+async function subscribeBeehiiv(
+  email: string,
+  key: string,
+  interest: EmailInterest,
+  state?: string,
+): Promise<SubscribeResult> {
   const publicationId = (process.env.EMAIL_PUBLICATION_ID || "").trim();
   if (!publicationId) {
     return { ok: false, error: "Beehiiv needs EMAIL_PUBLICATION_ID." };
@@ -127,13 +209,7 @@ async function subscribeBeehiiv(email: string, key: string, interest: EmailInter
   const response = await postJson(
     `https://api.beehiiv.com/v2/publications/${publicationId}/subscriptions`,
     `Bearer ${key}`,
-    {
-      email,
-      reactivate_existing: true,
-      send_welcome_email: true,
-      utm_source: "website",
-      custom_fields: [{ name: "interest", value: interest }],
-    },
+    beehiivPayload(email, interest, state),
   );
   if (response.ok || response.status === 409) return { ok: true, mode: "provider" };
   const text = await response.text();

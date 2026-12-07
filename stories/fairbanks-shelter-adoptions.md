@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Alaska's News Source story"
     url: "https://www.alaskasnewssource.com/2026/12/01/fairbanks-animal-shelter-avoids-euthanizations-after-spike-adoptions/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

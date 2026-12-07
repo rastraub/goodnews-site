@@ -138,10 +138,15 @@ export function listingMeta(options: {
   const pagination: { previous?: string; next?: string } = {};
   if (options.page > 1) pagination.previous = pagePath(options.base, options.page - 1);
   if (options.page < pages) pagination.next = pagePath(options.base, options.page + 1);
+  // The sitemap lists page 1 of each archive. Later pages stay followable
+  // so crawlers can reach every story, and they are noindex so they are
+  // not treated as extra copies of the same collection.
+  const robots = options.page > 1 ? { index: false as const, follow: true as const } : undefined;
   return {
     title,
     description: options.description,
     alternates: pageAlternates(path, options.feedPath, options.languages),
+    ...(robots ? { robots } : {}),
     ...(pagination.previous || pagination.next ? { pagination } : {}),
     ...(options.image
       ? {
@@ -362,10 +367,36 @@ export function classroomJsonLd(options: {
   path: string;
   crumbs: Crumb[];
   resources: { name: string; path: string }[];
-  learningResourceType: "lesson plan" | "collection of lesson plans";
+  learningResourceType: "lesson plan" | "collection of lesson plans" | "activity" | "collection of activities";
+  /** Overrides the child resource type. Story links stay reading passages. */
+  itemLearningResourceType?: string;
   timeRequired?: string;
+  /** Defaults to teachers, which is the classroom pack. */
+  audienceRoles?: readonly ("teacher" | "parent")[];
+  /** Defaults to the classroom ages. Coach packs pass their own level. */
+  educationalLevel?: string;
+  /** Defaults to teacher. Coach packs pass coach. */
+  educationalRole?: string;
 }) {
-  const itemType = options.learningResourceType === "lesson plan" ? "reading passage" : "lesson plan";
+  const itemType =
+    options.itemLearningResourceType ??
+    (options.learningResourceType === "lesson plan"
+      ? "reading passage"
+      : options.learningResourceType === "collection of lesson plans"
+        ? "lesson plan"
+        : options.learningResourceType === "activity"
+          ? "worksheet"
+          : "activity");
+  const level = options.educationalLevel ?? CLASSROOM_LEVEL;
+  const roles = options.educationalRole
+    ? [options.educationalRole]
+    : options.audienceRoles?.length
+      ? options.audienceRoles
+      : ["teacher"];
+  const audience =
+    roles.length === 1
+      ? { "@type": "EducationalAudience" as const, educationalRole: roles[0] }
+      : roles.map((educationalRole) => ({ "@type": "EducationalAudience" as const, educationalRole }));
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -377,13 +408,10 @@ export function classroomJsonLd(options: {
         url: absoluteUrl(options.path),
         inLanguage: "en-US",
         isAccessibleForFree: true,
-        educationalLevel: CLASSROOM_LEVEL,
+        educationalLevel: level,
         learningResourceType: options.learningResourceType,
         ...(options.timeRequired ? { timeRequired: options.timeRequired } : {}),
-        audience: {
-          "@type": "EducationalAudience",
-          educationalRole: "teacher",
-        },
+        audience,
         author: {
           "@type": "Organization",
           name: siteConfig.editor.name,
@@ -401,7 +429,7 @@ export function classroomJsonLd(options: {
               "@type": "LearningResource",
               name: resource.name,
               url: absoluteUrl(resource.path),
-              educationalLevel: CLASSROOM_LEVEL,
+              educationalLevel: level,
               learningResourceType: itemType,
               isAccessibleForFree: true,
             },
@@ -412,6 +440,108 @@ export function classroomJsonLd(options: {
     ],
   };
 }
+
+/** A single informational page, such as service hours or the wire terms. */
+export function webPageJsonLd(options: {
+  name: string;
+  description: string;
+  path: string;
+  crumbs: Crumb[];
+}) {
+  const url = absoluteUrl(options.path);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        name: options.name,
+        description: options.description,
+        url,
+        isPartOf: { "@id": `${siteConfig.url}/#website` },
+        publisher: { "@id": `${siteConfig.url}/#organization` },
+        inLanguage: "en-US",
+      },
+      breadcrumbNode(options.crumbs),
+    ],
+  };
+}
+
+export function faithJsonLd(options: {
+  name: string;
+  description: string;
+  path: string;
+  crumbs: Crumb[];
+  items: { name: string; path: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["CollectionPage", "CreativeWork"],
+        "@id": `${absoluteUrl(options.path)}#bulletin`,
+        name: options.name,
+        description: options.description,
+        url: absoluteUrl(options.path),
+        inLanguage: "en-US",
+        isAccessibleForFree: true,
+        audience: {
+          "@type": "Audience",
+          audienceType: "Newsletter editors and small-group leaders",
+        },
+        author: {
+          "@type": "Organization",
+          name: siteConfig.editor.name,
+          url: absoluteUrl("/about#masthead"),
+        },
+        publisher: { "@id": `${siteConfig.url}/#organization` },
+        isPartOf: { "@id": `${siteConfig.url}/#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: options.items.length,
+          itemListElement: options.items.slice(0, 40).map((item, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: item.name,
+            url: absoluteUrl(item.path),
+          })),
+        },
+      },
+      breadcrumbNode(options.crumbs),
+    ],
+  };
+}
+
+/** A page that helps a reader share the free newsletter from their own device. */
+export function giftJsonLd(options: { name: string; description: string; path: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${absoluteUrl(options.path)}#webpage`,
+        name: options.name,
+        description: options.description,
+        url: absoluteUrl(options.path),
+        inLanguage: "en-US",
+        isAccessibleForFree: true,
+        publisher: { "@id": `${siteConfig.url}/#organization` },
+        isPartOf: { "@id": `${siteConfig.url}/#website` },
+        author: {
+          "@type": "Organization",
+          name: siteConfig.editor.name,
+          url: absoluteUrl("/about#masthead"),
+        },
+      },
+      breadcrumbNode([
+        { name: "Today", path: "/" },
+        { name: options.name, path: options.path },
+      ]),
+    ],
+  };
+}
+
+
 
 export function listingJsonLd(options: {
   name: string;
