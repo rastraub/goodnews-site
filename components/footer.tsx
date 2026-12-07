@@ -21,6 +21,8 @@ import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
 import { BRIEFING_PATH } from "@/lib/briefing";
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
+import { STARTERS_INDEX_PATH } from "@/lib/starter-path";
+
 import { COACHES_INDEX_PATH } from "@/lib/coaches-pack";
 
 import { FAITH_INDEX_PATH } from "@/lib/faith";
@@ -83,6 +85,8 @@ export function Footer() {
               <li><Link href={HOMESCHOOL_INDEX_PATH}>Homeschool</Link></li>
               <li><Link href={WORD_SEARCH_INDEX_PATH}>Word search</Link></li>
               <li><Link href="/kindness-challenge">Kindness Challenge</Link></li>
+              <li><Link href={STARTERS_INDEX_PATH}>Good News Starters</Link></li>
+
               <li><Link href={KUDOS_PATH}>Good News Kudos</Link></li>
               <li><Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link></li>
               <li><Link href={WORLD_KINDNESS_PATH}>World Kindness Day</Link></li>

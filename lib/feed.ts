@@ -9,6 +9,8 @@ import { storyFeedImage } from "./feed-image";
 import { absoluteUrl, storyModifiedIso, storyPublishedIso } from "./seo";
 import { getPublishedStories, type Story } from "./stories";
 import { getStateByCode, STATES } from "./states";
+import { STARTERS_FEED_PATH } from "./starter-path";
+
 import { FAITH_FEED_PATH } from "./faith";
 
 import { WORKPLACE_RSS_PATH } from "./workplace";
@@ -61,6 +63,7 @@ export function feedCatalog(): { heading: string; feeds: FeedLink[] }[] {
 
         { title: "Workplace digest", path: WORKPLACE_RSS_PATH, blurb: "A weekly good-news post for a team channel. The open week is left out." },
         { title: "En español", path: "/es/rss.xml", blurb: "A weekly Top 5 in Spanish. Original sources stay in English." },
+        { title: "Good News Starters", path: STARTERS_FEED_PATH, blurb: "Three free or cheap local actions for each finished week." },
       ],
     },
     {

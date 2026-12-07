@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ADVENT_PATH } from "@/lib/advent";
 import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
 import { KINDNESS_INDEX_PATH, thisWeeksChallenge } from "@/lib/kindness";
+import { STARTERS_INDEX_PATH } from "@/lib/starter-path";
+
 import { KUDOS_PATH } from "@/lib/kudos";
 
 /** A short jump from the classroom pages to this week's challenge. */
@@ -19,6 +21,8 @@ export function KindnessLinks() {
       <p className="link-pills">
         {current ? <Link href={current.path}>This week&apos;s challenge</Link> : null}
         <Link href={KINDNESS_INDEX_PATH}>All challenges</Link>
+        <Link href={STARTERS_INDEX_PATH}>Good News Starters</Link>
+
         <Link href={ADVENT_PATH}>Advent of Good News</Link>
         <Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link>
         <Link href={KUDOS_PATH}>Good News Kudos cards</Link>
