@@ -15,6 +15,8 @@ import {
   type ClassroomPack,
 } from "@/lib/classroom-pack";
 import { formatStoryDate } from "@/lib/format";
+import { KUDOS_PATH } from "@/lib/kudos";
+
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { openGraphImage } from "@/lib/feed-image";
 import { classroomJsonLd, listingMeta } from "@/lib/seo";
@@ -118,6 +120,10 @@ export default async function ClassroomPackPage({ params }: Props) {
         <section className="pack-teacher" aria-labelledby="teacher-note">
           <h2 id="teacher-note">Teacher note</h2>
           <p>{pack.teacherNote}</p>
+          <p className="no-print">
+            <Link href={KUDOS_PATH}>Good News Kudos cards</Link> are a thank-you a class can make for a helper in a story, or for someone who helps in your own community.
+          </p>
+
           <p className="teacher-note no-print">
             <Link href={COACHES_INDEX_PATH}>Good news for coaches and youth sports</Link>
           </p>

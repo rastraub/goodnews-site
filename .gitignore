@@ -12,4 +12,6 @@ data/source/
 tsconfig.tsbuildinfo
 .DS_Store
 public/images/web-stories/
+output
+
 seo-audit-report.json

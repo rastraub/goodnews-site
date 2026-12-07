@@ -25,6 +25,7 @@
     "next-kindness-challenge": "tsx scripts/next-kindness-challenge.ts",
     "advent-gaps": "tsx scripts/advent-gaps.ts",
     "missing-spanish": "tsx scripts/missing-spanish-editions.ts",
+    "newsletter:state-digest": "tsx scripts/state-digest.ts",
     "seo:audit": "tsx scripts/seo-audit.ts"
   },
   "dependencies": {
