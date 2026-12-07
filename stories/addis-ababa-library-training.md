@@ -12,7 +12,7 @@ tags:
   - literacy
   - stem
 sourceName: "UN Economic Commission for Africa"
-sourceUrl: "https://www.uneca.org/stories/eca-equips-african-library-professionals-to-navigate-the-ai-era"
+sourceUrl: "https://web.archive.org/web/20261022034711/https://www.uneca.org/stories/eca-equips-african-library-professionals-to-navigate-the-ai-era"
 image: "/images/stories/addis-ababa-library-training.webp"
 imageAlt: "A woman sitting in an office chair and reading an open book"
 imageCaption: "Illustrative photo of a person reading. This is not the Addis Ababa training."

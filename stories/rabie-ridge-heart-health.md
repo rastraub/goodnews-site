@@ -13,7 +13,7 @@ tags:
   - libraries
   - public-health
 sourceName: "City of Johannesburg"
-sourceUrl: "https://joburg.org.za/media_/Newsroom/Pages/2026-News-Articles/Rabie-Ridge-Library-empowers-senior-citizens-through-heart-health-awareness-programme.aspx"
+sourceUrl: "https://web.archive.org/web/20261014101330/https://joburg.org.za/media_/Newsroom/Pages/2026-News-Articles/Rabie-Ridge-Library-empowers-senior-citizens-through-heart-health-awareness-programme.aspx"
 image: "/images/stories/rabie-ridge-heart-health.webp"
 imageAlt: "Older women sitting together outdoors and smiling"
 imageCaption: "Illustrative photo of older women together. This is not the session at Rabie Ridge Library."

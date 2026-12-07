@@ -13,11 +13,11 @@ tags:
   - community-meals
 sourceName: "WVLT"
 sourceUrl: "https://www.wtvy.com/2026/11/28/really-special-trooper-shares-thanksgiving-meal-with-man-seen-walking-alone-rain/"
-image: "/images/stories/claiborne-trooper-dinner.webp"
-imageAlt: "Volunteers in aprons serve food at a large community Thanksgiving dinner"
-imageCaption: "Illustrative photo of a shared Thanksgiving meal. Trooper Skyler Kearney and the man he sat with are not shown."
-imageCredit: "Dennis Pinkham / FEMA"
-imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Thanksgiving_dinner_served_in_Boston.jpg"
+image: "/images/stories/claiborne-trooper-dinner-v2.webp"
+imageAlt: "Soldiers in dress uniforms serve food along a Thanksgiving buffet line"
+imageCaption: "Illustrative photo of soldiers serving a Thanksgiving meal. Trooper Skyler Kearney and the man he sat with are not shown."
+imageCredit: "Pfc. David Dumas / U.S. Army"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:GREYWOLF_Thanksgiving_Dinner_(7527937).jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
 howToHelp:

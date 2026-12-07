@@ -22,7 +22,7 @@ imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
 howToHelp:
   - label: "Pamlico County Emergency Management"
-    url: "https://pamlicocounty.org/departments/emergency_managementfire_marshal/index.php"
+    url: "https://www.pamlicocounty.org/departments/emergency_management_fire_marshal/index.php"
     kind: learn
 featured: false
 cheers: 0
