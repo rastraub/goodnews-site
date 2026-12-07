@@ -15,6 +15,8 @@ import { getPublishedStories } from "../lib/stories";
 import { getStateByCode } from "../lib/states";
 import { CAREGIVERS_PATH, editionsToPrerender } from "../lib/caregivers";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "../lib/classroom-pack";
+import { COACHES_INDEX_PATH, coachPacksToPrerender } from "../lib/coaches-pack";
+
 import { FAITH_FEED_PATH, FAITH_INDEX_PATH, bulletinsToPrerender } from "../lib/faith";
 import { GIFT_PATH } from "../lib/gift";
 
@@ -45,7 +47,8 @@ import { YEAR_IN_REVIEW_EDITIONS, YEAR_IN_REVIEW_INDEX_PATH, yearInReviewIndexab
 import { GOOD_NEWS_MAP_PATH } from "../lib/map-path";
 
 
-const STATIC_PATHS = ["/", newsBreakBanner.path, "/sitemap.xml", "/news-sitemap.xml", "/rss.xml", "/smartnews.xml", "/atom.xml", "/feeds", "/about", "/editorial-standards", "/corrections", "/contact", "/local", "/world", "/world/rss.xml", "/week", "/week/rss.xml", "/follow-ups", "/follow-ups/rss.xml", "/quiz", "/kids", "/kids/rss.xml", "/kids/print", CLASSROOM_INDEX_PATH, "/kindness-challenge", AMBASSADORS_PATH, AMBASSADOR_CERTIFICATE_PATH, MORNING_ANNOUNCEMENTS_PATH, BRIEFING_PATH, LARGE_PRINT_PATH, LARGE_PRINT_ABOUT_PATH, "/topics", "/featured", "/widgets", "/good-news-index", GOOD_NEWS_MAP_PATH, THANKS_PATH, TABLE_TALK_PATH, "/sources", "/web-stories", ON_THIS_DAY_INDEX_PATH, "/giving-tuesday", VETERANS_DAY_PATH, WORLD_KINDNESS_PATH, FIRST_RESPONDERS_DAY_PATH, CALENDAR_PATH, "/good-neighbor", "/good-neighbor/winners", "/heroes", "/es", "/es/buenas-noticias", "/es/rss.xml", "/wire", "/wire/feed.xml", "/wire/feed.json", "/wire/kids/feed.xml", "/wire/kids/feed.json", WORKPLACE_PATH, WORKPLACE_RSS_PATH, LIBRARIES_PATH, PRESS_PATH, CAREGIVERS_PATH, HOMESCHOOL_INDEX_PATH, WORD_SEARCH_INDEX_PATH, FAITH_INDEX_PATH, FAITH_FEED_PATH, GIFT_PATH];
+
+const STATIC_PATHS = ["/", newsBreakBanner.path, "/sitemap.xml", "/news-sitemap.xml", "/rss.xml", "/smartnews.xml", "/atom.xml", "/feeds", "/about", "/editorial-standards", "/corrections", "/contact", "/local", "/world", "/world/rss.xml", "/week", "/week/rss.xml", "/follow-ups", "/follow-ups/rss.xml", "/quiz", "/kids", "/kids/rss.xml", "/kids/print", CLASSROOM_INDEX_PATH, "/kindness-challenge", AMBASSADORS_PATH, AMBASSADOR_CERTIFICATE_PATH, MORNING_ANNOUNCEMENTS_PATH, BRIEFING_PATH, LARGE_PRINT_PATH, LARGE_PRINT_ABOUT_PATH, "/topics", "/featured", "/widgets", "/good-news-index", GOOD_NEWS_MAP_PATH, THANKS_PATH, TABLE_TALK_PATH, "/sources", "/web-stories", ON_THIS_DAY_INDEX_PATH, "/giving-tuesday", VETERANS_DAY_PATH, WORLD_KINDNESS_PATH, FIRST_RESPONDERS_DAY_PATH, CALENDAR_PATH, "/good-neighbor", "/good-neighbor/winners", "/heroes", "/es", "/es/buenas-noticias", "/es/rss.xml", "/wire", "/wire/feed.xml", "/wire/feed.json", "/wire/kids/feed.xml", "/wire/kids/feed.json", WORKPLACE_PATH, WORKPLACE_RSS_PATH, LIBRARIES_PATH, PRESS_PATH, CAREGIVERS_PATH, HOMESCHOOL_INDEX_PATH, WORD_SEARCH_INDEX_PATH, FAITH_INDEX_PATH, FAITH_FEED_PATH, GIFT_PATH, COACHES_INDEX_PATH];
 
 async function main() {
   if (process.env.VERCEL_ENV !== "production") {
@@ -65,6 +68,8 @@ async function main() {
   for (const digest of digestsToPrerender()) urls.add(`${siteConfig.url}${digest.path}`);
   for (const edition of indexesToPrerender()) urls.add(`${siteConfig.url}${edition.path}`);
   for (const pack of packsToPrerender()) urls.add(`${siteConfig.url}${pack.path}`);
+  for (const pack of coachPacksToPrerender()) urls.add(`${siteConfig.url}${pack.path}`);
+
   for (const bulletin of bulletinsToPrerender()) urls.add(`${siteConfig.url}${bulletin.path}`);
 
   for (const pack of homeschoolToPrerender()) urls.add(`${siteConfig.url}${pack.path}`);

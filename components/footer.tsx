@@ -19,6 +19,8 @@ import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
 import { BRIEFING_PATH } from "@/lib/briefing";
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
+import { COACHES_INDEX_PATH } from "@/lib/coaches-pack";
+
 import { FAITH_INDEX_PATH } from "@/lib/faith";
 import { GIFT_PATH } from "@/lib/gift";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
@@ -72,6 +74,8 @@ export function Footer() {
               <li><Link href="/kids">For classrooms</Link></li>
               <li><Link href={CAREGIVERS_PATH}>For caregivers</Link></li>
               <li><Link href="/classroom">Good News Friday</Link></li>
+              <li><Link href={COACHES_INDEX_PATH}>For coaches</Link></li>
+
               <li><Link href={FAITH_INDEX_PATH}>Faith community bulletins</Link></li>
 
               <li><Link href={HOMESCHOOL_INDEX_PATH}>Homeschool</Link></li>

@@ -25,6 +25,8 @@ import { STATES } from "@/lib/states";
 import { parseMonthDaySlug } from "@/lib/calendar-day";
 import { CAREGIVERS_PATH, editionsToPrerender } from "@/lib/caregivers";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "@/lib/classroom-pack";
+import { COACHES_INDEX_PATH, coachPacksToPrerender } from "@/lib/coaches-pack";
+
 import { FAITH_INDEX_PATH, bulletinsToPrerender } from "@/lib/faith";
 import { GIFT_PATH } from "@/lib/gift";
 
@@ -126,6 +128,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const newestIndex = indexes[indexes.length - 1];
   const packs = packsToPrerender();
   const newestPack = packs[packs.length - 1];
+  const coachPacks = coachPacksToPrerender();
+  const newestCoachPack = coachPacks[coachPacks.length - 1];
+
   const faithWeeks = bulletinsToPrerender();
   const newestFaith = faithWeeks[faithWeeks.length - 1];
 
@@ -355,6 +360,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: pack.inProgress ? 0.6 : 0.5,
       })),
     {
+      url: absoluteUrl(COACHES_INDEX_PATH),
+      lastModified: newestCoachPack?.latest ?? siteLatest,
+      changeFrequency: "daily" as const,
+      priority: 0.6,
+    },
+    ...coachPacks
+      .slice()
+      .reverse()
+      .map((pack) => ({
+        url: absoluteUrl(pack.path),
+        lastModified: pack.latest,
+        changeFrequency: (pack.inProgress ? "daily" : "weekly") as "daily" | "weekly",
+        priority: pack.inProgress ? 0.6 : 0.5,
+      })),
+    {
       url: absoluteUrl(FAITH_INDEX_PATH),
       lastModified: newestFaith?.latest ?? siteLatest,
       changeFrequency: "daily" as const,
@@ -385,6 +405,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: pack.inProgress ? 0.6 : 0.5,
       })),
     {
+
       url: absoluteUrl(WORD_SEARCH_INDEX_PATH),
       lastModified: wordSearchesToPrerender().at(-1)?.latest ?? siteLatest,
       changeFrequency: "daily" as const,

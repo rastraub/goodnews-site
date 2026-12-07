@@ -13,6 +13,8 @@ import { pageCount, pageSlice } from "@/lib/paging";
 import { openGraphImage } from "@/lib/feed-image";
 import { listingJsonLd, listingMeta } from "@/lib/seo";
 import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
+import { COACHES_INDEX_PATH } from "@/lib/coaches-pack";
+
 import { FAITH_INDEX_PATH } from "@/lib/faith";
 
 import { HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
@@ -82,6 +84,8 @@ export function KidsBrowse({ page }: { page: number }) {
           <Link href="/kids/print">Print the story of the day</Link>
           <Link href={LARGE_PRINT_PATH}>Large-print edition</Link>
           <Link href="/classroom">Good News Friday packs</Link>
+          <Link href={COACHES_INDEX_PATH}>For coaches</Link>
+
           <Link href={FAITH_INDEX_PATH}>Faith community bulletins</Link>
 
           <Link href={HOMESCHOOL_INDEX_PATH}>Homeschool packs</Link>

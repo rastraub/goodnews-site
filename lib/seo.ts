@@ -373,6 +373,10 @@ export function classroomJsonLd(options: {
   timeRequired?: string;
   /** Defaults to teachers, which is the classroom pack. */
   audienceRoles?: readonly ("teacher" | "parent")[];
+  /** Defaults to the classroom ages. Coach packs pass their own level. */
+  educationalLevel?: string;
+  /** Defaults to teacher. Coach packs pass coach. */
+  educationalRole?: string;
 }) {
   const itemType =
     options.itemLearningResourceType ??
@@ -383,7 +387,12 @@ export function classroomJsonLd(options: {
         : options.learningResourceType === "activity"
           ? "worksheet"
           : "activity");
-  const roles = options.audienceRoles?.length ? options.audienceRoles : ["teacher"];
+  const level = options.educationalLevel ?? CLASSROOM_LEVEL;
+  const roles = options.educationalRole
+    ? [options.educationalRole]
+    : options.audienceRoles?.length
+      ? options.audienceRoles
+      : ["teacher"];
   const audience =
     roles.length === 1
       ? { "@type": "EducationalAudience" as const, educationalRole: roles[0] }
@@ -399,7 +408,7 @@ export function classroomJsonLd(options: {
         url: absoluteUrl(options.path),
         inLanguage: "en-US",
         isAccessibleForFree: true,
-        educationalLevel: CLASSROOM_LEVEL,
+        educationalLevel: level,
         learningResourceType: options.learningResourceType,
         ...(options.timeRequired ? { timeRequired: options.timeRequired } : {}),
         audience,
@@ -420,7 +429,7 @@ export function classroomJsonLd(options: {
               "@type": "LearningResource",
               name: resource.name,
               url: absoluteUrl(resource.path),
-              educationalLevel: CLASSROOM_LEVEL,
+              educationalLevel: level,
               learningResourceType: itemType,
               isAccessibleForFree: true,
             },
