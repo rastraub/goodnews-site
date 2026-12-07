@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdventBanner } from "@/components/advent-banner";
 import { EmailSignup } from "@/components/email-signup";
 import { GivingTuesdayBanner } from "@/components/giving-tuesday-banner";
 import { NewsBreakBanner } from "@/components/news-break-banner";
@@ -17,9 +18,11 @@ import { ThanksBanner } from "@/components/thanks-banner";
 import { VeteransDayBanner } from "@/components/veterans-day-banner";
 import { ComingUp } from "@/components/coming-up";
 import { WorldKindnessDayBanner } from "@/components/world-kindness-day-banner";
+import { YearInReviewBanner } from "@/components/year-in-review-banner";
 import { WeekPromo } from "@/components/week-promo";
 import { WorldSpotlight } from "@/components/world-spotlight";
 import { StoryImage } from "@/components/story-image";
+import { StreakBadge } from "@/components/streak-badge";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { CATEGORIES } from "@/lib/categories";
 import { getStateByCode, stateName } from "@/lib/states";
@@ -79,6 +82,8 @@ export default function HomePage() {
       <VeteransDayBanner />
       <WorldKindnessDayBanner />
       <FirstRespondersDayBanner />
+      <AdventBanner />
+      <YearInReviewBanner />
       {hero ? (
         <Hero story={hero} fridayHref={fridayHref} fridayLabel={fridayLabel} />
       ) : (
@@ -93,6 +98,7 @@ export default function HomePage() {
             <div>
               <h2>Today&apos;s Top 5</h2>
               <p>The five best things that happened in America, checked and ready.</p>
+              <StreakBadge />
               {latestWebStory ? (
                 <a className="web-story-link" href={latestWebStory.path}>
                   Today&apos;s web story

@@ -12,6 +12,9 @@ const categorySlugs = CATEGORIES.map((category) => category.slug) as [
 
 type CategorySlug = (typeof CATEGORIES)[number]["slug"];
 
+/** Shortest accepted imageReuseReason. The photo guard treats anything shorter as no reason. */
+export const MIN_IMAGE_REUSE_REASON = 15;
+
 function optionalCoordinate(label: string, min: number, max: number) {
   return z.preprocess((value) => {
     if (value === undefined || value === "") return undefined;
@@ -108,6 +111,14 @@ export const storySchema = z
     imageLicense: z.string().min(3),
     imageLicenseUrl: z.string().url(),
     imageTreatment: z.enum(["none", "warm"]).optional().default("none"),
+    imageReuseReason: z
+      .string()
+      .trim()
+      .min(
+        MIN_IMAGE_REUSE_REASON,
+        "Say why this photo is reused, in at least 15 characters, or pick a different photo",
+      )
+      .optional(),
     howToHelp: z.array(helpLinkSchema).min(1),
     featured: z.boolean().optional().default(false),
     top5: z.number().int().min(1).max(5).optional(),
