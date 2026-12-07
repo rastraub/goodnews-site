@@ -15,11 +15,15 @@ import {
   type ClassroomPack,
 } from "@/lib/classroom-pack";
 import { formatStoryDate } from "@/lib/format";
+import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { openGraphImage } from "@/lib/feed-image";
 import { classroomJsonLd, listingMeta } from "@/lib/seo";
 import type { Story } from "@/lib/stories";
 import { ambassadorReportHref, AMBASSADORS_PATH } from "@/lib/ambassador-tip";
 import { COACHES_INDEX_PATH } from "@/lib/coaches-pack";
+
+import { homeschoolByStart } from "@/lib/homeschool";
+import { wordSearchByStart } from "@/lib/word-search";
 import { siteConfig } from "@/site.config";
 
 export const dynamic = "force-static";
@@ -99,8 +103,14 @@ export default async function ClassroomPackPage({ params }: Props) {
           {" · "}
           For Friday, {pack.fridayLabel}
         </p>
+        <p className="link-pills no-print">
+          {homeschoolByStart(pack.start) ? <Link href={`/homeschool/week/${pack.start}`}>Homeschool pack for this week</Link> : null}
+          {wordSearchByStart(pack.start) ? <Link href={`/word-search/${pack.start}`}>Word search for this week</Link> : null}
+          <Link href="/kids">Classroom stories</Link>
+        </p>
         <div className="pack-actions no-print">
           <PrintButton label="Print this pack" pdfLabel="Download PDF" />
+          <Link href={LARGE_PRINT_PATH}>Large-print edition</Link>
           <p className="hint" id="pdf-hint">
             Download PDF opens the print dialog. Choose Save as PDF. Nothing is sent to a print service.
           </p>

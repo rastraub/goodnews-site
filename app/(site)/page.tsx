@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdventBanner } from "@/components/advent-banner";
 import { EmailSignup } from "@/components/email-signup";
 import { GivingTuesdayBanner } from "@/components/giving-tuesday-banner";
 import { NewsBreakBanner } from "@/components/news-break-banner";
@@ -17,6 +18,7 @@ import { ThanksBanner } from "@/components/thanks-banner";
 import { VeteransDayBanner } from "@/components/veterans-day-banner";
 import { ComingUp } from "@/components/coming-up";
 import { WorldKindnessDayBanner } from "@/components/world-kindness-day-banner";
+import { YearInReviewBanner } from "@/components/year-in-review-banner";
 import { WeekPromo } from "@/components/week-promo";
 import { WorldSpotlight } from "@/components/world-spotlight";
 import { StoryImage } from "@/components/story-image";
@@ -80,6 +82,8 @@ export default function HomePage() {
       <VeteransDayBanner />
       <WorldKindnessDayBanner />
       <FirstRespondersDayBanner />
+      <AdventBanner />
+      <YearInReviewBanner />
       {hero ? (
         <Hero story={hero} fridayHref={fridayHref} fridayLabel={fridayLabel} />
       ) : (

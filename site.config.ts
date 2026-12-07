@@ -61,7 +61,29 @@ export const siteConfig = {
     youtube: "",
     facebook: "",
   },
+  /**
+   * GA4 measurement ID. Public; it is sent to the browser.
+   * `NEXT_PUBLIC_GA_MEASUREMENT_ID` overrides this when that value is a
+   * measurement ID (`G-` plus letters and digits). Leave this empty, and
+   * leave the env var unset, to omit the gtag snippet.
+   * Production uses this default, so the Vercel env var is not required.
+   */
+  gaMeasurementId: "G-BQTQ75PLBB",
 } as const;
+
+const GA_MEASUREMENT_ID = /^G-[A-Z0-9]+$/;
+
+/**
+ * The measurement ID the page should load.
+ * An env override wins when it is a real measurement ID. Otherwise the
+ * committed `siteConfig.gaMeasurementId` is used. Empty means render no tag.
+ */
+export function gaMeasurementId(): string {
+  const fromEnv = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "";
+  if (GA_MEASUREMENT_ID.test(fromEnv)) return fromEnv;
+  const fromConfig = siteConfig.gaMeasurementId.trim();
+  return GA_MEASUREMENT_ID.test(fromConfig) ? fromConfig : "";
+}
 
 export type SiteConfig = typeof siteConfig;
 
@@ -76,6 +98,18 @@ export const newsBreakBanner = {
   end: "2026-11-06",
   timeZone: "America/New_York",
   label: "News feeling heavy? Take a good-news break.",
+} as const;
+
+/**
+ * Smart-speaker Flash Briefing.
+ * The briefing page says this is coming soon while `published` is false.
+ * When the skill is live, set `published` to true and paste the public skill
+ * link into `skillUrl` (an https URL). Leave the link empty until it exists.
+ * Do not put a person's name here.
+ */
+export const alexaBriefing = {
+  published: false,
+  skillUrl: "",
 } as const;
 
 /**

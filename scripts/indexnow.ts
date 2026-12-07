@@ -5,14 +5,23 @@ import { getCountry } from "../lib/countries";
 import { countryIsIndexable, hubPathsForStory } from "../lib/hubs";
 import { kidPlaceForStory } from "../lib/kids";
 import { explainerPaths } from "../lib/explainers";
+import { BRIEFING_PATH, loadBriefings } from "../lib/briefing";
 import { loadAnnouncementDays, MORNING_ANNOUNCEMENTS_PATH } from "../lib/morning-announcements";
+import { LARGE_PRINT_ABOUT_PATH, LARGE_PRINT_PATH, indexableLargePrintEditions, listLargePrintEditions } from "../lib/large-print";
 import { indexNowKey, indexNowKeyLocation } from "../lib/indexnow";
 import { getOutletForStory } from "../lib/outlets";
 import { isWithinHours } from "../lib/seo";
 import { getPublishedStories } from "../lib/stories";
 import { getStateByCode } from "../lib/states";
+import { CAREGIVERS_PATH, editionsToPrerender } from "../lib/caregivers";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "../lib/classroom-pack";
 import { COACHES_INDEX_PATH, coachPacksToPrerender } from "../lib/coaches-pack";
+
+import { FAITH_FEED_PATH, FAITH_INDEX_PATH, bulletinsToPrerender } from "../lib/faith";
+import { GIFT_PATH } from "../lib/gift";
+
+import { HOMESCHOOL_INDEX_PATH, homeschoolToPrerender } from "../lib/homeschool";
+import { WORD_SEARCH_INDEX_PATH, wordSearchesToPrerender } from "../lib/word-search";
 import { indexesToPrerender } from "../lib/good-news-index";
 import { allOnThisDayPaths, ON_THIS_DAY_INDEX_PATH } from "../lib/on-this-day";
 import { quizzesToPrerender } from "../lib/quiz";
@@ -23,16 +32,23 @@ import { AMBASSADOR_CERTIFICATE_PATH, AMBASSADORS_PATH, shoutoutsPath } from "..
 import { indexableShoutoutMonths } from "../lib/kindness-ambassadors";
 import { getKindnessChallenges } from "../lib/kindness";
 import { loadSpanishEditions } from "../lib/spanish-editions";
+import { adventIndexablePaths, getAdventCalendar } from "../lib/advent";
 import { CALENDAR_PATH } from "../lib/calendar-path";
 import { indexableCalendarPaths } from "../lib/good-news-calendar";
 import { VETERANS_DAY_PATH } from "../lib/veterans-day";
 import { WORLD_KINDNESS_PATH } from "../lib/world-kindness-day";
-import { weeksToPrerender } from "../lib/weeks";
+import { LIBRARIES_PATH } from "../lib/libraries";
+import { digestsToPrerender, WORKPLACE_PATH, WORKPLACE_RSS_PATH } from "../lib/workplace";
+import { mountainDay, weeksToPrerender } from "../lib/weeks";
 import { listWebStories } from "../lib/web-stories";
+import { PRESS_PATH } from "../lib/press";
 import { newsBreakBanner, siteConfig } from "../site.config";
+import { YEAR_IN_REVIEW_EDITIONS, YEAR_IN_REVIEW_INDEX_PATH, yearInReviewIndexable, yearInReviewIndexPublic, yearInReviewPath } from "../lib/year-in-review";
 import { GOOD_NEWS_MAP_PATH } from "../lib/map-path";
 
-const STATIC_PATHS = ["/", newsBreakBanner.path, "/sitemap.xml", "/news-sitemap.xml", "/rss.xml", "/smartnews.xml", "/atom.xml", "/feeds", "/about", "/editorial-standards", "/corrections", "/contact", "/local", "/world", "/world/rss.xml", "/week", "/week/rss.xml", "/follow-ups", "/follow-ups/rss.xml", "/quiz", "/kids", "/kids/rss.xml", "/kids/print", CLASSROOM_INDEX_PATH, COACHES_INDEX_PATH, "/kindness-challenge", AMBASSADORS_PATH, AMBASSADOR_CERTIFICATE_PATH, MORNING_ANNOUNCEMENTS_PATH, "/topics", "/featured", "/widgets", "/good-news-index", GOOD_NEWS_MAP_PATH, THANKS_PATH, TABLE_TALK_PATH, "/sources", "/web-stories", ON_THIS_DAY_INDEX_PATH, "/giving-tuesday", VETERANS_DAY_PATH, WORLD_KINDNESS_PATH, FIRST_RESPONDERS_DAY_PATH, CALENDAR_PATH, "/good-neighbor", "/good-neighbor/winners", "/heroes", "/es", "/es/buenas-noticias", "/es/rss.xml"];
+
+
+const STATIC_PATHS = ["/", newsBreakBanner.path, "/sitemap.xml", "/news-sitemap.xml", "/rss.xml", "/smartnews.xml", "/atom.xml", "/feeds", "/about", "/editorial-standards", "/corrections", "/contact", "/local", "/world", "/world/rss.xml", "/week", "/week/rss.xml", "/follow-ups", "/follow-ups/rss.xml", "/quiz", "/kids", "/kids/rss.xml", "/kids/print", CLASSROOM_INDEX_PATH, "/kindness-challenge", AMBASSADORS_PATH, AMBASSADOR_CERTIFICATE_PATH, MORNING_ANNOUNCEMENTS_PATH, BRIEFING_PATH, LARGE_PRINT_PATH, LARGE_PRINT_ABOUT_PATH, "/topics", "/featured", "/widgets", "/good-news-index", GOOD_NEWS_MAP_PATH, THANKS_PATH, TABLE_TALK_PATH, "/sources", "/web-stories", ON_THIS_DAY_INDEX_PATH, "/giving-tuesday", VETERANS_DAY_PATH, WORLD_KINDNESS_PATH, FIRST_RESPONDERS_DAY_PATH, CALENDAR_PATH, "/good-neighbor", "/good-neighbor/winners", "/heroes", "/es", "/es/buenas-noticias", "/es/rss.xml", "/wire", "/wire/feed.xml", "/wire/feed.json", "/wire/kids/feed.xml", "/wire/kids/feed.json", WORKPLACE_PATH, WORKPLACE_RSS_PATH, LIBRARIES_PATH, PRESS_PATH, CAREGIVERS_PATH, HOMESCHOOL_INDEX_PATH, WORD_SEARCH_INDEX_PATH, FAITH_INDEX_PATH, FAITH_FEED_PATH, GIFT_PATH, COACHES_INDEX_PATH];
 
 async function main() {
   if (process.env.VERCEL_ENV !== "production") {
@@ -41,20 +57,40 @@ async function main() {
   }
 
   const urls = new Set(STATIC_PATHS.map((path) => (path === "/" ? siteConfig.url : `${siteConfig.url}${path}`)));
+  if (yearInReviewIndexPublic()) {
+    urls.add(`${siteConfig.url}${YEAR_IN_REVIEW_INDEX_PATH}`);
+    for (const edition of YEAR_IN_REVIEW_EDITIONS) {
+      if (yearInReviewIndexable(edition.year)) urls.add(`${siteConfig.url}${yearInReviewPath(edition.year)}`);
+    }
+  }
   for (const path of explainerPaths()) urls.add(`${siteConfig.url}${path}`);
   for (const week of weeksToPrerender()) urls.add(`${siteConfig.url}${week.path}`);
+  for (const digest of digestsToPrerender()) urls.add(`${siteConfig.url}${digest.path}`);
   for (const edition of indexesToPrerender()) urls.add(`${siteConfig.url}${edition.path}`);
   for (const pack of packsToPrerender()) urls.add(`${siteConfig.url}${pack.path}`);
   for (const pack of coachPacksToPrerender()) urls.add(`${siteConfig.url}${pack.path}`);
+
+  for (const bulletin of bulletinsToPrerender()) urls.add(`${siteConfig.url}${bulletin.path}`);
+
+  for (const pack of homeschoolToPrerender()) urls.add(`${siteConfig.url}${pack.path}`);
+  for (const puzzle of wordSearchesToPrerender()) urls.add(`${siteConfig.url}${puzzle.path}`);
+  for (const edition of editionsToPrerender()) urls.add(`${siteConfig.url}${edition.path}`);
   for (const quiz of quizzesToPrerender()) urls.add(`${siteConfig.url}${quiz.path}`);
   for (const path of allOnThisDayPaths()) urls.add(`${siteConfig.url}${path}`);
   for (const path of indexableCalendarPaths()) urls.add(`${siteConfig.url}${path}`);
+  for (const path of adventIndexablePaths(getAdventCalendar(mountainDay()))) urls.add(`${siteConfig.url}${path}`);
   for (const month of ballotMonths()) urls.add(`${siteConfig.url}${goodNeighborPath(month)}`);
   for (const challenge of getKindnessChallenges()) urls.add(`${siteConfig.url}${challenge.path}`);
   for (const month of indexableShoutoutMonths()) urls.add(`${siteConfig.url}${shoutoutsPath(month)}`);
   for (const edition of loadSpanishEditions()) urls.add(`${siteConfig.url}${edition.path}`);
   const recent = getPublishedStories().filter((story) => isWithinHours(story.date, 48));
   for (const edition of listWebStories()) {
+    if (isWithinHours(edition.date, 48)) urls.add(`${siteConfig.url}${edition.path}`);
+  }
+  for (const briefing of loadBriefings()) {
+    if (isWithinHours(briefing.date, 48)) urls.add(`${siteConfig.url}${briefing.path}`);
+  }
+  for (const edition of indexableLargePrintEditions(listLargePrintEditions())) {
     if (isWithinHours(edition.date, 48)) urls.add(`${siteConfig.url}${edition.path}`);
   }
   for (const story of recent) {

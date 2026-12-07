@@ -14,6 +14,13 @@ import { classroomJsonLd, listingMeta } from "@/lib/seo";
 import { formatLongDate, launchWeekStart } from "@/lib/weeks";
 import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
 import { COACHES_INDEX_PATH } from "@/lib/coaches-pack";
+
+import { FAITH_INDEX_PATH } from "@/lib/faith";
+
+import { HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
+import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
+
+import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { siteConfig } from "@/site.config";
 
 export const dynamic = "force-static";
@@ -72,6 +79,12 @@ export default function ClassroomIndexPage() {
           <Link href="/kids">Classroom stories</Link>
           <Link href={COACHES_INDEX_PATH}>For coaches</Link>
           <Link href="/kids/print">Story of the day</Link>
+          <Link href={FAITH_INDEX_PATH}>Faith community bulletins</Link>
+
+          <Link href={HOMESCHOOL_INDEX_PATH}>Homeschool packs</Link>
+          <Link href={WORD_SEARCH_INDEX_PATH}>Word search</Link>
+
+          <Link href={LARGE_PRINT_PATH}>Large-print edition</Link>
           <Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link>
           <a href="#teachers">Teacher email</a>
         </p>

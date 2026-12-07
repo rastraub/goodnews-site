@@ -54,11 +54,17 @@ const nextConfig: NextConfig = {
         destination: `/state/${state.slug}`,
         permanent: true,
       })),
+      ...STATES.map((state) => ({
+        source: `/wire/${state.code.toLowerCase()}/feed.xml`,
+        destination: `/wire/${state.slug}/feed.xml`,
+        permanent: true,
+      })),
       ...COUNTRIES.map((country) => ({
         source: `/country/${country.code.toLowerCase()}`,
         destination: `/country/${country.slug}`,
         permanent: true,
       })),
+      { source: "/advent", destination: "/advent/2026", permanent: false },
     ];
   },
   // No middleware.ts. A middleware function runs on every request, including static
@@ -79,7 +85,17 @@ const nextConfig: NextConfig = {
       cached("/category/:slug/rss.xml", FEED_CACHE_CONTROL),
       cached("/state/:slug/rss.xml", FEED_CACHE_CONTROL),
       cached("/week/rss.xml", FEED_CACHE_CONTROL),
+      cached("/faith/rss.xml", FEED_CACHE_CONTROL),
+
+      cached("/workplace/rss.xml", FEED_CACHE_CONTROL),
       cached("/follow-ups/rss.xml", FEED_CACHE_CONTROL),
+      cached("/wire/feed.xml", FEED_CACHE_CONTROL),
+      cached("/wire/feed.json", FEED_CACHE_CONTROL),
+      cached("/wire/kids/feed.xml", FEED_CACHE_CONTROL),
+      cached("/wire/kids/feed.json", FEED_CACHE_CONTROL),
+      cached("/wire/:state/feed.xml", FEED_CACHE_CONTROL),
+      cached("/briefing/feed.xml", FEED_CACHE_CONTROL),
+      cached("/briefing/alexa.json", FEED_CACHE_CONTROL),
       cached("/good-news-index/:month/index.csv", FEED_CACHE_CONTROL),
       cached("/es/rss.xml", FEED_CACHE_CONTROL),
       cached("/country/:slug/rss.xml", FEED_CACHE_CONTROL),
