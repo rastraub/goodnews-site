@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run validate-stories && npm run web-story-posters && npm run validate-web-stories && next build",
+    "build": "npm run validate-stories && npm run web-story-posters && npm run validate-web-stories && (next build || next build)",
     "postbuild": "tsx scripts/indexnow.ts",
     "start": "next start",
     "lint": "eslint .",
@@ -20,12 +20,18 @@
     "world-kindness-gaps": "tsx scripts/world-kindness-day-gaps.ts",
     "calendar-coverage": "tsx scripts/calendar-coverage-report.ts",
     "first-responders-gaps": "tsx scripts/first-responders-day-gaps.ts",
+    "caregivers-gaps": "tsx scripts/caregivers-gaps.ts",
+    "year-in-review-gaps": "tsx scripts/year-in-review-gaps.ts",
     "next-kindness-challenge": "tsx scripts/next-kindness-challenge.ts",
-    "missing-spanish": "tsx scripts/missing-spanish-editions.ts"
+    "advent-gaps": "tsx scripts/advent-gaps.ts",
+    "missing-spanish": "tsx scripts/missing-spanish-editions.ts",
+    "newsletter:state-digest": "tsx scripts/state-digest.ts",
+    "seo:audit": "tsx scripts/seo-audit.ts"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "gray-matter": "^4.0.3",
-    "next": "^16.4.0",
+    "next": "^16.4.6",
     "nodemailer": "^10.1.7",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
@@ -37,7 +43,7 @@
     "@types/react-dom": "^19.2.2",
     "amphtml-validator": "^1.0.38",
     "eslint": "^9.36.0",
-    "eslint-config-next": "^16.4.0",
+    "eslint-config-next": "^16.4.6",
     "sharp": "^0.34.4",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"

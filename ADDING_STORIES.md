@@ -193,9 +193,37 @@ kidQuestions:
 - `kidQuestions` should spark a discussion: a feeling, an act of kindness, how the class might help, or a simple science or geography question tied to the story.
 - `/kids` lists every published classroom story. `/kids/print` is the printable story of the day for teachers. It rotates by calendar date. A classroom story dated that day is the one that prints. If that date has none, a recent classroom story is used so the sheet is not blank.
 - `/classroom` lists Good News Friday packs, newest first. `/classroom/week/2026-10-19` is one pack. The date is the Monday of that week, the same key as `/week`. The pack is what a class prints on Friday. It is built from that week's classroom stories: up to five, with a world story when the week has one, and a mix of categories and places. It prints the photo, `kidSummary`, the first two `kidQuestions`, and the place. A vocabulary line prints only when `kidWord` and `kidDefinition` are both set. The page does not invent a summary, a word, or a fact to fill a short week.
+- `/homeschool` is the parent and co-op pack, not the teacher pack. `/homeschool/week/2026-10-19` uses that same Monday. It is built from published `kidFriendly` stories that already have a `kidSummary`. A week with at least four stories that also have discussion questions stays on those stories. A thinner week may add a story that has a summary and no questions. It never invents a summary, a question, or a vocabulary line. See [docs/homeschool.md](docs/homeschool.md).
+- `/word-search` and `/word-search/2026-10-19` are printable puzzles for that same Monday. Words come from `kidWord`, one-word or hyphenated city and state names, and clean category labels on that week's kid-friendly stories. The page does not invent words. A week with fewer than six usable words still renders, with a note.
 - `/kids/state/colorado` and `/kids/country/japan` exist only when that place has at least one classroom story. A state and a country can share a name, so the path says which is which. An empty place is not a page.
 - The teacher email is a separate signup on `/kids` for adults and educators. The list tag is `teachers`. Do not collect a child's name, age, school, or email. Classroom pages do not run ads.
 - A published story is also eligible for that week's Good News Quiz. Set `kidFriendly: true` when a teacher could use it in kid mode. See [docs/good-news-quiz.md](docs/good-news-quiz.md).
+
+### Good news for coaches
+
+`/coaches` lists a Team Huddle for every Monday since launch, newest first. `/coaches/2026-10-19` is one week. The date is the Monday of that week in the edition calendar, the same key as `/week`. A week with no new match still has a page. It borrows earlier stories that already cleared the filter, and it says those stories are from the archive.
+
+The huddle is a short read-aloud for a coach or a parent volunteer before practice, plus two to four more stories when the week has them. Selection looks at tags (`youth-sports`, `running`, `bikes`, `playgrounds`, `inclusion`, `trails`, and kid, student, kindness, or neighbor tags) and at words in the title and deck. `kidFriendly` stories are preferred. The page does not invent a summary, a question, or a fact. The read-aloud is `kidSummary` when the story has one, and the deck otherwise. Discussion questions are `kidQuestions` when the story has them. The team kindness challenge uses a `thank` or `volunteer` link already on the story when there is one. A donate link is not turned into the challenge.
+
+Stories that mention injuries, deaths, violence, use of force, politics, gambling or betting, or a scandal stay off the page. A pin cannot put one of those back.
+
+Editors change `data/coaches-pack.json`. Leave both lists empty and every week stays on the automatic pick.
+
+```json
+{
+  "exclude": ["a-story-slug"],
+  "weeks": {
+    "2026-10-19": {
+      "huddle": "palm-desert-adaptive-bikes",
+      "include": ["newberg-wheelchair-touchdown"]
+    }
+  }
+}
+```
+
+`exclude` drops a slug even when it would qualify. `weeks` keys are Mondays on or after launch week. `huddle` is the read-aloud for that week. `include` adds up to four more stories. A pinned story has to be published, dated on or before the Sunday of that week, and clear the content filter. It does not also have to match the automatic theme list, so an editor can keep a story the keywords missed. A bad slug, a duplicate, a Monday before launch, or a blocked story fails `npm run validate-stories` and the build.
+
+The pages are in the sitemap. A production deploy pings them through IndexNow with the other static pages. There is no homepage banner for this pack.
 
 ### Listening
 
@@ -237,10 +265,12 @@ A morning batch is new story files. Verify each one, then rotate the homepage so
    - **Featured.** The hero is the newest story with `featured: true` (newest date wins). Set `featured: true` on the single best story of the day, and set `featured: false` on every other story, including older ones. If an older story is left featured and no newer story is featured, it keeps the hero spot.
    - **Top 5.** Assign ranks `1` through `5` to the five strongest newest stories. Remove `top5` from any story that is leaving that five. If the morning batch has fewer than five stories, fill the remaining ranks from the strongest recent stories already on the site, still using each rank once.
    - **Around the World.** Set `worldPick: true` on one story from outside the United States, and remove `worldPick` from yesterday's pick. Only one story may have it. A US story cannot have it. The morning email is sent outside this repo. After the Top 5, add a bonus link titled "Around the World": the headline, the place, and the story URL. `worldSpotlight()` in `lib/world-pick.ts` returns that story. If the flag is missing and an international story exists, the same helper rotates a recent one by calendar date, and the homepage and state pages use that rotation. Use the flag when you have a story worth the email. Do not invent one to fill the slot.
-   - **For classrooms.** When a story is appropriate to read aloud with children about ages 6 to 12, set `kidFriendly: true` in that story's front matter, write `kidSummary` in about 60 to 110 plain words, and add two or three `kidQuestions`. Stay accurate to the source. Do not invent facts or quotes. Skip the flag for death, serious illness or cancer, violence, crime, accidents with injuries, abuse, war, addiction, and anything a teacher would hesitate to read to a class. Do not force one into the batch. Do not backfill classroom text into `data/story-enrichment.json`. The kids pages, `/kids/print`, and the Good News Friday pack use these fields. Add `kidWord` and `kidDefinition` only when both come from the story. Do not invent a vocabulary word to fill the pack. `storyOfTheDay()` in `lib/kids.ts` picks the printable story. The Friday pack rebuilds from the week's classroom stories at `/classroom/week/{Monday}`. Do not hand-write a pack. The teacher email is a separate adult list. Do not add a child to any list, and do not add ads or anything else that identifies a child.
+   - **For classrooms.** When a story is appropriate to read aloud with children about ages 6 to 12, set `kidFriendly: true` in that story's front matter, write `kidSummary` in about 60 to 110 plain words, and add two or three `kidQuestions`. Stay accurate to the source. Do not invent facts or quotes. Skip the flag for death, serious illness or cancer, violence, crime, accidents with injuries, abuse, war, addiction, and anything a teacher would hesitate to read to a class. Do not force one into the batch. Do not backfill classroom text into `data/story-enrichment.json`. The kids pages, `/kids/print`, the Good News Friday pack, the homeschool pack, and the word search use these fields. Add `kidWord` and `kidDefinition` only when both come from the story. Do not invent a vocabulary word to fill the pack or the puzzle. `storyOfTheDay()` in `lib/kids.ts` picks the printable story. The Friday pack rebuilds from the week's classroom stories at `/classroom/week/{Monday}`. The homeschool pack and the word search rebuild from those same fields at `/homeschool/week/{Monday}` and `/word-search/{Monday}`. Do not hand-write a pack or a puzzle. See [docs/homeschool.md](docs/homeschool.md). The teacher email is a separate adult list. Do not add a child to any list, and do not add ads or anything else that identifies a child.
 6. Run `npm run validate-stories` and `npm run build`. Both have to pass. Validation prints the city coverage report (the same list as `npm run city-report`): which cities have a page, and which of those pages are indexable. The build prebuilds story, listing, and hub HTML, including one-story city pages, and it rebuilds the Good News Index from those story files, including the open month. If the archive outgrows that cap, validation fails on purpose: do not leave the extra pages to render on each request. The same build publishes that day's web story. If next Monday is missing from the Kindness Challenge file, add it before you build. See Weekly Kindness Challenge below. There is no extra file to add. Explainers are a separate folder. Do not paste an explainer into a story. If the story is about a topic that already has one, the story page links it. See Good News Explainers below.
 7. Commit the new stories, the images, and the rank edits, then push to `main`. The next deploy publishes them.
 8. While the Thanksgiving hub is open, run `npm run thanks-gaps` and aim a real kindness or gratitude story at a state that is still missing. Do not force a weak story just to close a gap. See 50 States of Thanks below.
+
+Standing and seasonal slots for the Top 5 email, and the Internet Archive save for every run that publishes stories, are in Standing and seasonal slots (approved Dec 6, 2026) at the end of this file.
 
 ## 50 States of Thanks
 
@@ -280,6 +310,47 @@ The content filter rejects politics, crime, violence, use of force, shootings, d
 `pins` are story slugs, in order. `exclude` drops a slug even when it would qualify. A bad slug fails `npm run validate-stories` and the build.
 
 The homepage banner is eligible November 16 through November 27, America/Denver, every year. It uses the single banner slot. Giving Tuesday still leads on November 24 through December 2. The page, the footer, the sitemap, and the IndexNow ping stay up after the banner comes down.
+
+## Good news for caregivers
+
+`/caregivers` is a weekly list for family caregivers, activity directors, senior centers, and waiting rooms. Each edition is `/caregivers/{YYYY-MM-DD}` where the date is the Monday of that week, the same Monday key as `/week`, the quiz, classroom packs, and the kindness challenge. America/Denver decides which week is open.
+
+An edition holds five gentle stories from that week. If the week is thin, the list fills from stories in the previous 28 days that were not already used in an earlier edition. Stories do not repeat inside one week.
+
+The content filter is the table-talk harm list (politics, crime, violence, use of force, shootings) plus the World Kindness Day block (heavy news, extra harm, tragedy in the headline or deck). A pin cannot put a rejected story back. Health stories are allowed. Kid-only classroom stories stay off unless they are also tagged or categorized as broadly gentle (seniors, neighbors, animals, community, health, and the other broad tags in `lib/caregivers.ts`), or an editor includes them.
+
+Prefer stories tagged `seniors` when they pass the filter, then community, animals, and health.
+
+Editor lists live in `data/caregivers-pins.json`:
+
+```json
+{
+  "weeks": {
+    "2026-11-02": {
+      "include": ["story-slug"],
+      "exclude": ["other-slug"]
+    }
+  }
+}
+```
+
+The week key has to be a Monday. `include` forces that published slug into the edition when it passes the content filter. `exclude` drops a slug for that week. A bad slug, a duplicate, or a slug on both lists fails `npm run validate-stories` and the build. Leave `weeks` as `{}` when there are no pins.
+
+November is National Family Caregivers Month in the United States. That sentence is shown on this page only, and only while the Denver calendar month is November. Do not add a homepage banner for it. World Kindness Day and Veterans Day already own the November homepage slot.
+
+The page links to `/large-print`, `/large-print/{Monday}`, and `/libraries`. Those paths are the planned URLs even if the modules land in a later merge.
+
+The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+To see which weeks are short:
+
+```bash
+npm run caregivers-gaps
+```
+
+## Press kit
+
+`/press` is the media kit: boilerplate, facts, logos, sample stories, editorial links, and social accounts that are actually filled in. Copy comes from `site.config`. Do not add a personal name, a second contact address, or a second NewsMediaOrganization graph. The layout already emits the organization schema. Logos are the existing brand routes, not new files.
 
 ## Good News Index
 
@@ -473,7 +544,90 @@ The banner is eligible November 6 through November 14, America/Denver, every yea
 - November 16 through November 23: Good News Table Talk
 - November 24 through December 2: Giving Tuesday. Table Talk is still eligible through November 27 and does not stack on top of Giving Tuesday.
 
-A banner that is the only one in season still shows. The rules live in `lib/homepage-banner.ts`.
+A banner that is the only one in season still shows. The rules live in `lib/homepage-banner.ts`. From November 30 through December 24, 2026, a slim Advent of Good News line can sit under that banner. It does not take the single slot, so Giving Tuesday still leads on December 1 and 2. See the next section.
+
+## December Advent of Good News
+
+`/advent` redirects to `/advent/2026`. The calendar runs December 1 through December 24. Each door pairs one real archive story with one free kind act a family or a class can do that day. The acts are written in `lib/advent.ts`. They do not ask anyone to buy something or give money.
+
+A door stays locked until that date in America/Denver. The door pages render on request, so the lock follows the clock and does not wait for the next deploy. The homepage line is still chosen at build time, like the other seasonal banners. A locked door is a teaser: no story, no kind act, `noindex`, and left out of the sitemap. An open door is a normal page with the headline, photo, kid summary, source, and act. `/advent/2026/print` is a one-page calendar. `/advent/2026/{day}/print` is the daily card. The daily card is `noindex` because the door page is the canonical URL.
+
+The byline is `siteConfig.editor.name`. Do not put a personal name on these pages.
+
+### Pin a story for a day
+
+Edit `data/advent-2026.json`. Keys are the day numbers `"1"` through `"24"`, without a leading zero. Values are story slugs. Leave a day out to keep the automatic pick. An empty `pins` object means every day is automatic.
+
+```json
+{
+  "pins": {
+    "1": "your-story-slug"
+  }
+}
+```
+
+The story has to be published, `kidFriendly`, and clear of violence, politics, crime, and use of force. A pin cannot put a blocked story back. The same slug cannot be used on two doors. A bad pin fails `npm run validate-stories` and the build. The card says "Pinned" when a pin is in use.
+
+On a day with no pin, the site picks an unused classroom story whose tags fit that day's act. The most specific acts choose first, so a rare theme is not lost to a broad one. A new story in the archive can change an unpinned day on the next deploy. Pin a day when the pick should stay put.
+
+`npm run advent-gaps` lists every day that still has no editor pin, the act, the match score, and the story the automatic pick would use. A score of 0 is a weak match. Open days do not fail the build. The daily run can use that list to fill the gaps before December 1.
+
+On a local dev server, add `?asOf=2026-12-10` to preview that Denver date. Production ignores the query.
+
+The page is in the sitemap. A production deploy pings the open doors through IndexNow. `/kids`, the Kindness Challenge, and the Good News Calendar link here. Giving Tuesday and International Volunteer Day on the calendar link here too. The homepage line shows from November 30 through December 24, 2026, and then comes down. The doors stay up after that.
+
+## Good News Year in Review
+
+`/year-in-review` lists editions. `/year-in-review/2026` is the 2026 roundup. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+The page is on the site now so editors can read it. Until December 15, 2026, on the America/Denver clock, it sends `noindex`, stays out of the sitemap, and is not linked from the header, footer, or homepage. On that date it becomes indexable. The sitemap entry is added on the next build. The header link, footer link, and homepage banner show from December 15 through January 10, and they sit beside any other seasonal banner instead of replacing it. The banner rules for the other hubs still live in `lib/homepage-banner.ts`.
+
+Open `/year-in-review/2026` or `/year-in-review/2026?preview=1` to read it early. The query does not change robots. `YEAR_IN_REVIEW_PREVIEW` in `lib/year-in-review.ts` forces the published chrome for a local look at the nav and banner. Leave it `false`. `npm run validate-stories` fails while it is `true`.
+
+### How a story is picked
+
+Picks come from published stories dated in that year. The month grid shows a month only when it has at least `YEAR_IN_REVIEW_MONTH_MINIMUM` qualifying stories (20). That count uses the same filter as the rest of the page. December is included once it reaches the minimum. It is not held back for being the current month. A thinner month stays off the grid. Its stories can still be picked for a state, a country, the classroom sheet, first responders, or animals. A state with no story keeps an open card that links to `/state/{slug}`. Nothing is invented. Stories are never backdated.
+
+The month heading is "Month by month since daily publishing began." The one-line note names the first month that reaches the minimum and uses the site name from `site.config.ts`. The month is computed from the archive. Do not hardcode it.
+
+The automatic score, highest first:
+
+1. Story of the Day (`featured: true`).
+2. Today's Top 5. Rank 1 outranks rank 5.
+3. The world pick (`worldPick: true`), a smaller bonus.
+4. A credited image. Published stories already have one, so this is a small bonus on every normal story.
+5. Recency within the month. A story later in the month gets a few points. That bonus cannot pass a story of the day from earlier in the same month.
+6. Cheers, a few points at most.
+
+The classroom, first responder, and animal sections add points for a matching tag after that base score. The weights live in `YEAR_IN_REVIEW_SCORE` in `lib/year-in-review.ts`.
+
+A story stays off the whole page when the news-break heavy-news filter matches. That list covers politics, shootings, and use of force, and it leaves "Library of Congress" and "Democratic Republic" alone. The roundup also rejects violence wording that list does not already name, including assault, murder, and guns. A pin cannot put a blocked story back.
+
+The classroom section is stricter. The story has to be `kidFriendly`, with a read-aloud summary and discussion questions, and it has to clear the morning-announcement kid-safe check.
+
+### Pins
+
+Editor pins live in `data/year-in-review-2026.json`. The committed file is empty:
+
+```json
+{
+  "exclude": [],
+  "months": {},
+  "states": {},
+  "world": [],
+  "kids": [],
+  "firstResponders": [],
+  "animals": []
+}
+```
+
+`exclude` drops a slug even when it would qualify. `months` pins one story to a month key from `01` to `12`. The story's date has to fall in that month of 2026, and that month has to meet the minimum or the pin fails. `states` pins one story to a USPS code, including `DC`. The story has to be filed in that state and dated in 2026. `world` pins stories filed outside the United States. `kids` pins classroom stories. `firstResponders` pins stories that already qualify as first responder stories. `animals` pins stories in the animals category or with an animal or nature tag.
+
+A bad pin, a duplicate slug, an unknown slug, or a pin on a month below the minimum fails `npm run validate-stories` and the build. The card says "Pinned" when a pin is in use.
+
+`npm run year-in-review-gaps` prints the months on the page, the months below the minimum with their qualifying counts, and the states that still have no qualifying story. It also says whether the classroom, first responder, animal, and world sections are empty. The same list is logged by `npm run validate-stories`. Open states do not fail the build. The month list is not a list of holes to fill. Stories are never backdated.
+
+The printable classroom sheet is the kids section. Printing hides the rest of the page. The newsletter block is the usual signup component.
 
 ## Weekly Kindness Challenge
 
@@ -711,7 +865,7 @@ Edit `data/good-news-calendar.ts`. One object per observance. Do not add a date 
 - `classroom` is one short prompt for a teacher. Every observance needs one, including the ones that are not kid-friendly.
 - `takePart` is two to four free actions. No fee, no student email address, and no trip a child would take alone.
 - `infoUrl` is optional. It has to be `https` and a page from the organization that keeps the date. `infoLabel` is the link text, such as "United Nations observances". Both fields go together.
-- `hubs` links an existing hub. The ids are `veterans`, `giving`, `thanks`, `kindness`, `world-kindness`, `responders`, and `neighbor`. `world-kindness` is `/world-kindness-day`. Do not add a hub path that this repo does not already serve.
+- `hubs` links an existing hub. The ids are `veterans`, `giving`, `thanks`, `kindness`, `world-kindness`, `responders`, `neighbor`, and `advent`. `world-kindness` is `/world-kindness-day`. `advent` is `/advent/2026`. Do not add a hub path that this repo does not already serve.
 - `storyFilter: "first-responders"` keeps the same exclusion rules as `/first-responders-day`. Use it only for that observance.
 
 Skip elections, partisan dates, and observances whose point is a religious dispute. The byline stays the public masthead from `site.config.ts`.
@@ -791,3 +945,165 @@ Each class has `group`, `city`, `region`, and `act`. Publish the group name, the
 ```
 
 The signup and the weekly note both use `/submit`. `type=kindness-ambassadors` is the class signup. `type=kindness-ambassadors-report` is the note about what the class did. Both are emailed to the same mailbox as every other tip.
+
+## Faith community bulletins
+
+`/faith` is a weekly pack for people who edit a congregation newsletter, and for small-group and youth leaders. The tone stays non-sectarian. Do not add scripture, theology, or an endorsement of any tradition. The pages do not mention politics, crime, violence, disasters, or an illness with a bad outcome.
+
+Weeks use the same Monday start as `/week`. A week gets a page at `/faith/{YYYY-MM-DD}` only when at least three stories pass the filter. The pack stops at five. Stories that fail the filter are not used to fill a short week.
+
+A story is eligible when all of these are true:
+
+- It is published and marked `kidFriendly`, with a read-aloud summary. That is the same gentle mark the classroom pages use.
+- It also passes the morning-announcement block on crime, violence, politics, injury, and disasters.
+- Its category is Community or Animals, or, in another category, it carries a core kindness, service, volunteer, neighbor, or animal tag from `lib/tags.ts`. A students tag or a farming tag is not enough on its own.
+- It does not carry a denied tag (medical research, cancer support, public health, or a first-responder role) and its title, deck, and summary do not match the extra faith block in `lib/faith.ts` (scripture, worship, prayer, disaster, fire, or a bad medical outcome).
+
+The weekly page builds four things from those stories. Do not hand-write them.
+
+- A plain-text block and a simple HTML block, each with copy buttons. Every line credits the publication and the original newsroom, with links. The wording follows the terms page: summaries are ours, and the reporting belongs to the newsroom.
+- A half-page insert for print.
+- One service idea tied to a real how-to-help link. Volunteer, thank-you, and learn links come before a donate link. A donate link is not used as the ask. The line never asks for money for this publication.
+- Two or three discussion prompts with no religious content. The first prompt stays "Who is a quiet helper in our community?"
+
+The index shows a gratitude note from Thanksgiving through December 31, linking 50 States of Thanks (`/50-states-of-thanks`) and Giving Tuesday. There is no `/thanks` path and no `/advent` path in this repo, so the note does not link those. Do not add a homepage banner for this pack.
+
+`/faith/rss.xml` lists finished weeks only, the same way `/week/rss.xml` leaves the open week out. The footer, the feeds page, the kids page, Good News Friday, morning announcements, and the "More free kits" list on the featured and widget pages link here.
+
+## Gift the good news
+
+`/gift` lets a reader give the free daily Top 5 to someone else. The buttons open the reader's own email app (`mailto:`) or text app (`sms:`), or copy the note. The recipient line is empty on purpose. The reader types the address in their own app. This site does not send the message, does not collect the friend's address, and does not add a paid service.
+
+The note links to the existing signup page, `/subscribe`. Public pages do not use tracking parameters, so the gift link does not add one either. Do not append `utm_` or `ref`.
+
+The printable card is one page, folded in half. The signup URL is printed as text. A QR code for that same URL is drawn at build time by `lib/qr.ts`. There is no QR package.
+
+From November 20 through December 31 the page adds a holiday line. That line is only on `/gift`. Do not add a homepage banner.
+
+The daily signup form, including the thank-you state, links to `/gift` with "Gift it to someone." The teacher list does not. The footer links here too. The byline stays the public masthead from `site.config.ts`.
+
+## Workplace digest pins
+
+`/workplace` builds a Monday-start week from stories already in the archive. The date in the URL is that Monday, America/Denver, the same key as `/week`. About five stories are chosen. Politics, violence, use of force, shootings, and heavy crime stay off. Kindness, community, animals, kid-friendly stories, and health breakthroughs are preferred when the week has them.
+
+To force stories onto one week, edit `data/workplace-pins.json`. The key is the Monday (`YYYY-MM-DD`). The value is a list of story slugs, at most five, in the order they should lead the post. Leave a week out to keep the automatic pick. An empty object means every week is automatic.
+
+```json
+{
+  "2026-10-19": ["kaukauna-community-fridge", "bauang-olive-ridley-nest"]
+}
+```
+
+A pinned story has to be published, dated inside that Monday-Sunday week, and allowed by the workplace filter. A pin cannot put back a story the filter rejected. A bad pin fails `npm run validate-stories` and the build. The week page says "Pinned" on a story that came from the file. Automatic picks fill any open slots up to five. The lines in the Slack post are cut from each story's dek. Do not invent a sentence to fill a short week.
+## Good News Wire
+
+`/wire` republishes the headline, deck, and summary you write in the story file. It does not republish the source article or the photo. A story with `kidFriendly: true` is also in `/wire/kids/feed.xml`, using `kidSummary` rather than the adult body. State feeds live at `/wire/{state-slug}/feed.xml`.
+
+A follow-up in `updates`, and a `correction`, is appended to the wire item so a publisher does not keep a stale summary. The photo is included only when `imageCredit` or `imageLicense` names the publication or its owner. Otherwise leave the picture off the wire. The credit line is generated. Do not add a person's name to it.
+
+## SEO check
+
+After a batch of stories, run `npm run seo:audit`. It reads the generated routes and reports broken links, missing images, metadata, canonical and hreflang tags, sitemap gaps, structured data, orphan pages, and the news sitemap. It does not rename URLs or write stories. Warnings about large feed JPEGs and the shared Spanish week intro are expected. See the README for the noindex rules and what the command treats as a failure.
+
+## Standing and seasonal slots (approved Dec 6, 2026)
+
+These slots are part of the daily story runs. The US run is the 3 AM America/Denver job that also writes the Top 5 morning email. The world run and the heroes run follow the Internet Archive step on every day they publish stories. Dates in this section are America/Denver.
+
+A seasonal line is part of the email body. It does not bring back the old closing paragraph. See Top 5 email footer.
+
+### Snow Angels (Dec 1 through Mar 15)
+
+The US run, from Dec 1 through Mar 15: after any significant snowfall in the US, try to include one sourced story of neighbors, volunteers, students, plow or lineman crews, or first responders helping people through the snow. Add the tag `snow-angels` alongside the normal category and tags. Use a photo that fits the story (people shoveling or a cleared path, not an empty snowy street). Skip weather-death, crash, and outage-blame stories, and skip storms that caused deaths in the area unless the story is clearly about recovery help. Where a city runs a Snow Angels program (for example Pittsfield MA, Pittsburgh PA, Toledo OH), add its page as a `howToHelp` link (`kind: volunteer`). On a big-storm day, the closing section of the Top 5 email may end with: "**Snow Angels:** {one-line story}. Know a neighbor who shovels for others? Tell us: {the public /submit URL}". The host is `siteConfig.url` in `site.config.ts`. Verify every source before publishing. Use the Nucla CO article only if a second source confirms it.
+
+### Internet Archive save (from Dec 6, 2026, ongoing)
+
+Every run that publishes stories does this, including the US run, the world run, and the heroes run. The save is best-effort and never blocks a run.
+
+After the new stories are published and pushed, request an Internet Archive snapshot of each new story's `sourceUrl`:
+
+```bash
+curl -s -o /dev/null -m 60 "https://web.archive.org/save/<sourceUrl>"
+```
+
+The save is free and needs no account. Space the requests a few seconds apart. When a request fails or times out, record the URL in the run log and continue the run. Do not save `howToHelp` links. Skip URLs behind a login.
+
+### Big-city coverage (Dec 6, 2026 through Jan 31, 2027)
+
+The US run, from Dec 6, 2026 through Jan 31, 2027.
+
+Each day, at least one US story should come from a top-25 metro: NYC, LA, Chicago, Dallas–Fort Worth, Houston, Atlanta, Washington, Philadelphia, Miami, Phoenix, Boston, Riverside, SF Bay Area, Detroit, Seattle, Minneapolis, Tampa, San Diego, Denver, Baltimore, Orlando, Charlotte, St. Louis, San Antonio, Portland.
+
+Through Jan 31, 2027, give extra weight to California, Texas, Florida, and New York. Target about 30 CA/TX/FL/NY stories a week combined, and a story from LA, Houston, Dallas, Miami, the SF Bay Area, or San Diego most days. Do not use Denver or Colorado Springs for this metro slot.
+
+Keep the existing state rotation and the usual filters: good news only, no politics, no use of force or shootings, a verified original source link, and a photo that fits the story.
+
+Use these pages only as discovery feeds, then link the original reporting for every story:
+
+- LA: https://abc7.com/allgoodnews/ and https://www.cbsnews.com/losangeles/uplift/
+- SF Bay Area: https://abc7news.com/tag/good-news/
+- San Diego: https://www.nbcsandiego.com/tag/good-news/
+- Dallas–Fort Worth: https://www.wfaa.com/section/good-news
+- Houston: https://www.click2houston.com/topic/Good_News/ and https://www.khou.com/section/features
+- Miami: https://www.nbcmiami.com/tag/good-news/ and https://www.cbsnews.com/miami/miami-proud/
+- Tampa Bay: https://baynews9.com/fl/tampa/community/good-news
+- Orlando: https://www.fox35orlando.com/tag/news/good-news-florida (irregular)
+- NYC: https://abc7ny.com/feelgood/ (mixed national and local; check the dateline)
+
+Some tag pages mix in old or syndicated national items. Check dates and datelines. Skip anything about crime, a shooting, or use of force even when it is tagged "good news."
+
+On Jan 4, 2027, report the CA/TX/FL/NY count for the last 30 days in the run summary so Russ can see whether the gap is closing.
+
+### Eight Nights of Light (Dec 7 through Dec 11, 2026)
+
+The US run, from Dec 7 through Dec 11, 2026, closes the Top 5 email with the Eight Nights of Light slot. The header is "🕎 Eight Nights of Light — Night {N}". The slot is no more than 2 sentences: "Tonight is night {N} of Hanukkah. Tonight's light: {one-sentence summary of the story}. [Read it →]({story url}?utm_source=buttondown&utm_medium=email&utm_campaign=eight-nights-2026)". `{story url}` is `siteConfig.url` in `site.config.ts` plus the path below.
+
+The stories, by morning:
+
+- Mon Dec 7 (night 4): `/story/indianapolis-flock-lights`
+- Tue Dec 8 (night 5): `/story/tyler-white-cane-day`
+- Wed Dec 9 (night 6): `/story/atlanta-lions-lighthouse`
+- Thu Dec 10 (night 7): `/story/cincinnati-light-the-night`
+- Fri Dec 11 (night 8): `/story/lexington-county-cemetery`
+
+On night 8, use: "The last candle is lit tonight. Hanukkah means 'dedication,' so our last light goes to two Lexington County congregations, one Lutheran and one AME, who rededicated a 200-year-old burial ground of enslaved people that had disappeared under brush." Keep the same read-it link, with the `eight-nights-2026` campaign parameters, on `/story/lexington-county-cemetery`.
+
+Check that each story page returns 200 on the raw GitHub copy before use. Say "Happy Hanukkah" or "Chag sameach" only. Guardrails: no politics, no Middle East news, and no claims about religious practice beyond the dates and the meaning of the word. Russ posts nights 4 through 8 on X by hand. This run writes the email slot.
+
+### Seven Days, Seven Principles (Dec 26, 2026 through Jan 1, 2027)
+
+The US run, from Dec 26, 2026 through Jan 1, 2027, includes the Kwanzaa slot as item 5 of the Top 5 email. The header is "Kwanzaa, Day {n}: {Principle} ({meaning})". Write one sentence about the story, then "[Read it →]({URL}?utm_source=newsletter&utm_medium=email&utm_campaign=kwanzaa-2026)". `{URL}` is `siteConfig.url` in `site.config.ts` plus the path below.
+
+Dec 26 also opens with: "Kwanzaa starts today. For seven days we'll pair each of its seven principles with a real story of neighbors living it."
+
+The days:
+
+- Dec 26, Day 1, Umoja (unity): `/story/denver-bandstand-beam`
+- Dec 27, Day 2, Kujichagulia (self-determination): `/story/new-haven-worker-coop`
+- Dec 28, Day 3, Ujima (collective work and responsibility): `/story/greer-rebuild-ramp`
+- Dec 29, Day 4, Ujamaa (cooperative economics): `/story/birmingham-we-all-eat`
+- Dec 30, Day 5, Nia (purpose): `/story/washington-woodson-home` (verify the Woodson/Negro History Week 1926 line before using it)
+- Dec 31, Day 6, Kuumba (creativity): `/story/falls-church-culmore-mural`
+- Jan 1, Day 7, Imani (faith): `/story/pikeville-one-church`
+
+Alternates if a link fails: `/story/colorado-springs-dunlap-wall` or `/story/washington-noma-mural` (Kuumba), and `/story/richton-park-house-rebuild` (Ujima).
+
+Use respectful, celebratory framing. No politics, and no claims about who celebrates or how. Do not describe anyone's race unless the story page does. On Jan 1, Imani goes as the second item, below the Resolutions lead (see Good News Resolutions 2027). Russ posts the Dec 26, Dec 29, and Jan 1 notes on X by hand. This run writes the email slot.
+
+### Good News Resolutions 2027 (Jan 1, 2027)
+
+The US run, on Jan 1, 2027, makes the Top 5 email the "12 Months of Good" edition.
+
+- Subject (default, or Russ's pick): "12 small resolutions that help somebody else".
+- Opening: "Happy New Year. Here are 12 resolutions for 2027, one a month, and every one comes from a real person we covered this year who already did it."
+- Body: the 12 one-line resolutions, from January blood donation through December neighbor rides. See the owner's Resolutions doc. Link each line to its story with `?utm_source=buttondown&utm_medium=email&utm_campaign=resolutions-2027`. For July, stick to the foster ask and leave out the sad detail about four guinea pigs.
+- Close: "Pick one. We'll bring the next one back at the start of each month, with fresh stories of people doing it."
+- Forward line: "Know someone who makes a resolution list every year? Forward this one."
+- Kwanzaa Day 7 (Imani) goes as the second item, below the Resolutions lead.
+
+The monthly "This month's Good News Resolution" box stays out of the Top 5 email until that list is provided. See the owner's Resolutions doc.
+
+### Top 5 email footer (from Dec 6, 2026, ongoing)
+
+Buttondown now adds the email footer itself, so the US run's Top 5 email body must not include the old "Forward this to a friend / Submit a story" closing paragraph. Leave out this paragraph: "Know someone who could use some good news? Forward this to a friend. Seen something wonderful in your town?" followed by a "Submit a story" link to the site homepage (`siteConfig.url` in `site.config.ts`).
+
+End the body after the last story and its source line, then any seasonal closing this section names (Snow Angels on a big-storm day, Eight Nights of Light, or the Jan 1 resolutions close and its forward line). Leave off the trailing `---`. Buttondown adds the footer (subscribe link, personal referral link, and the fixed /submit link) from the newsletter footer setting.

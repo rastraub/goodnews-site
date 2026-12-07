@@ -9,6 +9,7 @@ import { StoryImage } from "@/components/story-image";
 import { PrintButton } from "@/app/(site)/kids/print-button";
 import { openGraphImage } from "@/lib/feed-image";
 import { formatStoryDate } from "@/lib/format";
+import { KUDOS_PATH } from "@/lib/kudos";
 import {
   KINDNESS_DAYS,
   KINDNESS_INDEX_PATH,
@@ -20,6 +21,7 @@ import { placeLabel } from "@/lib/present";
 import { listingMeta } from "@/lib/seo";
 import { addDays } from "@/lib/weeks";
 import { AMBASSADORS_PATH, ambassadorReportHref } from "@/lib/ambassador-tip";
+import { STARTERS_INDEX_PATH } from "@/lib/starter-path";
 import { siteConfig } from "@/site.config";
 
 export const dynamic = "force-static";
@@ -82,7 +84,10 @@ export default async function KindnessChallengePage({ params }: Props) {
           <Link href="/kids">Classroom stories</Link>
           <Link href="/teens">Good News for Teens</Link>
           <Link href="/service-hours">Service hours reflection</Link>
+
+          <Link href={KUDOS_PATH}>Good News Kudos cards</Link>
           <Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link>
+          <Link href={STARTERS_INDEX_PATH}>Good News Starters</Link>
         </p>
       </div>
       <div className="wrap kindness-layout">

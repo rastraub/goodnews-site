@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Logo } from "./logo";
 import { CATEGORIES } from "@/lib/categories";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
+import { STARTERS_INDEX_PATH } from "@/lib/starter-path";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
 
 const PRIMARY = [
@@ -15,7 +16,15 @@ const PRIMARY = [
   ...CATEGORIES.map((category) => ({ href: `/category/${category.slug}`, label: category.label })),
 ];
 
-export function Header({ edition, quizHref }: { edition: string; quizHref?: string }) {
+export function Header({
+  edition,
+  quizHref,
+  yearInReviewHref,
+}: {
+  edition: string;
+  quizHref?: string;
+  yearInReviewHref?: string;
+}) {
   const pathname = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
@@ -25,6 +34,7 @@ export function Header({ edition, quizHref }: { edition: string; quizHref?: stri
     ...(quizHref ? [{ href: quizHref, label: "Quiz" }] : []),
     { href: "/heroes", label: "Hometown Heroes" },
     { href: "/kindness-challenge", label: "Kindness" },
+    { href: STARTERS_INDEX_PATH, label: "Starters" },
     { href: "/morning-announcements", label: "Announcements" },
     { href: "/kids", label: "Kids" },
     { href: "/teens", label: "Teens" },
@@ -33,6 +43,7 @@ export function Header({ edition, quizHref }: { edition: string; quizHref?: stri
     { href: "/on-this-day", label: "On this day" },
     { href: CALENDAR_PATH, label: "Calendar" },
     { href: "/good-neighbor", label: "Good Neighbor" },
+    ...(yearInReviewHref ? [{ href: yearInReviewHref, label: "Year in Review" }] : []),
   ];
 
   function active(href: string) {
