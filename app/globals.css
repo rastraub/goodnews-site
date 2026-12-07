@@ -688,6 +688,19 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .listen-bar select{flex:1 1 108px;min-width:0}
 }
 
+.story-signup{grid-column:1;min-width:0}
+.story-signup-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow)}
+.story-signup h2{font-family:var(--font-serif);font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:0}
+.story-signup p{color:var(--ink2);font-size:15px;line-height:1.5;margin:6px 0 14px}
+.story-signup .stack-form{align-items:flex-end}
+.story-signup .field{flex:1;min-width:0;margin-bottom:0}
+.story-signup .field input{width:100%;min-width:0}
+.story-signup .success-banner,.story-signup .error{margin-top:0}
+@media (max-width:700px){
+  .story-signup-card{padding:16px}
+  .story-signup .stack-form{flex-direction:column;align-items:stretch}
+  .story-signup .field,.story-signup .btn{width:100%}
+}
 .classroom-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-top:28px}
 .classroom-box h2{font-family:var(--font-serif);font-size:28px;margin:0 0 10px;font-weight:600}
 .classroom-box ol,.classroom-box ul{margin:8px 0 12px 18px;display:grid;gap:8px}

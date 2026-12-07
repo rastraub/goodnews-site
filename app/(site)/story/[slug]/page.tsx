@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/json-ld";
 import { PreferredSourceLink } from "@/components/preferred-source-link";
 import { ShareButtons } from "@/components/share-buttons";
 import { StoryCard } from "@/components/story-card";
+import { StorySignup } from "@/components/story-signup";
 import { EmphaticTitle, StoryBody } from "@/components/story-body";
 import { StoryUpdates } from "@/components/story-updates";
 import { VerifiedBadge } from "@/components/verified-badge";
@@ -298,6 +299,7 @@ export default async function StoryPage({ params }: Props) {
             ) : null}
           </section>
         </aside>
+        <StorySignup kidFriendly={story.kidFriendly} />
       </div>
       {related.length ? (
         <section className="latest">
