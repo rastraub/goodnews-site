@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.australianwildlife.org/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "ABC News reported on December 6, 2026, that a traveler helped a young dingo in Australia's Simpson Desert. Chris Wallace saw a mother dingo howl and come toward his car instead of hiding. He found a pup stuck in a den that had caved in, with sand in its eyes. He dug it out, washed its face, and carried it toward the mother. The pup ran to her. A scientist said the pup was lucky, and that people should still give wild dingoes plenty of space."
 kidQuestions:
