@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Cowboy State Daily story"
     url: "https://cowboystatedaily.com/2026/11/27/a-freaking-miracle-15-cats-rescued-from-lander-hoarding-crisis-find-homes/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

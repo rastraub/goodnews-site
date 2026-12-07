@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read the KSLA story"
     url: "https://www.ksla.com/2026/11/29/84-year-old-widow-retires-after-strangers-help-pay-off-late-husbands-medical-bills/"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

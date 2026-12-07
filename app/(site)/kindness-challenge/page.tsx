@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BreakPromo } from "@/components/break-promo";
 import { EmailSignup } from "@/components/email-signup";
 import { JsonLd } from "@/components/json-ld";
 import { StoryImage } from "@/components/story-image";
@@ -12,7 +13,12 @@ import {
 } from "@/lib/kindness";
 import { listingJsonLd, listingMeta } from "@/lib/seo";
 import { AMBASSADORS_PATH, ambassadorReportHref } from "@/lib/ambassador-tip";
+import { KUDOS_PATH } from "@/lib/kudos";
+
+import { ADVENT_PATH } from "@/lib/advent";
 import { WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
+import { STARTERS_INDEX_PATH } from "@/lib/starter-path";
+import { latestStarterWeek } from "@/lib/starters";
 import { siteConfig } from "@/site.config";
 
 export const dynamic = "force-static";
@@ -43,6 +49,7 @@ export default function KindnessIndexPage() {
   const challenges = getKindnessChallenges();
   const newestFirst = challenges.slice().reverse();
   const current = thisWeeksChallenge(challenges);
+  const starters = latestStarterWeek();
 
   return (
     <div className="page-block">
@@ -74,11 +81,19 @@ export default function KindnessIndexPage() {
           <p className="link-pills">
             <Link href={current.path}>This week&apos;s challenge</Link>
             <Link href="/kids">Classroom stories</Link>
+            <Link href="/teens">Good News for Teens</Link>
+            <Link href="/service-hours">Service hours reflection</Link>
             <Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link>
             <Link href={WORLD_KINDNESS_PATH}>World Kindness Day</Link>
+            <Link href={starters?.path ?? STARTERS_INDEX_PATH}>Good News Starters</Link>
+
+            <Link href={KUDOS_PATH}>Good News Kudos cards</Link>
+
+            <Link href={ADVENT_PATH}>Advent of Good News</Link>
             <Link href={ambassadorReportHref()}>Ambassador classes: tell us how it went</Link>
           </p>
         ) : null}
+        <BreakPromo />
       </div>
       <div className="wrap" style={{ paddingTop: 28 }}>
         {current ? (
