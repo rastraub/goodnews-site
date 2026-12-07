@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { Logo } from "./logo";
 import { CATEGORIES } from "@/lib/categories";
+import { CAREGIVERS_PATH } from "@/lib/caregivers";
 import { FIRST_RESPONDERS_DAY_PATH } from "@/lib/first-responders-day";
 import { KUDOS_PATH } from "@/lib/kudos";
+
+import { PRESS_PATH } from "@/lib/press";
 import { editionYear } from "@/lib/format";
 import { ON_THIS_DAY_TODAY_PATH } from "@/lib/on-this-day";
 import { latestQuiz } from "@/lib/quiz";
@@ -12,13 +15,24 @@ import { VETERANS_DAY_PATH } from "@/lib/veterans-day";
 import { WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
 import { newsBreakBanner, siteConfig, socialLinks } from "@/site.config";
 import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
+import { HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
+import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
+
+import { BRIEFING_PATH } from "@/lib/briefing";
+import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
+import { COACHES_INDEX_PATH } from "@/lib/coaches-pack";
+
+import { FAITH_INDEX_PATH } from "@/lib/faith";
+import { GIFT_PATH } from "@/lib/gift";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
+import { yearInReviewPromo } from "@/lib/year-in-review";
 
 export function Footer() {
   const year = editionYear();
   const socials = socialLinks();
   const quiz = latestQuiz();
+  const yearInReview = yearInReviewPromo();
   return (
     <footer>
       <div className="wrap">
@@ -40,6 +54,11 @@ export function Footer() {
             <p className="flabel">Read</p>
             <ul>
               <li><Link href="/">Today</Link></li>
+              {yearInReview ? (
+                <li>
+                  <Link href={yearInReview.href}>{yearInReview.label}</Link>
+                </li>
+              ) : null}
               <li><Link href={newsBreakBanner.path}>A news break</Link></li>
               <li><Link href="/local">Local</Link></li>
               <li><Link href="/world">World</Link></li>
@@ -55,12 +74,21 @@ export function Footer() {
               <li><Link href={CALENDAR_PATH}>Good News Calendar</Link></li>
               <li><Link href="/heroes">Hometown Heroes</Link></li>
               <li><Link href="/kids">For classrooms</Link></li>
+              <li><Link href={CAREGIVERS_PATH}>For caregivers</Link></li>
               <li><Link href="/classroom">Good News Friday</Link></li>
+              <li><Link href={COACHES_INDEX_PATH}>For coaches</Link></li>
+
+              <li><Link href={FAITH_INDEX_PATH}>Faith community bulletins</Link></li>
+
+              <li><Link href={HOMESCHOOL_INDEX_PATH}>Homeschool</Link></li>
+              <li><Link href={WORD_SEARCH_INDEX_PATH}>Word search</Link></li>
               <li><Link href="/kindness-challenge">Kindness Challenge</Link></li>
               <li><Link href={KUDOS_PATH}>Good News Kudos</Link></li>
               <li><Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link></li>
               <li><Link href={WORLD_KINDNESS_PATH}>World Kindness Day</Link></li>
               <li><Link href="/morning-announcements">Morning announcements</Link></li>
+              <li><Link href={BRIEFING_PATH}>Daily briefing</Link></li>
+              <li><Link href={LARGE_PRINT_PATH}>Large print</Link></li>
               <li><Link href={VETERANS_DAY_PATH}>Veterans Day</Link></li>
               <li><Link href={FIRST_RESPONDERS_DAY_PATH}>First Responders Day</Link></li>
               <li><Link href="/topics">Topics</Link></li>
@@ -79,6 +107,7 @@ export function Footer() {
             <p className="flabel">Our promise</p>
             <ul>
               <li><Link href="/about">About</Link></li>
+              <li><Link href={PRESS_PATH}>Press</Link></li>
               <li><Link href="/about#how-we-verify">How we verify</Link></li>
               <li><Link href="/editorial-standards">Editorial standards</Link></li>
               <li><Link href="/sources">Newsrooms we credit</Link></li>
@@ -91,6 +120,7 @@ export function Footer() {
             <ul>
               <li><Link href="/good-neighbor">Good Neighbor vote</Link></li>
               <li><Link href="/subscribe">Daily Top 5 email</Link></li>
+              <li><Link href={GIFT_PATH}>Gift the good news</Link></li>
               <li><Link href="/kids#teachers">Teacher email</Link></li>
               <li><Link href="/giving-tuesday">Giving Tuesday</Link></li>
               <li><Link href="/submit">Submit a story</Link></li>
@@ -98,13 +128,16 @@ export function Footer() {
               <li><Link href="/membership">Membership</Link></li>
               <li><Link href="/partner">Partner with us</Link></li>
               <li><Link href="/featured">Featured on {siteConfig.name}</Link></li>
+              <li><Link href="/workplace">Workplace digest</Link></li>
+              <li><Link href="/libraries">Library shelf</Link></li>
+              <li><Link href="/wire">Good News Wire</Link></li>
             </ul>
           </div>
         </div>
         <div className="fbottom">
           <span>© {year} {siteConfig.name} · {siteConfig.domain}</span>
           <span>
-            <Link href="/es">En español</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/contact">Contact</Link>
+            <Link href="/es">En español</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href={PRESS_PATH}>Press</Link> · <Link href="/contact">Contact</Link>
           </span>
         </div>
       </div>

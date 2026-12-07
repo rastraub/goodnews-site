@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { EmailInterest } from "@/lib/email";
 import { getStateByCode, STATES } from "@/lib/states";
+
+import { GIFT_PATH } from "@/lib/gift-path";
 import { siteConfig } from "@/site.config";
 
 function startingState(value?: string): string {
@@ -18,12 +21,16 @@ export function EmailSignup({
   id = "daily-email",
   variant = "band",
   defaultState,
+
+  showGiftLink = true,
 }: {
   interest?: EmailInterest;
   id?: string;
   variant?: "band" | "inline";
   /** USPS code to preselect. Blank leaves the field empty. */
   defaultState?: string;
+
+  showGiftLink?: boolean;
 }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState(() => startingState(defaultState));
@@ -114,6 +121,12 @@ export function EmailSignup({
     </button>
   );
 
+  const giftLink = showGiftLink && interest === "daily" ? (
+    <p className="gift-signup-link">
+      <Link href={GIFT_PATH}>Gift it to someone</Link>
+    </p>
+  ) : null;
+
   const form = (
     <form className={variant === "band" ? undefined : "stack-form"} onSubmit={onSubmit}>
       <div className="hp" aria-hidden="true">
@@ -145,6 +158,7 @@ export function EmailSignup({
         ) : (
           form
         )}
+        {giftLink}
         {status === "error" ? <p className="error" role="alert">{message}</p> : null}
       </div>
     );
@@ -188,6 +202,7 @@ export function EmailSignup({
             ) : (
               form
             )}
+            {giftLink}
             {status === "error" ? <p className="error" role="alert">{message}</p> : null}
             <div className="fine">
               <span>

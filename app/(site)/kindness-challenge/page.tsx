@@ -13,6 +13,8 @@ import {
 import { listingJsonLd, listingMeta } from "@/lib/seo";
 import { AMBASSADORS_PATH, ambassadorReportHref } from "@/lib/ambassador-tip";
 import { KUDOS_PATH } from "@/lib/kudos";
+
+import { ADVENT_PATH } from "@/lib/advent";
 import { WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
 import { siteConfig } from "@/site.config";
 
@@ -78,6 +80,8 @@ export default function KindnessIndexPage() {
             <Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link>
             <Link href={WORLD_KINDNESS_PATH}>World Kindness Day</Link>
             <Link href={KUDOS_PATH}>Good News Kudos cards</Link>
+
+            <Link href={ADVENT_PATH}>Advent of Good News</Link>
             <Link href={ambassadorReportHref()}>Ambassador classes: tell us how it went</Link>
           </p>
         ) : null}
