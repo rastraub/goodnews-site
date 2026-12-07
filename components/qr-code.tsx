@@ -1,6 +1,17 @@
 import { qrMatrix } from "@/lib/qr";
 
-export function QrCode({ value, title, className }: { value: string; title: string; className?: string }) {
+export function QrCode({
+  value,
+  title,
+  label,
+  className,
+}: {
+  value: string;
+  title?: string;
+  label?: string;
+  className?: string;
+}) {
+  const name = title ?? label ?? "QR code";
   const matrix = qrMatrix(value);
   const quiet = 4;
   const size = matrix.length + quiet * 2;
@@ -11,8 +22,8 @@ export function QrCode({ value, title, className }: { value: string; title: stri
     }
   }
   return (
-    <svg className={className ?? "qr-code"} viewBox={`0 0 ${size} ${size}`} role="img" shapeRendering="crispEdges">
-      <title>{title}</title>
+    <svg className={className ?? "qr-code"} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={name} shapeRendering="crispEdges">
+      <title>{name}</title>
       <rect width={size} height={size} fill="#ffffff" />
       <path fill="#1C2733" d={path} />
     </svg>

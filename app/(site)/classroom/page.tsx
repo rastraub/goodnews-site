@@ -13,6 +13,8 @@ import { openGraphImage } from "@/lib/feed-image";
 import { classroomJsonLd, listingMeta } from "@/lib/seo";
 import { formatLongDate, launchWeekStart } from "@/lib/weeks";
 import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
+import { FAITH_INDEX_PATH } from "@/lib/faith";
+
 import { HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
 import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
 
@@ -74,6 +76,8 @@ export default function ClassroomIndexPage() {
         <p className="link-pills">
           <Link href="/kids">Classroom stories</Link>
           <Link href="/kids/print">Story of the day</Link>
+          <Link href={FAITH_INDEX_PATH}>Faith community bulletins</Link>
+
           <Link href={HOMESCHOOL_INDEX_PATH}>Homeschool packs</Link>
           <Link href={WORD_SEARCH_INDEX_PATH}>Word search</Link>
 
