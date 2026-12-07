@@ -84,6 +84,8 @@ export function KidsBrowse({ page }: { page: number }) {
           <Link href="/kids/print">Print the story of the day</Link>
           <Link href={LARGE_PRINT_PATH}>Large-print edition</Link>
           <Link href="/classroom">Good News Friday packs</Link>
+          <Link href="/teens">Good News for Teens</Link>
+
           <Link href={COACHES_INDEX_PATH}>For coaches</Link>
 
           <Link href={FAITH_INDEX_PATH}>Faith community bulletins</Link>

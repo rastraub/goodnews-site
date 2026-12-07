@@ -3,6 +3,8 @@ import { Logo } from "./logo";
 import { CATEGORIES } from "@/lib/categories";
 import { CAREGIVERS_PATH } from "@/lib/caregivers";
 import { FIRST_RESPONDERS_DAY_PATH } from "@/lib/first-responders-day";
+import { SERVICE_HOURS_PATH, TEENS_INDEX_PATH } from "@/lib/teens";
+
 import { KUDOS_PATH } from "@/lib/kudos";
 
 import { PRESS_PATH } from "@/lib/press";
@@ -76,6 +78,8 @@ export function Footer() {
               <li><Link href={CALENDAR_PATH}>Good News Calendar</Link></li>
               <li><Link href="/heroes">Hometown Heroes</Link></li>
               <li><Link href="/kids">For classrooms</Link></li>
+              <li><Link href={TEENS_INDEX_PATH}>Good News for Teens</Link></li>
+
               <li><Link href={CAREGIVERS_PATH}>For caregivers</Link></li>
               <li><Link href="/classroom">Good News Friday</Link></li>
               <li><Link href={COACHES_INDEX_PATH}>For coaches</Link></li>
@@ -127,6 +131,7 @@ export function Footer() {
               <li><Link href={GIFT_PATH}>Gift the good news</Link></li>
               <li><Link href="/kids#teachers">Teacher email</Link></li>
               <li><Link href="/giving-tuesday">Giving Tuesday</Link></li>
+              <li><Link href={SERVICE_HOURS_PATH}>Service hours reflection</Link></li>
               <li><Link href="/submit">Submit a story</Link></li>
               <li><Link href="/submit">Have an update on a story we covered?</Link></li>
               <li><Link href="/membership">Membership</Link></li>

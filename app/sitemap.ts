@@ -25,6 +25,8 @@ import { STATES } from "@/lib/states";
 import { parseMonthDaySlug } from "@/lib/calendar-day";
 import { CAREGIVERS_PATH, editionsToPrerender } from "@/lib/caregivers";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "@/lib/classroom-pack";
+import { SERVICE_HOURS_PATH, TEENS_INDEX_PATH, teensToPrerender } from "@/lib/teens";
+
 import { COACHES_INDEX_PATH, coachPacksToPrerender } from "@/lib/coaches-pack";
 
 import { FAITH_INDEX_PATH, bulletinsToPrerender } from "@/lib/faith";
@@ -132,6 +134,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const newestIndex = indexes[indexes.length - 1];
   const packs = packsToPrerender();
   const newestPack = packs[packs.length - 1];
+  const teenWeeks = teensToPrerender();
+  const newestTeen = teenWeeks[teenWeeks.length - 1];
+
   const coachPacks = coachPacksToPrerender();
   const newestCoachPack = coachPacks[coachPacks.length - 1];
 
@@ -375,6 +380,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: pack.inProgress ? 0.6 : 0.5,
       })),
     {
+      url: absoluteUrl(TEENS_INDEX_PATH),
+      lastModified: newestTeen?.latest ?? siteLatest,
+      changeFrequency: "daily" as const,
+      priority: 0.6,
+    },
+    ...teenWeeks
+      .slice()
+      .reverse()
+      .map((edition) => ({
+        url: absoluteUrl(edition.path),
+        lastModified: edition.latest,
+        changeFrequency: (edition.inProgress ? "daily" : "weekly") as "daily" | "weekly",
+        priority: edition.inProgress ? 0.6 : 0.5,
+      })),
+    {
       url: absoluteUrl(COACHES_INDEX_PATH),
       lastModified: newestCoachPack?.latest ?? siteLatest,
       changeFrequency: "daily" as const,
@@ -451,6 +471,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: edition.inProgress ? 0.6 : 0.5,
       })),
     {
+      url: absoluteUrl(SERVICE_HOURS_PATH),
+      lastModified: newestTeen?.latest ?? siteLatest,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    },
+    {
+
       url: absoluteUrl("/quiz"),
       lastModified: newestQuiz?.latest ?? siteLatest,
       changeFrequency: "daily" as const,

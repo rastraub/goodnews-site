@@ -37,6 +37,7 @@ export function Header({
     { href: STARTERS_INDEX_PATH, label: "Starters" },
     { href: "/morning-announcements", label: "Announcements" },
     { href: "/kids", label: "Kids" },
+    { href: "/teens", label: "Teens" },
     { href: "/topics", label: "Topics" },
     { href: "/explainers", label: "Explainers" },
     { href: "/on-this-day", label: "On this day" },

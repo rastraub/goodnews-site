@@ -441,6 +441,32 @@ export function classroomJsonLd(options: {
   };
 }
 
+/** A single informational page, such as service hours or the wire terms. */
+export function webPageJsonLd(options: {
+  name: string;
+  description: string;
+  path: string;
+  crumbs: Crumb[];
+}) {
+  const url = absoluteUrl(options.path);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        name: options.name,
+        description: options.description,
+        url,
+        isPartOf: { "@id": `${siteConfig.url}/#website` },
+        publisher: { "@id": `${siteConfig.url}/#organization` },
+        inLanguage: "en-US",
+      },
+      breadcrumbNode(options.crumbs),
+    ],
+  };
+}
+
 export function faithJsonLd(options: {
   name: string;
   description: string;
@@ -487,33 +513,6 @@ export function faithJsonLd(options: {
 }
 
 /** A page that helps a reader share the free newsletter from their own device. */
-
-export function webPageJsonLd(options: {
-  name: string;
-  description: string;
-  path: string;
-  crumbs: Crumb[];
-}) {
-  const url = absoluteUrl(options.path);
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "@id": `${url}#webpage`,
-        name: options.name,
-        description: options.description,
-        url,
-        isPartOf: { "@id": `${siteConfig.url}/#website` },
-        publisher: { "@id": `${siteConfig.url}/#organization` },
-        inLanguage: "en-US",
-      },
-      breadcrumbNode(options.crumbs),
-    ],
-  };
-}
-
-/** A page that helps a reader share the free newsletter from their own device. */
 export function giftJsonLd(options: { name: string; description: string; path: string }) {
   return {
     "@context": "https://schema.org",
@@ -541,6 +540,7 @@ export function giftJsonLd(options: { name: string; description: string; path: s
     ],
   };
 }
+
 
 
 export function listingJsonLd(options: {

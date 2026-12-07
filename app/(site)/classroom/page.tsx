@@ -79,6 +79,8 @@ export default function ClassroomIndexPage() {
         </p>
         <p className="link-pills">
           <Link href="/kids">Classroom stories</Link>
+          <Link href="/teens">Good News for Teens</Link>
+
           <Link href={COACHES_INDEX_PATH}>For coaches</Link>
           <Link href="/kids/print">Story of the day</Link>
           <Link href={KUDOS_PATH}>Good News Kudos cards</Link>
