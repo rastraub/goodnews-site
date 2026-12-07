@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Daily Inter Lake story"
     url: "https://dailyinterlake.com/news/2026/dec/02/fairy-tale-ending-for-dog-missing-three-months-dai/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

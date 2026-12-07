@@ -6,6 +6,7 @@ import { CheerButton } from "@/components/cheer-button";
 import { LiveBadge } from "@/components/good-neighbor-results";
 import { ListenControls } from "@/components/listen-controls";
 import { JsonLd } from "@/components/json-ld";
+import { PreferredSourceLink } from "@/components/preferred-source-link";
 import { ShareButtons } from "@/components/share-buttons";
 import { StoryCard } from "@/components/story-card";
 import { StorySignup } from "@/components/story-signup";
@@ -27,6 +28,9 @@ import { openGraphImage } from "@/lib/feed-image";
 import { pageAlternates, storyJsonLd, storyModifiedIso, storyPublishedIso, xHandle } from "@/lib/seo";
 import { getCountry } from "@/lib/countries";
 import { explainerPath, explainersForStory } from "@/lib/explainers";
+import { StarterBox } from "@/components/starter-box";
+
+import { kudosEligible, kudosPath } from "@/lib/kudos";
 import { challengesForStory } from "@/lib/kindness";
 import { getOutletForStory } from "@/lib/outlets";
 import { getStory, relatedStories, storiesToPrerender, type Story } from "@/lib/stories";
@@ -206,6 +210,7 @@ export default async function StoryPage({ params }: Props) {
             </div>
           </div>
           <StoryBody markdown={story.body} />
+          <StarterBox story={story} />
           {inspired.length ? (
             <section className="classroom-box" id="kindness-challenge">
               <h2>Kindness Challenge</h2>
@@ -283,9 +288,15 @@ export default async function StoryPage({ params }: Props) {
           <section className="side-card">
             <h2>Share this story</h2>
             <ShareButtons title={story.title} path={`/story/${story.slug}`} />
+            <PreferredSourceLink location="story" />
             <p className="featured-kit-link">
               <Link href={`/featured/${story.slug}`}>Featured in this story? Get your badge</Link>
             </p>
+            {kudosEligible(story) ? (
+              <p className="featured-kit-link">
+                <Link href={kudosPath(story.slug)}>Send a kudos card</Link>
+              </p>
+            ) : null}
           </section>
         </aside>
         <StorySignup kidFriendly={story.kidFriendly} />

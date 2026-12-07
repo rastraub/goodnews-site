@@ -20,6 +20,7 @@ imageCredit: "U.S. Department of Agriculture"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:USDA_Foods_-_Community_FoodBank_of_New_Jersey_(20160120-FNS-LSC-0295).jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the LEX18 story"
     url: "https://www.lex18.com/news/covering-kentucky/record-breaking-bluegrass-gives-day-delivers-500-surprise-to-lexington-micro-school-on-giving-tuesday"

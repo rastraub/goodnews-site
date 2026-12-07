@@ -21,12 +21,12 @@ imageCredit: "Charles J. Sharp / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Lesser_rhea_(Rhea_pennata_pennata)_Torres_del_Paine.jpg"
 imageLicense: "CC BY-SA 4.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Rewilding Chile"
     url: "https://www.rewildingchile.org/en/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "Mongabay reported on December 1, 2026, that women rangers released 13 Darwin's rheas into Patagonia National Park in Chile. Rheas are large birds that cannot fly. About 20 years ago, surveys estimated only 11 to 15 remained in the valley. The local population is now about 66, from releases and from birds nesting in the wild. Of 20 young birds checked this year, 13 were strong enough to go. Students watched the April release. The birds walked off and began to eat. Rangers said fences, loose dogs, and livestock are still dangers in the first few days."
 kidQuestions:

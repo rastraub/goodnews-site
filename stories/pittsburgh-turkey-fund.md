@@ -20,6 +20,7 @@ imageCredit: "Lance Cpl. Grace L. Waladkewics / U.S. Marine Corps"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Cherry_Point_Commissary_donates_more_than_30,000_lbs._to_food_bank_140702-M-SR938-031.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the CBS Pittsburgh story"
     url: "https://www.cbsnews.com/pittsburgh/news/45th-annual-kdka-turkey-fund-1-million-dollars-first-time/"

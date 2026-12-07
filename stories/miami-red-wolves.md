@@ -19,6 +19,7 @@ imageCredit: "Curtis Carley / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Canis_rufus_running.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the USA Today story"
     url: "https://www.usatoday.com/story/news/state/florida/miami/2026/12/01/zoo-miami-red-wolves/93030044007/"

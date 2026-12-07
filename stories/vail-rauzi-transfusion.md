@@ -20,11 +20,11 @@ imageCredit: "Freddie Ablazed / Wikimedia Commons"
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Low-angle_view_of_rock_climber_climbing_on_cliff_at_Longdong_Rocks.jpg"
 imageLicense: "CC BY 2.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by/2.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "Read the 9NEWS story"
     url: "https://www.9news.com/article/features/colorado-paramedic-honored-nationally-for-first-of-its-kind-wilderness-rescue/73-b2477db3-a952-4a79-a55f-346a1337432d"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

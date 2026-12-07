@@ -21,6 +21,7 @@ imageCredit: "Steve Hillebrand / U.S. Fish and Wildlife Service / Wikimedia Comm
 imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Walmart_volunteers_planting_trees_-_DPLA_-_072cbd0ae599f5a9edb4433beb047c76.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
+imageReuseReason: "Illustrative photo already published on another story."
 howToHelp:
   - label: "New Plymouth District Council"
     url: "https://www.npdc.govt.nz/"
