@@ -13,7 +13,7 @@ tags:
   - horses
   - kids
 sourceName: "Ehime Shimbun"
-sourceUrl: "https://topics.smt.docomo.ne.jp/article/ehimenp/region/ehimenp-news202610180144"
+sourceUrl: "https://www.ehime-np.co.jp/article/news202610180144"
 image: "/images/stories/imabari-kamo-shrine-horses.webp"
 imageAlt: "Horses and riders in festival dress on a tree-lined approach to a shrine"
 imageCaption: "Illustrative photo of horses and riders on the approach to Kamo Shrine in Imabari. This is not the October 18, 2026 running."

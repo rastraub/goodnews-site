@@ -22,7 +22,7 @@ imageLicense: "CC BY-SA 2.0"
 imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/2.0"
 howToHelp:
   - label: "UNESCO Global Geoparks, Bohol Island"
-    url: "https://www.unesco.org/en/iggp/bohol-island"
+    url: "https://www.unesco.org/en/iggp/bohol-island-unesco-global-geopark"
     kind: learn
 featured: false
 kidFriendly: true

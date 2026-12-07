@@ -12,7 +12,7 @@ tags:
   - kindness
   - public-health
 sourceName: "MUSC"
-sourceUrl: "https://www.musc.edu/content-hub/News/2026/11/10/boy-who-survived-frightening-backyard-accident-helps-launch-new-outpatient-burn-clinic"
+sourceUrl: "https://www.musc.edu/content-hub/News/2026/11/11/boy-who-survived-frightening-backyard-accident-helps-launch-new-outpatient-burn-clinic"
 image: "/images/stories/charleston-shriners-clinic.webp"
 imageAlt: "The glass exterior of a large children's hospital under a blue sky"
 imageCaption: "Illustrative photo of Nationwide Children's Hospital in Columbus, Ohio. This is not the Charleston burn clinic, and Dominic Sansone is not pictured."
