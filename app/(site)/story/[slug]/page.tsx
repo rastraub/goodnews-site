@@ -27,6 +27,9 @@ import { openGraphImage } from "@/lib/feed-image";
 import { pageAlternates, storyJsonLd, storyModifiedIso, storyPublishedIso, xHandle } from "@/lib/seo";
 import { getCountry } from "@/lib/countries";
 import { explainerPath, explainersForStory } from "@/lib/explainers";
+import { StarterBox } from "@/components/starter-box";
+
+import { kudosEligible, kudosPath } from "@/lib/kudos";
 import { challengesForStory } from "@/lib/kindness";
 import { getOutletForStory } from "@/lib/outlets";
 import { getStory, relatedStories, storiesToPrerender, type Story } from "@/lib/stories";
@@ -206,6 +209,7 @@ export default async function StoryPage({ params }: Props) {
             </div>
           </div>
           <StoryBody markdown={story.body} />
+          <StarterBox story={story} />
           {inspired.length ? (
             <section className="classroom-box" id="kindness-challenge">
               <h2>Kindness Challenge</h2>
@@ -287,6 +291,11 @@ export default async function StoryPage({ params }: Props) {
             <p className="featured-kit-link">
               <Link href={`/featured/${story.slug}`}>Featured in this story? Get your badge</Link>
             </p>
+            {kudosEligible(story) ? (
+              <p className="featured-kit-link">
+                <Link href={kudosPath(story.slug)}>Send a kudos card</Link>
+              </p>
+            ) : null}
           </section>
         </aside>
       </div>
