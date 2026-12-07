@@ -34,6 +34,11 @@ kidDefinition: "Raising a young animal in safety until it is large enough to hav
 cheers: 0
 draft: false
 editorApproved: true
+updates:
+  - date: "2026-12-02"
+    text: "Mongabay reported on December 2, 2026, that 33 Jamaican rock iguanas were released in the Hellshire Hills on November 14, taking the number returned to the wild past 1,000. The November 9 account said 973 were already out and 114 were scheduled. This note follows the later report of the release that crossed 1,000."
+    sourceName: "Mongabay"
+    sourceUrl: "https://news.mongabay.com/short-article/2026/12/jamaica-celebrates-milestone-in-effort-to-bring-its-native-iguana-back-from-extinction/"
 ---
 
 Jamaica's head-start program for the Jamaican rock iguana is about to pass 1,000 animals returned to the Hellshire Hills. The Jamaica Observer reported on November 9, 2026, that 973 have already been released and that 114 more are scheduled to go out on Saturday, including the 1,000th. The species was declared extinct in 1948 and rediscovered in 1990. It lives only in the Hellshire Hills. Young iguanas are raised at Hope Zoo until they are large enough to have a better chance against predators.

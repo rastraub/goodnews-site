@@ -42,6 +42,7 @@ import {
   tableTalkBannerVisible,
   tableTalkBlockReason,
   tableTalkDeck,
+  tableTalkHarmReason,
   splitTableTalkSentences,
   tableTalkExcerpt,
   tableTalkQuestions,
@@ -60,9 +61,39 @@ import {
 } from "../lib/good-neighbor";
 import { loadGoodNeighborOverrides } from "../lib/good-neighbor-data";
 import { castFileVote, countsFromRedis, requestIpHash, voteMode } from "../lib/good-neighbor-store";
-import { parseEmailInterest } from "../lib/email";
+import { beehiivPayload, buttondownPayload, parseEmailInterest, parseStatePreference } from "../lib/email";
+import { kudosCardText, kudosMailto, kudosSms } from "../lib/kudos-card-text";
+import {
+  KUDOS_CLASSROOM_NOTE,
+  KUDOS_FALLBACK_HONOREE,
+  KUDOS_PATH,
+  filterKudos,
+  honoreeForStory,
+  kudosBlockReason,
+  kudosExcludeErrors,
+  kudosPath,
+  loadKudosExclude,
+  parseKudosExclude,
+} from "../lib/kudos";
+import { DIGEST_MIN_STORIES, buildStateDigest, parseDigestArgs } from "../lib/state-digest";
 import { loadEnrichment, mergeStoryFields } from "../lib/enrichment";
-import { SMARTNEWS_DESCRIPTION, feedCatalog, renderRss, renderSmartNews, storyHtml } from "../lib/feed";
+import { FEED_LIMIT, SMARTNEWS_DESCRIPTION, feedCatalog, renderRss, renderSmartNews, storyHtml } from "../lib/feed";
+import {
+  WIRE_FEED_PATH,
+  WIRE_JSON_PATH,
+  WIRE_KIDS_FEED_PATH,
+  WIRE_KIDS_JSON_PATH,
+  WIRE_PATH,
+  renderKidsWireJson,
+  renderKidsWireRss,
+  renderNationalWireJson,
+  renderNationalWireRss,
+  renderStateWireRss,
+  renderWireJson,
+  renderWireRss,
+  wireMayIncludeImage,
+  wireNewsletter,
+} from "../lib/wire";
 import { currentHelp, followUpEntries, FOLLOW_UPS_PATH, renderFollowUpsRss, storyContentDate } from "../lib/follow-ups";
 import { feedImageReport } from "../lib/feed-image";
 import { largeJpegPath, storyThumbPath } from "../lib/images";
@@ -85,7 +116,71 @@ import {
 import { buildHubs, getHubIndex, indexableHubs, MAX_PRERENDERED_HUBS, MIN_CITY_INDEX_STORIES, MIN_HUB_STORIES, slugify, type HubStory } from "../lib/hubs";
 import { getStateByCode } from "../lib/states";
 import { assertKindnessHelpers, getKindnessChallenges, KINDNESS_INDEX_PATH } from "../lib/kindness";
+import { assertStarterHelpers } from "../lib/starters";
 import { getKidStories, kidPlaces, storyOfTheDay } from "../lib/kids";
+import {
+  FAITH_FEED_PATH,
+  FAITH_INDEX_DESCRIPTION,
+  FAITH_INDEX_PATH,
+  FAITH_INDEX_TITLE,
+  FAITH_STORY_MIN,
+  FAITH_STORY_TARGET,
+  buildFaithBulletins,
+  faithGratitudeSeason,
+  faithHtml,
+  faithPrompts,
+  faithSeasonLinks,
+  faithServiceIdea,
+  faithTextBlocked,
+  getFaithBulletins,
+  isFaithStory,
+  renderFaithRss,
+  selectFaithStories,
+  type FaithCandidate,
+} from "../lib/faith";
+import { GIFT_PATH, giftMailto, giftMessages, giftSeason, giftSignupUrl, giftSms } from "../lib/gift";
+import {
+  COACHES_INDEX_DESCRIPTION,
+  COACHES_INDEX_PATH,
+  COACHES_INDEX_TITLE,
+  COACHES_LEVEL,
+  COACHES_NOTE,
+  COACHES_PACK_MAX,
+  COACH_PROMPTS,
+  FREE_CHALLENGES,
+  buildCoachesPacks,
+  coachesBlockReason,
+  coachesPinErrors,
+  freeChallenge,
+  getCoachesPacks,
+  huddleSummary,
+  loadCoachesEditorConfig,
+  parseCoachesEditorConfig,
+  type CoachCandidate,
+} from "../lib/coaches-pack";
+import { denverDay, habitSurface, installPromptDue, markMilestone, nextStreak } from "../lib/habit";
+import { assertHomeschoolPacks } from "../lib/homeschool";
+import { assertWordSearches } from "../lib/word-search";
+import {
+  SERVICE_HOURS_DESCRIPTION,
+  SERVICE_HOURS_PATH,
+  SERVICE_HOURS_TITLE,
+  TEEN_MOVES,
+  TEEN_STORY_MAX,
+  TEEN_STORY_MIN,
+  TEENS_INDEX_DESCRIPTION,
+  TEENS_INDEX_PATH,
+  TEENS_INDEX_TITLE,
+  buildTeenEditions,
+  emptyTeenEditorConfig,
+  getTeenEditions,
+  parseTeenEditorConfig,
+  teenBlockReason,
+  teenIdentity,
+  teenMoves,
+  teenPrompts,
+  type TeenCandidate,
+} from "../lib/teens";
 import { assertListenText } from "../lib/listen-text";
 import {
   MAX_ANNOUNCEMENT_DAYS,
@@ -141,7 +236,7 @@ import {
 } from "../lib/good-news-index";
 import { renderIndexMap } from "../components/index-map";
 import { POPULATION_US_TOTAL, populationOf, populationTotal } from "../lib/population";
-import { absoluteUrl, storyJsonLd, storyModifiedIso, storyPublishedIso } from "../lib/seo";
+import { absoluteUrl, faithJsonLd, giftJsonLd, listingJsonLd, storyJsonLd, storyModifiedIso, storyPublishedIso, webPageJsonLd } from "../lib/seo";
 import { STATES } from "../lib/states";
 import { buildOutlets, formatOutletCsv, getOutletForStory, getOutlets, outletNameKey, type OutletCredit } from "../lib/outlets";
 import { monthDayFromIso, onThisDayPath, parseMonthDaySlug } from "../lib/calendar-day";
@@ -154,7 +249,81 @@ import { GOOD_NEWS_MAP_PATH, MAP_WINDOW_DAYS } from "../lib/map-path";
 import { stateContains } from "../lib/state-bounds";
 import { MAP_VIEWBOX, mapShapeCodes, projectToState } from "../lib/us-map-geometry";
 import { thanksBannerVisible, thanksBoard, thanksSeason } from "../lib/thanks";
-import { getPublishedStories, getStory, loadAllStories, type Story } from "../lib/stories";
+import {
+  CAREGIVER_ACTIVITY_NOTE,
+  CAREGIVERS_DESCRIPTION,
+  CAREGIVERS_EDITION_SIZE,
+  CAREGIVERS_PATH,
+  LIBRARIES_PATH,
+  awkwardForCaregivers,
+  buildCaregiverEditions,
+  caregiverBlockReason,
+  caregiverEditionPath,
+  caregiverEditionText,
+  caregiverHarmReason,
+  caregiverPreferenceScore,
+  editionsToPrerender,
+  familyCaregiversMonthNote,
+  getCaregiverBuild,
+  largePrintEditionPath,
+  loadCaregiverPins,
+  parseCaregiverPins,
+  type CaregiverCandidate,
+} from "../lib/caregivers";
+import {
+  PRESS_EDITORIAL_LINKS,
+  PRESS_PATH,
+  PRESS_SAMPLE_LIMIT,
+  getPressSamples,
+  pressBoilerplate,
+  pressFacts,
+  pressJsonLd,
+  pressLogos,
+  pressSamples,
+} from "../lib/press";
+import { libraryBulletin, libraryTools, routePageExists } from "../lib/libraries";
+import { qrMatrix } from "../lib/qr";
+import { signatureAlt, signatureEmbedHtml, signatureSvg } from "../lib/signature-badge";
+import {
+  WORKPLACE_MAX_CHARS,
+  WORKPLACE_MIN_CHARS,
+  buildWorkplaceDigests,
+  loadWorkplacePins,
+  workplaceBlockReason,
+} from "../lib/workplace";
+import {
+  ALEXA_ITEM_LIMIT,
+  ALEXA_MAIN_TEXT_LIMIT,
+  ALEXA_MAX_AGE_DAYS,
+  BRIEFING_ALEXA_PATH,
+  BRIEFING_PATH,
+  BRIEFING_RSS_PATH,
+  alexaBriefings,
+  alexaFeedItems,
+  briefingIntro,
+  briefingSignoff,
+  fitSpokenScript,
+  indexableBriefings,
+  latestBriefing,
+  loadBriefings,
+  renderAlexaFeed,
+  renderBriefingRss,
+  smartSpeakerNote,
+  speakable,
+} from "../lib/briefing";
+import { compareStories, getPublishedStories, getStory, getTop5, loadAllStories, type Story } from "../lib/stories";
+import {
+  LARGE_PRINT_ABOUT_PATH,
+  LARGE_PRINT_COUNT,
+  LARGE_PRINT_INDEX_MIN,
+  LARGE_PRINT_PATH,
+  largePrintBlocked,
+  largePrintEditionTitle,
+  largePrintPlace,
+  listLargePrintEditions,
+  pickFeaturedLargePrint,
+  selectLargePrintStories,
+} from "../lib/large-print";
 import { BREAK_EDITIONS } from "../data/break-editions";
 import { BREAK_PINS } from "../data/break-pins";
 import { buildBingoCard, parseCardSeed } from "../lib/bingo-card";
@@ -229,6 +398,52 @@ import {
   worldKindnessDayInSeason,
   worldKindnessJsonLd,
 } from "../lib/world-kindness-day";
+import {
+  ADVENT_ACTS,
+  ADVENT_PATH,
+  ADVENT_PRINT_PATH,
+  ADVENT_SHARE,
+  adventActTagsAreReal,
+  adventBannerVisible,
+  adventBlockReason,
+  adventDayPath,
+  adventIndexablePaths,
+  adventNextPrompt,
+  adventOgLines,
+  adventToday,
+  adventUnpinnedDays,
+  buildAdventCalendar,
+  doorStatus,
+  getAdventCalendar,
+  loadAdventConfig,
+  parseAdventEditorConfig,
+  type AdventCandidate,
+} from "../lib/advent";
+import {
+  YEAR_IN_REVIEW_EDITIONS,
+  YEAR_IN_REVIEW_INDEX_PATH,
+  YEAR_IN_REVIEW_LIMITS,
+  YEAR_IN_REVIEW_MONTH_MINIMUM,
+  YEAR_IN_REVIEW_PREVIEW,
+  YEAR_IN_REVIEW_SCORE,
+  YEAR_IN_REVIEW_TIME_ZONE,
+  buildYearInReview,
+  emptyYearInReviewConfig,
+  formatYearInReviewGapReport,
+  getYearInReview,
+  parseYearInReviewEditorConfig,
+  storyQualifiesForYear,
+  yearInReviewBlockReason,
+  yearInReviewDailyPublishingNote,
+  yearInReviewDescription,
+  yearInReviewIndexable,
+  yearInReviewIndexPublic,
+  yearInReviewPath,
+  yearInReviewJsonLd,
+  yearInReviewPromo,
+  yearInReviewRobots,
+  type YearReviewStory,
+} from "../lib/year-in-review";
 import { editionLanguageAlternates, weekIndexLanguageAlternates } from "../lib/i18n";
 import {
   SPANISH_TRANSLATION_NOTE,
@@ -270,7 +485,8 @@ import {
 } from "../lib/news-break";
 import { badgeEmbedHtml, embedDocumentForSlug, embedScriptSource, iframeSnippet, renderEmbedDocument, storyShareLines } from "../lib/partner-kit";
 import { newsBreakJsonLd } from "../lib/seo";
-import { newsBreakBanner, siteConfig, socialLinks } from "../site.config";
+import { alexaBriefing, newsBreakBanner, siteConfig, socialLinks } from "../site.config";
+import { selectWebStoryStories } from "../lib/web-stories";
 
 const REQUIRED_SOURCES = [
   "https://www.ideastream.org/health/2026-10-06/mane-attraction-therapy-pony-brings-smiles-and-healing-to-local-hospitals",
@@ -1161,7 +1377,7 @@ function assertOnlyMailbox() {
     throw new Error(`contactEmail must be the only mailbox, ${expected}.`);
   }
   const pattern = new RegExp(`[A-Za-z0-9._%+-]+@${siteConfig.domain.replaceAll(".", "\\.")}`, "gi");
-  const skip = new Set(["node_modules", ".next", ".git", "public", "assets", "data"]);
+  const skip = new Set(["node_modules", ".next", ".git", "public", "assets", "data", "output"]);
   const hits: string[] = [];
 
   function walk(dir: string) {
@@ -1198,8 +1414,8 @@ function assertBrandLivesInOneFile() {
     ...Object.values(siteConfig.social),
   ].filter((value, index, all) => value && all.indexOf(value) === index);
 
-  const allow = new Set(["site.config.ts", "README.md"]);
-  const skip = new Set(["node_modules", ".next", ".git", "public", "assets", "data"]);
+  const allow = new Set(["site.config.ts", "README.md", "docs/alexa-flash-briefing.md"]);
+  const skip = new Set(["node_modules", ".next", ".git", "public", "assets", "data", "output"]);
   const hits: string[] = [];
 
   function walk(dir: string) {
@@ -1485,6 +1701,377 @@ function assertFollowUps() {
   }
   const config = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
   if (!config.includes('"/follow-ups/rss.xml"')) throw new Error("Follow-ups RSS should use the feed cache header.");
+}
+
+function assertWellFormedXml(xml: string, label: string) {
+  if (!xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')) {
+    throw new Error(`${label} should start with an XML declaration.`);
+  }
+  const withoutCdata = xml.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "");
+  if (/&(?!(?:amp|lt|gt|quot|apos);)/.test(withoutCdata)) {
+    throw new Error(`${label} has an unescaped ampersand.`);
+  }
+  const stripped = withoutCdata.replace(/<\?xml[^?]*\?>/, "").replace(/<!--[\s\S]*?-->/g, "");
+  const tags: string[] = [];
+  const re = /<\/?([A-Za-z0-9:_-]+)(?:\s[^<>]*?)?\/?>/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(stripped))) {
+    const full = match[0];
+    const name = match[1];
+    if (!name) throw new Error(`${label} has a tag the checker could not read.`);
+    if (full.startsWith("</")) {
+      const open = tags.pop();
+      if (open !== name) throw new Error(`${label} closes ${name} but ${open ?? "nothing"} was open.`);
+    } else if (!full.endsWith("/>")) {
+      tags.push(name);
+    }
+  }
+  if (tags.length) throw new Error(`${label} left tags open: ${tags.join(", ")}`);
+}
+
+type WireJsonItem = {
+  id: string;
+  url: string;
+  external_url?: string;
+  title?: string;
+  content_html?: string;
+  content_text?: string;
+  summary?: string;
+  date_published?: string;
+  image?: string;
+};
+
+function assertJsonFeed(raw: string, label: string) {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error(`${label} is not valid JSON.`);
+  }
+  if (!parsed || typeof parsed !== "object") throw new Error(`${label} should be a JSON object.`);
+  const feed = parsed as { version?: string; title?: string; home_page_url?: string; feed_url?: string; items?: WireJsonItem[] };
+  if (feed.version !== "https://jsonfeed.org/version/1.1") throw new Error(`${label} is not JSON Feed 1.1.`);
+  if (!feed.title || !feed.home_page_url?.startsWith("https://") || !feed.feed_url?.startsWith("https://")) {
+    throw new Error(`${label} is missing title, home_page_url, or feed_url.`);
+  }
+  if (!Array.isArray(feed.items)) throw new Error(`${label} items should be an array.`);
+  return feed;
+}
+
+function assertWireItem(item: WireJsonItem, label: string) {
+  if (!item.id || item.id !== item.url) throw new Error(`${label} item id should be the canonical story URL.`);
+  if (!item.external_url?.startsWith("https://")) throw new Error(`${label} item is missing the original-source link.`);
+  if (!item.content_text?.includes("Original reporting by") || !item.summary?.includes("Original reporting by")) {
+    throw new Error(`${label} item dropped the credit line.`);
+  }
+  if (!item.content_html?.includes('rel="canonical"')) throw new Error(`${label} item is missing rel=canonical.`);
+  if (!item.date_published) throw new Error(`${label} item is missing date_published.`);
+  const slug = item.url.split("/").pop() ?? "";
+  const story = getStory(slug);
+  if (!story) throw new Error(`${label} item ${slug} is not a published story.`);
+  if (Boolean(item.image) !== wireMayIncludeImage(story)) {
+    throw new Error(`${label} image flag does not match the owned-photo rule for ${slug}.`);
+  }
+  if (!item.content_text.includes(story.sourceName) && !item.content_text.includes(story.sourceUrl)) {
+    throw new Error(`${label} item ${slug} should name the original newsroom.`);
+  }
+}
+
+function assertWorkplaceAndLibraries() {
+  const shooting = workplaceBlockReason({
+    slug: "sample-shooting",
+    title: "Officers used force during a shooting",
+    dek: "A report about a use of force and a shooting, long enough to count as a deck.",
+    date: "2026-10-07",
+    category: "heroes",
+    body: "The shooting followed a use of force.",
+  });
+  if (!shooting) throw new Error("Workplace filter should reject a shooting and a use of force.");
+
+  const honor = workplaceBlockReason({
+    slug: "sample-flight",
+    title: "Veterans came home from an Honor Flight",
+    dek: "They visited the World War II Memorial and came home to cheers from the airport.",
+    date: "2026-10-07",
+    category: "heroes",
+    body: "The day included the World War II Memorial.",
+  });
+  if (honor) throw new Error(`An honor flight should stay eligible for a workplace post (${honor}).`);
+
+  const seeds = workplaceBlockReason({
+    slug: "sample-seeds",
+    title: "A library opened with seed bombs",
+    dek: "The shelf included seed bombs for a garden, and the prairie had been a bombing range.",
+    date: "2026-10-07",
+    category: "community",
+    body: "Crews had cleared unexploded bombs before the opening.",
+  });
+  if (seeds) throw new Error(`A garden and a restored range should stay eligible (${seeds}).`);
+
+  const robbery = workplaceBlockReason({
+    slug: "sample-robbery",
+    title: "Neighbors helped after a robbery",
+    dek: "The story centers on a robbery and the arrest that followed it yesterday morning.",
+    date: "2026-10-07",
+    category: "community",
+  });
+  if (!robbery) throw new Error("Workplace filter should reject a robbery.");
+
+  const live = buildWorkplaceDigests(getPublishedStories(), loadWorkplacePins(), mountainDay());
+  if (live.pinErrors.length) throw new Error(`Workplace pins: ${live.pinErrors.join("; ")}`);
+  if (live.digests.length < 1) throw new Error("Workplace digests should include at least one week.");
+  for (const digest of live.digests) {
+    if (digest.stories.length < 3 || digest.stories.length > 5) {
+      throw new Error(`${digest.start} should list 3 to 5 stories.`);
+    }
+    if (digest.plainText.length < WORKPLACE_MIN_CHARS || digest.plainText.length > WORKPLACE_MAX_CHARS) {
+      throw new Error(`${digest.start} post is ${digest.plainText.length} characters.`);
+    }
+    if (!digest.plainText.includes(`Shared from ${siteConfig.name}`) || !digest.plainText.includes("verified good news")) {
+      throw new Error("Workplace post should name the publication and say verified good news.");
+    }
+    if (digest.html.includes("<script") || digest.plainText.includes(siteConfig.owner.name)) {
+      throw new Error("Workplace HTML should stay free of scripts, and the post should not name the owner.");
+    }
+    for (const pick of digest.stories) {
+      if (!digest.plainText.includes(pick.url)) throw new Error(`${digest.start} should link ${pick.slug}.`);
+      const story = getStory(pick.slug);
+      if (!story || workplaceBlockReason(story)) throw new Error(`${pick.slug} failed the workplace filter.`);
+    }
+  }
+
+  const missing = buildWorkplaceDigests(getPublishedStories(), { "2026-10-05": ["not-a-real-story"] }, mountainDay());
+  if (!missing.pinErrors.some((error) => error.includes("not-a-real-story"))) {
+    throw new Error("A missing workplace pin should be reported.");
+  }
+  const tree = getStory("geelong-ginkgo-tree");
+  if (!tree) throw new Error("Missing the Geelong story used to check workplace pins.");
+  const blockedPin = buildWorkplaceDigests(
+    getPublishedStories(),
+    { [weekStart(tree.date)]: [tree.slug] },
+    mountainDay(),
+  );
+  if (!blockedPin.pinErrors.some((error) => error.includes(tree.slug) && error.includes("content filter"))) {
+    throw new Error("A workplace pin cannot bypass the content filter.");
+  }
+
+  const svg = signatureSvg();
+  if (!svg.includes(siteConfig.name) || svg.includes("<script")) {
+    throw new Error("The signature badge should name the site and should not contain a script.");
+  }
+  const embed = signatureEmbedHtml("png");
+  if (!embed.startsWith("<a href=") || !embed.includes(signatureAlt()) || !embed.includes(`${siteConfig.url}/brand/signature.png`)) {
+    throw new Error("The signature snippet should be an image link to the publication home.");
+  }
+  if (embed.includes("<script")) throw new Error("The signature snippet should not be a script.");
+
+  const qr = qrMatrix("https://example.com/kids");
+  if (qr.length !== 25) throw new Error("A short https address should encode as a version 2 QR code.");
+  let dark = 0;
+  for (const row of qr) for (const cell of row) if (cell) dark += 1;
+  if (dark !== 338 || !qr[0][0] || qr[1][1]) throw new Error("The shelf QR code no longer matches the checked symbol.");
+
+  const tools = libraryTools();
+  for (const href of ["/large-print", "/kids", "/classroom", "/morning-announcements", "/kindness-challenge"]) {
+    if (!tools.ready.some((tool) => tool.href === href)) throw new Error(`Library shelf should offer ${href}.`);
+  }
+  if (tools.upcoming.some((tool) => routePageExists(tool.href))) {
+    throw new Error("A published library path should be linked, not listed as upcoming.");
+  }
+  const bulletin = libraryBulletin();
+  if (!bulletin.includes(`${siteConfig.url}/libraries`) || !bulletin.includes(`${siteConfig.url}/kids`)) {
+    throw new Error("The library bulletin should use this site's addresses.");
+  }
+  if (bulletin.includes("<script")) throw new Error("The library bulletin should be plain text.");
+
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  if (!urls.has(absoluteUrl("/workplace"))) throw new Error("The sitemap should include /workplace.");
+  if (!urls.has(absoluteUrl("/libraries"))) throw new Error("The sitemap should include /libraries.");
+  if (![...urls].some((url) => url.includes("/workplace/20"))) throw new Error("The sitemap should include a workplace week.");
+
+  const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
+  if (!footer.includes('href="/workplace"') || !footer.includes('href="/libraries"')) {
+    throw new Error("The footer should link the workplace digest and the library shelf.");
+  }
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("WORKPLACE_PATH") || !indexNow.includes("LIBRARIES_PATH")) {
+    throw new Error("IndexNow should hear about the workplace digest and the library shelf.");
+  }
+}
+
+
+function assertWire() {
+  const published = getPublishedStories();
+  const sample = published.find((story) => !/[&<>"]/.test(`${story.title}${story.sourceName}${story.dek}`)) ?? published[0];
+  if (!sample) throw new Error("The wire needs a published story.");
+
+  const national = renderNationalWireRss();
+  assertWellFormedXml(national, "National wire RSS");
+  const nationalItems = national.match(/<item>/g)?.length ?? 0;
+  if (nationalItems !== Math.min(published.length, FEED_LIMIT)) {
+    throw new Error(`National wire should list ${Math.min(published.length, FEED_LIMIT)} items, found ${nationalItems}.`);
+  }
+  if (!national.includes(`/story/${sample.slug}`)) throw new Error("National wire should link the canonical story.");
+  if (!national.includes('rel="canonical"') || !national.includes('rel="via"')) {
+    throw new Error("National wire items need a canonical link and an original-source link.");
+  }
+  if (!national.includes(sample.sourceUrl)) throw new Error("National wire should include the original report URL.");
+  if (national.includes("xmlns:nb") || national.includes("xmlns:snf") || national.includes("<snf:")) {
+    throw new Error("The wire must not use the NewsBreak or SmartNews namespaces.");
+  }
+  if (published.some((story) => wireMayIncludeImage(story))) {
+    if (!national.includes("xmlns:media")) throw new Error("An owned photo should declare the Media RSS namespace.");
+  } else if (national.includes("<enclosure ") || national.includes("xmlns:media") || national.includes("<media:")) {
+    throw new Error("The wire should omit photos unless the publication owns them.");
+  }
+
+  const owned = {
+    ...sample,
+    imageCredit: `${siteConfig.name} staff photo`,
+    imageLicense: `Owned by ${siteConfig.owner.name}`,
+  };
+  if (!wireMayIncludeImage(owned)) throw new Error("A photo credited to the publication should be allowed on the wire.");
+  const commons = { ...sample, imageCredit: "Someone / Wikimedia Commons", imageLicense: "CC BY 4.0" };
+  if (wireMayIncludeImage(commons)) throw new Error("A Creative Commons photo should stay off the wire.");
+  const publicDomain = { ...sample, imageCredit: "National Park Service", imageLicense: "Public domain" };
+  if (wireMayIncludeImage(publicDomain)) throw new Error("A public-domain photo should stay off the wire until the owner says otherwise.");
+  const ownedRss = renderWireRss({
+    stories: [owned],
+    selfPath: WIRE_FEED_PATH,
+    title: "Owned photo",
+    description: "Owned photo check.",
+    link: WIRE_PATH,
+  });
+  assertWellFormedXml(ownedRss, "Owned-photo wire");
+  if (!ownedRss.includes("<enclosure ") || !ownedRss.includes("xmlns:media")) {
+    throw new Error("An owned photo should be attached to that wire item.");
+  }
+
+  const emptyRss = renderWireRss({
+    stories: [],
+    selfPath: WIRE_FEED_PATH,
+    title: "Empty wire",
+    description: "No stories.",
+    link: WIRE_PATH,
+  });
+  assertWellFormedXml(emptyRss, "Empty wire");
+  const emptyJson = assertJsonFeed(
+    renderWireJson({
+      stories: [],
+      selfPath: WIRE_JSON_PATH,
+      title: "Empty wire",
+      description: "No stories.",
+      link: WIRE_PATH,
+    }),
+    "Empty wire JSON",
+  );
+  if (emptyJson.items?.length) throw new Error("An empty wire should have no items.");
+
+  const nationalJson = assertJsonFeed(renderNationalWireJson(), "National wire JSON");
+  if (nationalJson.items?.length !== nationalItems) throw new Error("National JSON and RSS should list the same stories.");
+  if (!nationalJson.feed_url?.endsWith(WIRE_JSON_PATH)) throw new Error("National JSON feed_url should be the wire JSON file.");
+  for (const item of nationalJson.items ?? []) assertWireItem(item, "National wire JSON");
+
+  const kidsRss = renderKidsWireRss();
+  assertWellFormedXml(kidsRss, "Classroom wire RSS");
+  const kidStories = getKidStories();
+  const kidItems = kidsRss.match(/<item>/g)?.length ?? 0;
+  if (kidItems !== Math.min(kidStories.length, FEED_LIMIT)) {
+    throw new Error("The classroom wire should list kid-friendly stories only, up to the feed limit.");
+  }
+  if (!kidsRss.includes(WIRE_KIDS_FEED_PATH)) throw new Error("The classroom wire should point at its own URL.");
+  const adult = published.find((story) => !story.kidFriendly);
+  if (adult && kidsRss.includes(`/story/${adult.slug}`)) {
+    throw new Error("The classroom wire should leave out stories that are not marked kid-friendly.");
+  }
+  const kidsJson = assertJsonFeed(renderKidsWireJson(), "Classroom wire JSON");
+  if (!kidsJson.feed_url?.endsWith(WIRE_KIDS_JSON_PATH)) throw new Error("Classroom JSON feed_url should be the kids JSON file.");
+  let checkedKidSplit = false;
+  for (const story of kidStories) {
+    const body = story.body.replace(/\s+/g, " ").trim();
+    const kid = (story.kidSummary ?? "").replace(/\s+/g, " ");
+    const probe = body.slice(40, 110);
+    if (probe.length < 30 || kid.includes(probe)) continue;
+    const item = kidsJson.items?.find((entry) => entry.url.endsWith(`/story/${story.slug}`));
+    if (!item) continue;
+    if (item.content_text?.includes(probe)) {
+      throw new Error("The classroom wire should use the classroom summary, not the adult body.");
+    }
+    const lead = (story.kidSummary ?? "").slice(0, 40);
+    if (lead && !item.content_text?.includes(lead)) {
+      throw new Error("The classroom wire should include the classroom summary.");
+    }
+    checkedKidSplit = true;
+    break;
+  }
+  if (kidStories.length && !checkedKidSplit) {
+    throw new Error("Expected a classroom story whose summary differs from the adult body.");
+  }
+
+  const colorado = renderStateWireRss({ code: "CO", slug: "colorado", name: "Colorado" });
+  assertWellFormedXml(colorado, "Colorado wire");
+  if (!colorado.includes("/wire/colorado/feed.xml") || !colorado.includes("/state/colorado")) {
+    throw new Error("A state wire should point at itself and at the state page.");
+  }
+  const coStory = published.find((story) => story.state === "CO");
+  if (coStory && !colorado.includes(`/story/${coStory.slug}`)) {
+    throw new Error("The Colorado wire should include a Colorado story.");
+  }
+
+  const week = wireNewsletter(published, "2026-10-16");
+  if (week.stories.length < 1 || week.stories.length > 5) {
+    throw new Error("This week's 5 should contain one to five stories.");
+  }
+  if (week.earlierWeek) throw new Error("October 16, 2026 should use that week's own stories.");
+  if (!week.html.includes('rel="canonical"') || !week.html.includes("Original reporting by")) {
+    throw new Error("The newsletter HTML should keep the canonical link and the credit.");
+  }
+  if (!week.text.includes("This week's 5 for your newsletter") || !week.text.includes("Original reporting by")) {
+    throw new Error("The plain-text newsletter should keep the credit line.");
+  }
+  if (!week.text.includes(`/story/${week.stories[0]?.slug}`)) {
+    throw new Error("The plain-text newsletter should include the story URL.");
+  }
+  const none = wireNewsletter([], "2026-10-16");
+  if (none.stories.length !== 0 || !none.text.includes("No summary is ready")) {
+    throw new Error("An empty week should say that no summary is ready.");
+  }
+
+  const schema = webPageJsonLd({
+    name: "Good News Wire",
+    description: "Republish short summaries.",
+    path: WIRE_PATH,
+    crumbs: [
+      { name: "Today", path: "/" },
+      { name: "Good News Wire", path: WIRE_PATH },
+    ],
+  });
+  const graph = schema["@graph"] as { "@type"?: string }[];
+  if (!graph.some((node) => node["@type"] === "WebPage")) throw new Error("The wire schema should be a WebPage.");
+
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.includes(absoluteUrl(WIRE_PATH))) throw new Error("The sitemap should include /wire.");
+
+  const catalog = feedCatalog().flatMap((group) => group.feeds.map((feed) => feed.path));
+  for (const path of [WIRE_FEED_PATH, WIRE_JSON_PATH, WIRE_KIDS_FEED_PATH, WIRE_KIDS_JSON_PATH, "/wire/colorado/feed.xml"]) {
+    if (!catalog.includes(path)) throw new Error(`The feeds page should list ${path}.`);
+  }
+
+  const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), "utf8");
+  if (!read("components/footer.tsx").includes('href="/wire"')) throw new Error("The footer should link to /wire.");
+  if (!read("app/(site)/feeds/page.tsx").includes('href="/wire"')) throw new Error("The feeds page should link to /wire.");
+  if (!read("app/(site)/featured/page.tsx").includes('href="/wire"')) throw new Error("The partner kit should link to /wire.");
+  if (!read("app/(site)/sources/page.tsx").includes('href="/wire"')) throw new Error("The sources page should link to /wire.");
+  if (!read("app/(site)/terms/page.tsx").includes('href="/wire"')) throw new Error("The terms page should point publishers at /wire.");
+  if (!read("app/(site)/wire/page.tsx").includes("webPageJsonLd")) throw new Error("The wire page should emit WebPage schema.");
+  const indexNow = read("scripts/indexnow.ts");
+  if (!indexNow.includes('"/wire"') || !indexNow.includes('"/wire/feed.xml"') || !indexNow.includes('"/wire/feed.json"')) {
+    throw new Error("IndexNow should ping the wire page and its feeds.");
+  }
+  const config = read("next.config.ts");
+  if (!config.includes('"/wire/feed.xml"') || !config.includes('"/wire/feed.json"') || !config.includes('"/wire/:state/feed.xml"')) {
+    throw new Error("Wire feeds should use the feed cache header.");
+  }
 }
 
 function assertFeeds() {
@@ -4041,6 +4628,1561 @@ function neighborFixture(partial: Partial<GoodNeighborSource> & Pick<GoodNeighbo
   };
 }
 
+function sampleCaregiver(extra: Partial<CaregiverCandidate> & { slug: string; date: string }): CaregiverCandidate {
+  const { tags, ...rest } = extra;
+  return {
+    title: "Neighbors opened a garden the block can share",
+    dek: "The beds are in, and anyone on the block can pick what is ripe.",
+    body: "Neighbors spent a morning putting in beds and a hose. The garden is open to the block.",
+    city: "Denver",
+    country: "US",
+    state: "CO",
+    category: "community",
+    tags: tags ?? ["neighbors"],
+    sourceName: "Local paper",
+    image: "/images/stories/example.webp",
+    imageAlt: "A garden bed on a city block",
+    ...rest,
+  };
+}
+
+
+function assertCaregiversAndPress() {
+  const launch = launchWeekStart();
+  const sunday = addDays(launch, 6);
+  const gentle = sampleCaregiver({ slug: "garden", date: launch });
+  if (caregiverBlockReason(gentle)) throw new Error("A neighbor garden should stay on the caregiver list.");
+  if (caregiverHarmReason(gentle)) throw new Error("A neighbor garden should pass the harm filter.");
+
+  const health = sampleCaregiver({
+    slug: "clinic",
+    date: launch,
+    category: "health-tech",
+    tags: ["public-health"],
+    title: "A clinic opened a Saturday screening",
+    dek: "Neighbors came for a check that the clinic already offers.",
+    body: "The clinic opened its doors on a Saturday. Nurses answered questions and sent people home with a plan.",
+  });
+  if (caregiverBlockReason(health)) throw new Error("A health story should stay available for caregivers.");
+  if (!tableTalkBlockReason(health as unknown as TableTalkStory)) throw new Error("Table talk still treats health-tech as illness. The caregiver list should not copy that rule.");
+
+  const politics = sampleCaregiver({
+    slug: "election",
+    date: launch,
+    body: "The garden opened after election night, which this list does not need.",
+  });
+  if (caregiverHarmReason(politics) !== "politics" && !caregiverHarmReason(politics)) {
+    throw new Error("An election story should fail the caregiver filter.");
+  }
+  if (!tableTalkHarmReason(politics as unknown as TableTalkStory) || !caregiverBlockReason(politics)) {
+    throw new Error("The caregiver filter should be at least as strict as the table-talk harm list.");
+  }
+
+  const senate = sampleCaregiver({
+    slug: "senate",
+    date: launch,
+    body: "A senate hearing was not part of the afternoon.",
+  });
+  if (!kindnessBlockReason({ ...senate, alsoStates: [], body: senate.body, tags: [...senate.tags], draft: false }) || !caregiverHarmReason(senate)) {
+    throw new Error("The caregiver filter should keep the World Kindness heavy-news words, including senate.");
+  }
+
+  const guns = sampleCaregiver({ slug: "guns", date: launch, body: "No guns were part of the afternoon." });
+  if (tableTalkHarmReason(guns as unknown as TableTalkStory) !== "violence" || !caregiverHarmReason(guns)) {
+    throw new Error("A gun story should fail the same violence rule as table talk.");
+  }
+
+  const strike = sampleCaregiver({ slug: "strike", date: launch, body: "An airstrike was not the event." });
+  if (!caregiverHarmReason(strike)) throw new Error("Extra harm words from World Kindness Day should stay off the caregiver list.");
+
+  const republic = sampleCaregiver({
+    slug: "republic",
+    date: launch,
+    title: "A park opened in the Democratic Republic of the Congo",
+    city: "Kinshasa",
+    country: "CD",
+    state: undefined,
+    tags: ["parks"],
+    category: "community",
+  });
+  if (caregiverHarmReason(republic)) throw new Error("Democratic Republic should not be read as politics.");
+
+  const playground = sampleCaregiver({
+    slug: "playground",
+    date: launch,
+    category: "heroes",
+    tags: ["playgrounds"],
+    kidFriendly: true,
+    title: "A class built a playground the school can use",
+  });
+  if (!awkwardForCaregivers(playground) || caregiverBlockReason(playground) !== "kid-only") {
+    throw new Error("A kid-only playground story should stay off the caregiver list.");
+  }
+  const dogs = sampleCaregiver({
+    slug: "dogs",
+    date: launch,
+    category: "animals",
+    tags: ["kids", "dogs"],
+    kidFriendly: true,
+  });
+  if (awkwardForCaregivers(dogs) || caregiverBlockReason(dogs)) {
+    throw new Error("A gentle animal story that also mentions kids should stay.");
+  }
+
+  const senior = sampleCaregiver({
+    slug: "senior",
+    date: addDays(launch, 1),
+    category: "heroes",
+    tags: ["seniors"],
+    title: "Neighbors brought groceries to older residents",
+  });
+  const community = sampleCaregiver({ slug: "newer", date: addDays(launch, 2) });
+  if (caregiverPreferenceScore(senior) <= caregiverPreferenceScore(community)) {
+    throw new Error("A seniors story should outrank a newer community story.");
+  }
+  const ranked = buildCaregiverEditions([community, senior], { weeks: {} }, sunday);
+  if (ranked.editions.length !== 1 || ranked.editions[0].stories[0]?.slug !== "senior") {
+    throw new Error("Seniors stories should lead the week when they pass the filter.");
+  }
+
+  const home = sampleCaregiver({ slug: "home", date: launch });
+  const older = [1, 2, 3, 4].map((days) => sampleCaregiver({ slug: `old-${days}`, date: addDays(launch, -days) }));
+  const thin = buildCaregiverEditions([home, ...older], { weeks: {} }, sunday);
+  if (thin.editions.length !== 1 || thin.editions[0].stories.length !== CAREGIVERS_EDITION_SIZE || !thin.editions[0].usedBacklog) {
+    throw new Error("A thin week should fill five stories from the recent backlog.");
+  }
+  const thinSlugs = thin.editions[0].stories.map((story) => story.slug);
+  if (new Set(thinSlugs).size !== thinSlugs.length || thinSlugs[0] !== "home") {
+    throw new Error("A week should keep its own story first and should not repeat a slug.");
+  }
+
+  const blockedPin = buildCaregiverEditions([politics], { weeks: { [launch]: { include: ["election"], exclude: [] } } }, sunday);
+  if (!blockedPin.pinErrors.length || blockedPin.editions.some((edition) => edition.stories.some((story) => story.slug === "election"))) {
+    throw new Error("A pin cannot put a politics or violence story back on the list.");
+  }
+
+  const forced = buildCaregiverEditions([senior, community], { weeks: { [launch]: { include: ["newer"], exclude: ["senior"] } } }, sunday);
+  const forcedSlugs = forced.editions[0]?.stories.map((story) => story.slug) ?? [];
+  if (forced.pinErrors.length || !forcedSlugs.includes("newer") || forcedSlugs.includes("senior") || forcedSlugs[0] !== "newer") {
+    throw new Error("An include should force a story in, and an exclude should keep it out.");
+  }
+
+  const kidPin = buildCaregiverEditions([playground, gentle], { weeks: { [launch]: { include: ["playground"], exclude: [] } } }, sunday);
+  if (!kidPin.editions[0]?.stories.some((story) => story.slug === "playground") || !kidPin.editions[0].pinned.includes("playground")) {
+    throw new Error("An editor include may keep a kid-only story. The harm filter still applies.");
+  }
+
+  if (buildCaregiverEditions([sampleCaregiver({ slug: "future", date: addDays(launch, 10) })], { weeks: {} }, sunday).editions.length) {
+    throw new Error("A week that has not started should not be a caregiver edition.");
+  }
+  if (buildCaregiverEditions([gentle], { weeks: {} }, addDays(launch, -10)).editions.length) {
+    throw new Error("A week before launch should not be a caregiver edition.");
+  }
+
+  const tuesday = addDays(launch, 1);
+  for (const value of [
+    { weeks: { [tuesday]: { include: [], exclude: [] } } },
+    { weeks: { [launch]: { include: ["garden", "garden"], exclude: [] } } },
+    { weeks: { [launch]: { include: ["garden"], exclude: ["garden"] } } },
+  ]) {
+    let threw = false;
+    try {
+      parseCaregiverPins(value);
+    } catch {
+      threw = true;
+    }
+    if (!threw) throw new Error(`Caregiver pins should reject ${JSON.stringify(value)}`);
+  }
+  if (Object.keys(parseCaregiverPins({ weeks: {} }).weeks).length !== 0) {
+    throw new Error("An empty caregiver pin file should mean no pins.");
+  }
+  loadCaregiverPins();
+
+  if (familyCaregiversMonthNote("2026-11-06")?.includes("National Family Caregivers Month") !== true) {
+    throw new Error("November should mention National Family Caregivers Month.");
+  }
+  if (familyCaregiversMonthNote("2026-10-06") || familyCaregiversMonthNote("2026-12-01")) {
+    throw new Error("The caregivers month line should stay off outside November.");
+  }
+  if (!CAREGIVERS_DESCRIPTION.toLowerCase().includes("group reading") || !CAREGIVER_ACTIVITY_NOTE.toLowerCase().includes("large-print")) {
+    throw new Error("The caregiver copy should explain group reading and the large-print pairing.");
+  }
+
+  const text = caregiverEditionText(thin.editions[0]);
+  if (!text.includes(home.title) || !text.includes(`/story/${home.slug}`) || !text.includes(LARGE_PRINT_PATH) || !text.includes(LIBRARIES_PATH)) {
+    throw new Error("The copy-list text should include the stories and the large-print and libraries links.");
+  }
+  if (!text.includes(largePrintEditionPath(thin.editions[0].start))) {
+    throw new Error("The copy-list text should include the weekly large-print path.");
+  }
+
+  const live = getCaregiverBuild();
+  if (live.pinErrors.length) throw new Error(`Caregiver pins: ${live.pinErrors.join("; ")}`);
+  if (!live.editions.length) throw new Error("The archive should produce at least one caregiver edition.");
+  const prerender = editionsToPrerender();
+  for (const edition of prerender) {
+    if (edition.stories.length < 1 || edition.stories.length > Math.max(CAREGIVERS_EDITION_SIZE, edition.pinned.length)) {
+      throw new Error(`${edition.path} has the wrong number of stories.`);
+    }
+    const slugs = edition.stories.map((story) => story.slug);
+    if (new Set(slugs).size !== slugs.length) throw new Error(`${edition.path} repeats a story.`);
+    if (edition.start !== weekStart(edition.start) || edition.path !== caregiverEditionPath(edition.start)) {
+      throw new Error(`${edition.path} should be keyed to Monday.`);
+    }
+    if (!edition.lede.toLowerCase().includes("group reading")) throw new Error(`${edition.path} should say it is for group reading.`);
+    for (const story of edition.stories) {
+      if (caregiverHarmReason(story)) throw new Error(`${story.slug} failed the politics and violence filter.`);
+      if (caregiverBlockReason(story) === "kid-only" && !edition.pinned.includes(story.slug)) {
+        throw new Error(`${story.slug} is kid-only and was not pinned.`);
+      }
+    }
+  }
+
+  const homePage = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  const banner = fs.readFileSync(path.join(process.cwd(), "lib/homepage-banner.ts"), "utf8");
+  if (homePage.toLowerCase().includes("caregiver") || banner.toLowerCase().includes("caregiver") || homePage.includes("Family Caregivers")) {
+    throw new Error("Family Caregivers Month stays on /caregivers. Do not add a homepage banner.");
+  }
+
+  const indexPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/caregivers/page.tsx"), "utf8");
+  const editionPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/caregivers/[start]/page.tsx"), "utf8");
+  for (const page of [indexPage, editionPage]) {
+    if (!page.includes("familyCaregiversMonthNote")) throw new Error("The caregivers pages should mention November only through the Denver month check.");
+    if (!page.includes("LARGE_PRINT_PATH") || !page.includes("LIBRARIES_PATH")) throw new Error("Caregiver pages should link large print and libraries.");
+    if (!page.includes("EmailSignup")) throw new Error("Caregiver pages should use the existing email signup.");
+    if (!page.includes("siteConfig.editor.name")) throw new Error("The caregiver byline should use the public masthead.");
+    if (page.includes("Jane ") || page.includes("By John")) throw new Error("Caregiver pages should not use a personal name.");
+  }
+  if (!editionPage.includes("CopyLink") || !editionPage.includes("PrintButton")) {
+    throw new Error("A caregiver edition should be copyable and printable.");
+  }
+
+  const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
+  if (!footer.includes("CAREGIVERS_PATH")) throw new Error("The footer should link to caregivers.");
+  if (!footer.includes("PRESS_PATH")) throw new Error("The footer should link to the press kit.");
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("CAREGIVERS_PATH") || !indexNow.includes("PRESS_PATH") || !indexNow.includes("editionsToPrerender")) {
+    throw new Error("IndexNow should ping the caregivers hub, its weeks, and the press kit.");
+  }
+  const guide = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!guide.includes("data/caregivers-pins.json") || !guide.includes("npm run caregivers-gaps")) {
+    throw new Error("ADDING_STORIES.md should explain caregiver pins.");
+  }
+  if (!fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8").includes("caregivers-gaps")) {
+    throw new Error("package.json should expose caregivers-gaps.");
+  }
+
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.includes(absoluteUrl(CAREGIVERS_PATH))) throw new Error("The sitemap should include /caregivers.");
+  if (!urls.includes(absoluteUrl(PRESS_PATH))) throw new Error("The sitemap should include /press.");
+  for (const edition of prerender) {
+    if (!urls.includes(absoluteUrl(edition.path))) throw new Error(`${edition.path} should be in the sitemap.`);
+  }
+
+  const samples = getPressSamples();
+  if (samples.length < 1 || samples.length > PRESS_SAMPLE_LIMIT) throw new Error("The press kit should list at most five sample stories.");
+  let seenPlain = false;
+  for (const story of samples) {
+    if (!story.featured) seenPlain = true;
+    else if (seenPlain) throw new Error("Featured press samples should come before other stories.");
+  }
+  const ordered = pressSamples([
+    { slug: "plain", title: "Plain", date: "2026-11-01", featured: false },
+    { slug: "old-feature", title: "Old", date: "2026-10-01", featured: true },
+    { slug: "new-feature", title: "New", date: "2026-11-02", featured: true },
+    { slug: "top", title: "Top", date: "2026-11-03", top5: 1 },
+  ]);
+  if (ordered.map((story) => story.slug).join(",") !== "new-feature,old-feature,top,plain") {
+    throw new Error("Press samples should be newest featured stories, then Top 5, then the rest.");
+  }
+
+  const boilerplate = pressBoilerplate();
+  for (const piece of [siteConfig.description, siteConfig.verification, siteConfig.editor.blurb, siteConfig.editor.name, siteConfig.owner.name, siteConfig.contactEmail, siteConfig.tagline]) {
+    if (!boilerplate.includes(piece)) throw new Error("Press boilerplate should come from site config.");
+  }
+  if (/Jane |John Smith|founder/i.test(boilerplate)) throw new Error("Press boilerplate should not invent a person.");
+  const facts = pressFacts();
+  if (!facts.some((fact) => fact.detail === siteConfig.contactEmail)) throw new Error("Press facts should use the contact email.");
+  if (!facts.some((fact) => fact.detail === siteConfig.owner.name)) throw new Error("Press facts should use the owner name.");
+  if (!facts.some((fact) => fact.detail.includes("50 states") && fact.detail.includes("D.C."))) {
+    throw new Error("Press facts should name all 50 states and Washington, D.C.");
+  }
+  if (!facts.some((fact) => /no politics/i.test(fact.detail))) throw new Error("Press facts should state the no-politics rule.");
+  if (!facts.some((fact) => /original report/i.test(fact.detail))) throw new Error("Press facts should say every story links its source.");
+  const labels: readonly string[] = PRESS_EDITORIAL_LINKS.map((link) => link.href);
+  for (const href of ["/about", "/editorial-standards", "/corrections", "/feeds", "/sources"]) {
+    if (!labels.includes(href)) throw new Error(`The press kit should link ${href}.`);
+  }
+  for (const logo of pressLogos()) {
+    if (!logo.href.startsWith("/") || !logo.label) throw new Error("Every press logo needs a public path and a label.");
+  }
+  const markup = JSON.stringify(pressJsonLd(samples));
+  if (markup.includes("NewsMediaOrganization")) {
+    throw new Error("Press JSON-LD should point at the existing organization, not declare another one.");
+  }
+  if (!markup.includes(`${siteConfig.url}/#organization`) || !markup.includes("ItemList")) {
+    throw new Error("Press JSON-LD should reference the organization and list sample stories.");
+  }
+  const pressPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/press/page.tsx"), "utf8");
+  if (!pressPage.includes("socialLinks()")) throw new Error("The press page should list only filled-in social accounts.");
+  if (!pressPage.includes("pressBoilerplate") || !pressPage.includes("siteConfig.editor.name") || !pressPage.includes("siteConfig.owner.name")) {
+    throw new Error("The press page should use the public masthead and owner.");
+  }
+  if (pressPage.includes("Jane ") || pressPage.includes("By John") || /founder/i.test(pressPage)) {
+    throw new Error("The press page should not name a person.");
+  }
+  const contact = fs.readFileSync(path.join(process.cwd(), "app/(site)/contact/page.tsx"), "utf8");
+  if (!contact.includes('href="/press"')) throw new Error("The contact page should point journalists to the press kit.");
+
+  const short = prerender.filter((edition) => edition.stories.length < CAREGIVERS_EDITION_SIZE).map((edition) => edition.start);
+  console.log(`Caregivers: ${prerender.length} editions. Shorter than five: ${short.join(", ") || "none"}. Press samples: ${samples.length}.`);
+}
+
+
+function assertFamilyPuzzles() {
+  assertHomeschoolPacks();
+  assertWordSearches();
+  const sitemapSource = fs.readFileSync(path.join(process.cwd(), "app/sitemap.ts"), "utf8");
+  const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
+  const kids = fs.readFileSync(path.join(process.cwd(), "app/(site)/kids/browse.tsx"), "utf8");
+  const classroom = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/page.tsx"), "utf8");
+  const classroomWeek = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/week/[start]/page.tsx"), "utf8");
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  for (const file of [sitemapSource, footer, indexNow]) {
+    if (!file.includes("HOMESCHOOL_INDEX_PATH") || !file.includes("WORD_SEARCH_INDEX_PATH")) {
+      throw new Error("Homeschool and word search should be in the sitemap, footer, and IndexNow list.");
+    }
+  }
+  if (!kids.includes("HOMESCHOOL_INDEX_PATH") || !kids.includes("WORD_SEARCH_INDEX_PATH")) {
+    throw new Error("The kids page should link to homeschool and the word search.");
+  }
+  if (!classroom.includes("HOMESCHOOL_INDEX_PATH") || !classroom.includes("WORD_SEARCH_INDEX_PATH")) {
+    throw new Error("The classroom index should link to homeschool and the word search.");
+  }
+  if (!classroomWeek.includes("/homeschool/week/") || !classroomWeek.includes("/word-search/")) {
+    throw new Error("A classroom week should link to that week's homeschool pack and word search.");
+  }
+  if (home.includes("/homeschool") || home.includes("/word-search")) {
+    throw new Error("The homepage should not grow a new banner for homeschool or word search.");
+  }
+}
+
+
+function faithFixture(partial: Partial<FaithCandidate> & Pick<FaithCandidate, "slug" | "date">): FaithCandidate {
+  return {
+    title: `Neighbors helped in ${partial.slug}`,
+    dek: "A short deck about neighbors who showed up with a free hour of help.",
+    city: "Denver",
+    country: "US",
+    state: "CO",
+    category: "community",
+    tags: ["kindness", "neighbors"],
+    sourceName: "The Denver Post",
+    sourceUrl: "https://www.denverpost.com/example",
+    image: "/images/stories/example.webp",
+    imageAlt: "Neighbors outside a community hall",
+    kidFriendly: true,
+    kidSummary: "Neighbors in Denver spent a morning planting flowers for a block that asked for help. The work was free.",
+    howToHelp: [{ label: "Volunteer with the neighborhood group", url: "https://example.org/volunteer", kind: "volunteer" }],
+    ...partial,
+  };
+}
+
+
+function assertFaithAndGift() {
+  if (FAITH_INDEX_PATH !== "/faith") throw new Error("Faith bulletins should live at /faith.");
+  if (!FAITH_INDEX_TITLE.toLowerCase().includes("faith communities")) {
+    throw new Error("The faith index title should name faith communities.");
+  }
+  if (!FAITH_INDEX_DESCRIPTION.toLowerCase().includes("non-sectarian") || !FAITH_INDEX_DESCRIPTION.toLowerCase().includes("no scripture")) {
+    throw new Error("The faith index description should stay non-sectarian.");
+  }
+  const matrix = qrMatrix(giftSignupUrl());
+  if (matrix.length < 21 || matrix.length % 4 !== 1) throw new Error("QR matrix size is not a QR version size.");
+  if (!matrix[0][0] || matrix[1][1] || !matrix[3][3]) throw new Error("QR finder pattern is missing.");
+  if (matrix.some((row) => row.length !== matrix.length)) throw new Error("QR matrix should be square.");
+
+  const crime = faithFixture({
+    slug: "crime",
+    date: "2026-10-07",
+    kidSummary: "A neighbor reported a robbery and the police arrested someone the same day on that block.",
+  });
+  const sermon = faithFixture({
+    slug: "sermon",
+    date: "2026-10-07",
+    title: "A sermon lifted the congregation",
+    kidSummary: "The sermon quoted scripture and asked the room to pray before the weekly meal for neighbors.",
+  });
+  const science = faithFixture({
+    slug: "lab",
+    date: "2026-10-07",
+    category: "science",
+    tags: ["farming", "students"],
+    kidSummary: "Students in a lab finished a small satellite test and wrote down what the sensor measured.",
+  });
+  const mealDrive = faithFixture({
+    slug: "meals",
+    date: "2026-10-07",
+    category: "heroes",
+    tags: ["food-banks", "kindness"],
+    kidSummary: "Neighbors packed holiday meals for families who had asked for a box. The local paper reported the count.",
+  });
+  const illness = faithFixture({
+    slug: "illness",
+    date: "2026-10-07",
+    tags: ["cancer-support"],
+    kidSummary: "Neighbors brought meals to a family after a cancer diagnosis and stayed for the afternoon.",
+  });
+  if (isFaithStory(crime) || isFaithStory(sermon) || isFaithStory(science) || isFaithStory(illness)) {
+    throw new Error("Faith bulletins should refuse crime, scripture, off-topic science, and illness stories.");
+  }
+  if (!isFaithStory(mealDrive)) throw new Error("A meal drive tagged as kindness should qualify even outside Community.");
+  if (!faithTextBlocked("A wildfire evacuation followed the flood.")) {
+    throw new Error("Disaster wording should stay out of a faith bulletin.");
+  }
+  const gentle = faithFixture({ slug: "gentle", date: "2026-10-07" });
+  if (!isFaithStory(gentle)) throw new Error("A kid-friendly kindness story should qualify.");
+  const donateOnly = faithFixture({
+    slug: "donate-only",
+    date: "2026-10-08",
+    howToHelp: [{ label: "Give to the food pantry", url: "https://example.org/donate", kind: "donate" }],
+    tags: ["food-banks"],
+    category: "community",
+  });
+  const picked = selectFaithStories([
+    gentle,
+    donateOnly,
+    faithFixture({ slug: "short", date: "2026-10-07", kidFriendly: false, kidSummary: undefined }),
+  ]);
+  if (picked.some((story) => story.slug === "short")) throw new Error("Stories that fail the filter should not fill a pack.");
+  if (picked.length > FAITH_STORY_TARGET) throw new Error("A faith pack should stop at five stories.");
+  const service = faithServiceIdea([donateOnly]);
+  if (service.href.includes("example.org/donate") || !service.text.toLowerCase().includes(`donation to ${siteConfig.name.toLowerCase()}`)) {
+    throw new Error("A donate-only story should become a free act and should say it does not ask this publication for money.");
+  }
+  if (service.text.toLowerCase().includes("send money")) throw new Error("The service idea should not solicit money.");
+  const volunteer = faithServiceIdea([gentle, donateOnly]);
+  if (volunteer.href !== "https://example.org/volunteer") throw new Error("A volunteer link should win over a donate link.");
+
+  const early = buildFaithBulletins([faithFixture({ slug: "early", date: "2026-09-30" })], "2026-10-20");
+  if (early.length) throw new Error("A week before launch should not be a faith bulletin.");
+  const thin = buildFaithBulletins(
+    [
+      faithFixture({ slug: "one", date: "2026-10-05" }),
+      faithFixture({ slug: "two", date: "2026-10-06", state: "UT", city: "Moab" }),
+    ],
+    "2026-10-20",
+  );
+  if (thin.length) throw new Error("Fewer than three gentle stories should not publish a bulletin page.");
+  const week = buildFaithBulletins(
+    [
+      faithFixture({ slug: "mon", date: "2026-10-05", category: "animals", tags: ["dogs"], state: "UT", city: "Moab" }),
+      faithFixture({ slug: "tue", date: "2026-10-06", category: "community", tags: ["libraries"], state: "NM", city: "Santa Fe" }),
+      faithFixture({ slug: "wed", date: "2026-10-07", category: "community", tags: ["volunteers"], state: "CO", city: "Boulder" }),
+      sermon,
+    ],
+    "2026-10-20",
+  );
+  if (week.length !== 1 || week[0].path !== "/faith/2026-10-05" || week[0].stories.some((story) => story.slug === "sermon")) {
+    throw new Error("Faith weeks should use the Monday key and drop a story that mentions scripture.");
+  }
+  if (week[0].stories.length < FAITH_STORY_MIN) throw new Error("A qualifying week should keep at least three stories.");
+  if (!week[0].plainText.includes("The Denver Post") || !week[0].plainText.includes(siteConfig.name) || !week[0].html.includes("https://www.denverpost.com/example")) {
+    throw new Error("Bulletin copy should credit the publication and the original outlet.");
+  }
+  if (week[0].html.includes("<script") || faithHtml(week[0]).includes("<script")) {
+    throw new Error("Bulletin HTML should stay free of scripts.");
+  }
+  const nasty = faithFixture({
+    slug: "markup",
+    date: "2026-10-07",
+    sourceName: "A & B <News>",
+    kidSummary: "Neighbors fixed a ramp and the summary itself stays plain.",
+  });
+  const escaped = buildFaithBulletins([nasty, gentle, donateOnly], "2026-10-20")[0];
+  if (!escaped || escaped.html.includes("<News>") || !escaped.html.includes("&lt;News&gt;")) {
+    throw new Error("Bulletin HTML should escape outlet names.");
+  }
+  const prompts = faithPrompts("2026-10-05");
+  if (prompts.length < 2 || prompts.length > 3 || prompts[0] !== "Who is a quiet helper in our community?") {
+    throw new Error("Each bulletin should offer the shared quiet-helper prompt plus one or two more.");
+  }
+  if (prompts.some((prompt) => faithTextBlocked(prompt))) throw new Error("Discussion prompts should stay free of religious language.");
+  if (faithGratitudeSeason("2026-11-25") || !faithGratitudeSeason("2026-11-26") || !faithGratitudeSeason("2026-12-31") || faithGratitudeSeason("2027-01-01")) {
+    throw new Error("The gratitude note should run from Thanksgiving through December 31.");
+  }
+  const links = faithSeasonLinks();
+  if (!links.some((link) => link.href === THANKS_PATH) || !links.some((link) => link.href === GIVING_TUESDAY_PATH)) {
+    throw new Error("The seasonal note should link the thanks hub and Giving Tuesday.");
+  }
+  if (links.some((link) => link.href === "/advent" || link.href === "/thanks")) {
+    throw new Error("The seasonal note should not link a route this repo does not serve.");
+  }
+  const markup = JSON.stringify(
+    faithJsonLd({
+      name: week[0].title,
+      description: week[0].description,
+      path: week[0].path,
+      crumbs: [{ name: "Faith communities", path: FAITH_INDEX_PATH }],
+      items: week[0].stories.map((story) => ({ name: story.title, path: `/story/${story.slug}` })),
+    }),
+  );
+  if (!markup.includes("CollectionPage") || !markup.includes(siteConfig.editor.name) || markup.includes(siteConfig.owner.name)) {
+    throw new Error("Faith schema should use the public masthead and a collection page.");
+  }
+
+  const live = getFaithBulletins();
+  const today = mountainDay();
+  const current = weekStart(today);
+  const previous = addDays(current, -7);
+  const currentPack = live.find((bulletin) => bulletin.start === current);
+  const previousPack = live.find((bulletin) => bulletin.start === previous);
+  if (!currentPack || currentPack.stories.length < FAITH_STORY_MIN) {
+    throw new Error(`The current faith week ${current} should render with at least three archive stories.`);
+  }
+  if (!previousPack || previousPack.stories.length < FAITH_STORY_MIN) {
+    throw new Error(`The previous faith week ${previous} should render with at least three archive stories.`);
+  }
+  for (const bulletin of live) {
+    if (bulletin.prompts.some((prompt) => faithTextBlocked(prompt))) {
+      throw new Error(`${bulletin.path} has a prompt that fails the faith filter.`);
+    }
+    if (bulletin.service.text.includes(`donation to ${siteConfig.name}`) === false) {
+      throw new Error(`${bulletin.path} should say the service idea is not a donation to the publication.`);
+    }
+    if (bulletin.stories.some((story) => !isFaithStory(story))) {
+      throw new Error(`${bulletin.path} includes a story that failed the filter.`);
+    }
+  }
+  const rss = renderFaithRss(live);
+  if (!rss.includes(FAITH_FEED_PATH) || !rss.includes("<item>") || rss.includes(`<link>${absoluteUrl(currentPack.path)}</link>`)) {
+    throw new Error("The faith feed should list finished weeks and leave the open week out.");
+  }
+  if (!feedCatalog().some((group) => group.feeds.some((feed) => feed.path === FAITH_FEED_PATH))) {
+    throw new Error("The feeds page should list the faith bulletin feed.");
+  }
+
+  if (GIFT_PATH !== "/gift") throw new Error("The gift page should live at /gift.");
+  if (giftSeason("2026-11-19") || !giftSeason("2026-11-20") || !giftSeason("2026-12-31") || giftSeason("2027-01-01")) {
+    throw new Error("Gift season copy should run from November 20 through December 31.");
+  }
+  const signup = giftSignupUrl();
+  if (signup.includes("?") || signup.includes("utm_") || !signup.endsWith("/subscribe")) {
+    throw new Error("The gift signup link should be the plain subscribe URL.");
+  }
+  const messages = giftMessages();
+  if (messages.length < 3) throw new Error("The gift page should offer several notes.");
+  for (const message of messages) {
+    if (!message.body.includes(signup)) throw new Error(`${message.id} should include the signup URL.`);
+    const mailto = giftMailto(message);
+    const sms = giftSms(message);
+    if (!mailto.startsWith("mailto:?subject=") || mailto.includes("mailto:?to") || /mailto:[^?]/.test(mailto)) {
+      throw new Error(`${message.id} should open the reader's email app with no recipient.`);
+    }
+    if (!sms.startsWith("sms:?&body=") || /sms:\+?\d/.test(sms)) {
+      throw new Error(`${message.id} should open a text with no phone number.`);
+    }
+    if (/\b(?:scriptures?|theolog|sermons?|bibles?|qurans?|torah|gospels?|worship|pray(?:ers?|ing|ed)?|jesus|allah|buddha|christs?)\b/i.test(message.body)) {
+      throw new Error(`${message.id} should stay free of religious language.`);
+    }
+  }
+  const giftMarkup = JSON.stringify(giftJsonLd({ name: "Gift the Good News", description: "A free gift.", path: GIFT_PATH }));
+  if (!giftMarkup.includes("WebPage") || !giftMarkup.includes(siteConfig.editor.name)) {
+    throw new Error("The gift page should publish WebPage schema with the public masthead.");
+  }
+
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.includes(absoluteUrl(FAITH_INDEX_PATH)) || !urls.includes(absoluteUrl(currentPack.path)) || !urls.includes(absoluteUrl(previousPack.path))) {
+    throw new Error("The sitemap should include /faith and the current and previous bulletins.");
+  }
+  if (!urls.includes(absoluteUrl(GIFT_PATH))) throw new Error("The sitemap should include /gift.");
+  if (urls.some((url) => url.endsWith(FAITH_FEED_PATH))) throw new Error("The sitemap should not include the faith feed.");
+
+  const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
+  if (!footer.includes("FAITH_INDEX_PATH") || !footer.includes("GIFT_PATH")) {
+    throw new Error("The footer should link the faith bulletins and the gift page.");
+  }
+  const signupForm = fs.readFileSync(path.join(process.cwd(), "components/email-signup.tsx"), "utf8");
+  if (!signupForm.includes("GIFT_PATH") || !signupForm.includes("Gift it to someone")) {
+    throw new Error("The newsletter signup should link to the gift page.");
+  }
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (home.includes("FAITH_INDEX_PATH") || home.includes("GIFT_PATH") || home.includes("faith-season") || home.includes("gift-sheet")) {
+    throw new Error("The homepage should not gain a banner for these pages.");
+  }
+  const faithPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/faith/[start]/page.tsx"), "utf8");
+  const giftPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/gift/page.tsx"), "utf8");
+  for (const file of [faithPage, giftPage]) {
+    if (!file.includes("siteConfig.editor.name")) throw new Error("New pages should use the public masthead.");
+    if (file.includes("Jane ") || file.includes("By John")) throw new Error("New pages should not use a personal name.");
+  }
+  if (!faithPage.includes("CopyBlock") || !faithPage.includes("PrintButton") || !giftPage.includes("giftMailto") || !giftPage.includes("QrCode")) {
+    throw new Error("The weekly bulletin and the gift page should keep their copy, print, and share tools.");
+  }
+  console.log(`Faith bulletins: ${live.length}. Current ${currentPack.path} (${currentPack.stories.length}). Previous ${previousPack.path} (${previousPack.stories.length}).`);
+}
+
+
+function sampleCoachStory(partial: Partial<CoachCandidate> & Pick<CoachCandidate, "slug" | "date">): CoachCandidate {
+  return {
+    title: `Youth team story ${partial.slug}`,
+    dek: "Neighbors helped a youth team keep its season going.",
+    city: "Denver",
+    country: "US",
+    state: "CO",
+    category: "community",
+    tags: ["youth-sports", "kids"],
+    sourceName: "Local News",
+    sourceUrl: "https://example.com/youth-report",
+    image: `/images/stories/${partial.slug}.webp`,
+    imageAlt: "A photo from the coaches pack",
+    kidFriendly: true,
+    kidSummary: "A classroom summary already on the story, long enough to read aloud to a team without adding any new fact.",
+    kidQuestions: ["What did the people in this story do?", "How could a team try something kind this week?"],
+    howToHelp: [{ label: "Thank the town rec department", url: "https://example.org/thanks", kind: "thank" }],
+    ...partial,
+  };
+}
+
+
+function assertCoachesAndHabit() {
+  if (COACHES_INDEX_PATH !== "/coaches") throw new Error("The coaches index should live at /coaches.");
+  if (!COACHES_INDEX_TITLE.toLowerCase().includes("coaches")) {
+    throw new Error("The coaches index title should name coaches.");
+  }
+  if (!COACHES_INDEX_DESCRIPTION.toLowerCase().includes("team huddle")) {
+    throw new Error("The coaches index description should name the Team Huddle.");
+  }
+  if (!COACHES_NOTE.includes("parent volunteer") || !COACHES_NOTE.includes("Do not add a player's name")) {
+    throw new Error("The coach note should be a short how-to and should keep player names off shared posts.");
+  }
+  if (COACH_PROMPTS.length < 2 || COACH_PROMPTS.length > 3) throw new Error("Generic coach prompts should be 2 or 3 questions.");
+  if (huddleSummary(sampleCoachStory({ slug: "sum", date: "2026-10-07" })).source !== "kidSummary") {
+    throw new Error("A classroom summary should be the huddle text.");
+  }
+  const deckOnly = sampleCoachStory({ slug: "deck", date: "2026-10-07", kidSummary: undefined, kidQuestions: undefined, kidFriendly: false });
+  const deckSummary = huddleSummary(deckOnly);
+  if (deckSummary.source !== "dek" || deckSummary.text !== deckOnly.dek) {
+    throw new Error("Without a classroom summary, the deck is the huddle text, unchanged.");
+  }
+
+  const blocked: [CoachCandidate, string][] = [
+    [sampleCoachStory({ slug: "hurt", date: "2026-10-07", title: "A player was injured and then cheered on" }), "injury"],
+    [sampleCoachStory({ slug: "cpr", date: "2026-10-07", dek: "A player went into cardiac arrest at practice and later recovered." }), "injury"],
+    [sampleCoachStory({ slug: "loss", date: "2026-10-07", dek: "A coach died last winter and the team remembered him with a game." }), "death"],
+    [sampleCoachStory({ slug: "bet", date: "2026-10-07", title: "The league banned betting on youth games" }), "gambling"],
+    [sampleCoachStory({ slug: "scan", date: "2026-10-07", dek: "The club faced a scandal and then restarted its youth program." }), "scandal"],
+    [sampleCoachStory({ slug: "force", date: "2026-10-07", body: "The report mentioned use of force at the stadium before the youth game resumed." }), "use-of-force"],
+    [sampleCoachStory({ slug: "vote", date: "2026-10-07", title: "Players talked about the election" }), "politics"],
+    [sampleCoachStory({ slug: "hit", date: "2026-10-07", dek: "The story described an assault near the field and then a cleanup." }), "violence"],
+  ];
+  for (const [story, reason] of blocked) {
+    if (coachesBlockReason(story) !== reason) {
+      throw new Error(`${story.slug} should be blocked as ${reason}, got ${coachesBlockReason(story) ?? "nothing"}.`);
+    }
+  }
+  const cleared = sampleCoachStory({ slug: "safe", date: "2026-10-07", title: "No one was injured at the youth game" });
+  if (coachesBlockReason(cleared)) throw new Error("A story that says no one was injured should stay available.");
+  const phone = sampleCoachStory({
+    slug: "phone",
+    date: "2026-10-07",
+    dek: "The coach's phone died and the youth team still started on time.",
+  });
+  if (coachesBlockReason(phone)) throw new Error("A phone that died is not a death story.");
+
+  const kid = sampleCoachStory({ slug: "kid-sport", date: "2026-10-07" });
+  const olderPlain = sampleCoachStory({
+    slug: "newer-plain",
+    date: "2026-10-08",
+    kidFriendly: false,
+    kidSummary: undefined,
+    kidQuestions: undefined,
+  });
+  const pickedKid = buildCoachesPacks([olderPlain, kid], "2026-10-08")[0];
+  if (pickedKid?.stories[0]?.story.slug !== "kid-sport") {
+    throw new Error("A kid-friendly sports story should lead the huddle ahead of a newer story without classroom text.");
+  }
+  const kindness = sampleCoachStory({
+    slug: "meal",
+    date: "2026-10-08",
+    tags: ["kindness", "kids"],
+    title: "Neighbors shared a meal with students",
+    dek: "Students and neighbors sat down together.",
+  });
+  const sports = sampleCoachStory({
+    slug: "soccer",
+    date: "2026-10-07",
+    tags: ["youth-sports"],
+    kidFriendly: false,
+    kidSummary: undefined,
+    kidQuestions: undefined,
+    title: "The youth soccer team cheered for both sides",
+    dek: "Players from both teams stayed after the game to cheer.",
+  });
+  const sportsFirst = buildCoachesPacks([kindness, sports], "2026-10-08")[0];
+  if (sportsFirst?.stories[0]?.story.slug !== "soccer") {
+    throw new Error("A youth-sports story should be the huddle ahead of a general kindness story.");
+  }
+
+  const weekStories = ["one", "two", "three", "four", "five"].map((slug, index) =>
+    sampleCoachStory({ slug, date: addDays("2026-10-07", index) }),
+  );
+  const full = buildCoachesPacks(weekStories, "2026-10-11")[0];
+  if (!full || full.stories.length !== COACHES_PACK_MAX || full.archiveCount !== 0) {
+    throw new Error("A full week should stop at 5 stories from that week.");
+  }
+  const thin = buildCoachesPacks(
+    [
+      sampleCoachStory({ slug: "only", date: "2026-10-20" }),
+      sampleCoachStory({ slug: "earlier-a", date: "2026-10-07" }),
+      sampleCoachStory({ slug: "earlier-b", date: "2026-10-08" }),
+    ],
+    "2026-10-20",
+  );
+  const open = thin[thin.length - 1];
+  if (!open || open.start !== "2026-10-19" || open.stories.length < 3 || open.archiveCount < 1) {
+    throw new Error("A thin week should borrow archive stories so the page still has a huddle and more stories.");
+  }
+  if (!open.stories.some((card) => card.fromArchive) || !open.stories.some((card) => !card.fromArchive)) {
+    throw new Error("A thin week should mark archive stories and keep the story from that week.");
+  }
+  if (thin[0]?.start !== launchWeekStart()) throw new Error("Coach packs should start at launch week.");
+  const future = buildCoachesPacks([sampleCoachStory({ slug: "later", date: "2026-10-20" })], "2026-10-08");
+  if (future.length !== 1 || future[0]?.stories.length !== 0) {
+    throw new Error("A week that has not started should not be a page, and a future story should not fill the open week.");
+  }
+  const forward = buildCoachesPacks(weekStories, "2026-10-11")[0]?.stories.map((card) => card.story.slug).join(",");
+  const backward = buildCoachesPacks([...weekStories].reverse(), "2026-10-11")[0]?.stories.map((card) => card.story.slug).join(",");
+  if (!forward || forward !== backward) throw new Error("Coach selection should stay the same if the input order changes.");
+
+  const excluded = buildCoachesPacks(weekStories, "2026-10-11", { exclude: ["one"], weeks: {} })[0];
+  if (excluded?.stories.some((card) => card.story.slug === "one")) throw new Error("An excluded slug should stay off the week.");
+  const pinned = buildCoachesPacks(weekStories, "2026-10-11", {
+    exclude: [],
+    weeks: { "2026-10-05": { huddle: "five", include: ["four"] } },
+  })[0];
+  if (pinned?.stories[0]?.story.slug !== "five" || pinned.stories[1]?.story.slug !== "four") {
+    throw new Error("A pinned huddle and include list should lead the week in that order.");
+  }
+  const card = pinned?.stories[0];
+  if (!card || card.summary !== card.story.kidSummary || card.questionSource !== "story") {
+    throw new Error("Huddle text and questions should be copied from the story.");
+  }
+  if (!card.challenge.includes("Thank the town rec department")) {
+    throw new Error("A thank-you link already on the story should be the team challenge.");
+  }
+  const donated = sampleCoachStory({
+    slug: "gift",
+    date: "2026-10-07",
+    howToHelp: [{ label: "Send money to the club", url: "https://example.org/donate", kind: "donate" }],
+    kidSummary: undefined,
+    kidQuestions: undefined,
+    kidFriendly: false,
+  });
+  const donationCard = buildCoachesPacks([donated], "2026-10-08")[0]?.stories[0];
+  if (!donationCard || donationCard.challenge.includes("Send money") || !FREE_CHALLENGES.includes(donationCard.challenge as (typeof FREE_CHALLENGES)[number])) {
+    throw new Error("A donate link should not become the free team challenge.");
+  }
+  if (donationCard.challenge !== freeChallenge("gift") || donationCard.questionSource !== "prompts") {
+    throw new Error("Missing classroom questions should use the generic prompts, not new facts.");
+  }
+  if (donationCard.questions.join("|") !== COACH_PROMPTS.join("|")) {
+    throw new Error("Generic prompts should be copied as written.");
+  }
+
+  const nasty = sampleCoachStory({ slug: "nasty", date: "2026-10-07", title: `Youth team <script>alert("x")</script>` });
+  const nastyPack = buildCoachesPacks([nasty], "2026-10-08")[0];
+  if (!nastyPack || nastyPack.html.includes("<script>") || !nastyPack.html.includes("&lt;script&gt;")) {
+    throw new Error("The newsletter HTML should escape story titles.");
+  }
+  if (!nastyPack.plainText.includes(nasty.sourceName) || !nastyPack.plainText.includes(siteConfig.name) || !nastyPack.html.includes(siteConfig.name)) {
+    throw new Error("The newsletter should credit the site and the original outlet.");
+  }
+  if (!nastyPack.plainText.includes(nasty.sourceUrl) || !nastyPack.html.includes(escapeHtml(nasty.sourceUrl))) {
+    throw new Error("The newsletter should link the original report.");
+  }
+
+  const pinStory = sampleCoachStory({ slug: "pinned-hurt", date: "2026-10-07", title: "A player was injured" });
+  const pinErrors = coachesPinErrors([pinStory], { exclude: [], weeks: { "2026-10-05": { huddle: "pinned-hurt", include: [] } } });
+  if (!pinErrors.some((error) => error.includes("blocked"))) throw new Error("A blocked story cannot be pinned back on.");
+  const missing = coachesPinErrors([], { exclude: ["missing-slug"], weeks: {} });
+  if (!missing.some((error) => error.includes("missing-slug"))) throw new Error("An unknown exclude slug should fail.");
+  const late = coachesPinErrors([sampleCoachStory({ slug: "late", date: "2026-10-20" })], {
+    exclude: [],
+    weeks: { "2026-10-05": { huddle: "late", include: [] } },
+  });
+  if (!late.some((error) => error.includes("after the week"))) throw new Error("A pin dated after the week should fail.");
+  let threw = false;
+  try {
+    parseCoachesEditorConfig({ exclude: [], weeks: { "2026-10-06": {} } });
+  } catch {
+    threw = true;
+  }
+  if (!threw) throw new Error("A week key that is not a Monday should fail.");
+  const loaded = loadCoachesEditorConfig();
+  if (!Array.isArray(loaded.exclude) || typeof loaded.weeks !== "object") {
+    throw new Error("data/coaches-pack.json should load.");
+  }
+
+  const today = mountainDay();
+  const packs = getCoachesPacks();
+  const launch = launchWeekStart();
+  const current = weekStart(today);
+  const expected: string[] = [];
+  for (let cursor = launch; cursor <= current; cursor = addDays(cursor, 7)) expected.push(cursor);
+  if (packs.map((pack) => pack.start).join(",") !== expected.join(",")) {
+    throw new Error("Every Monday from launch through the open week should have a coaches page.");
+  }
+  const published = getPublishedStories();
+  for (const pack of packs) {
+    if (pack.path !== `/coaches/${pack.start}` || pack.start !== weekStart(pack.start)) {
+      throw new Error(`${pack.path} should be keyed to Monday.`);
+    }
+    if (pack.stories.length > COACHES_PACK_MAX) throw new Error(`${pack.path} has more than 5 stories.`);
+    if (pack.coachNote !== COACHES_NOTE) throw new Error(`${pack.path} is missing the coach note.`);
+    if (pack.stories[0] && pack.stories[0].role !== "huddle") throw new Error(`${pack.path} should lead with the Team Huddle.`);
+    const slugs = new Set<string>();
+    for (const item of pack.stories) {
+      if (slugs.has(item.story.slug)) throw new Error(`${pack.path} repeated ${item.story.slug}.`);
+      slugs.add(item.story.slug);
+      if (coachesBlockReason(item.story)) throw new Error(`${item.story.slug} is blocked and should not be in ${pack.path}.`);
+      const summary = huddleSummary(item.story);
+      if (item.summary !== summary.text) throw new Error(`${item.story.slug} huddle text is not the story field.`);
+      if (item.questionSource === "story") {
+        const onFile = item.story.kidQuestions ?? [];
+        for (const question of item.questions) {
+          if (!onFile.includes(question)) throw new Error(`${item.story.slug} gained a discussion question that is not on the story.`);
+        }
+      } else if (item.questions.join("|") !== COACH_PROMPTS.join("|")) {
+        throw new Error(`${item.story.slug} should use the generic prompts.`);
+      }
+      const help = (item.story.howToHelp ?? []).find((link) => link.kind === "thank" || link.kind === "volunteer");
+      if (help && !item.challenge.includes(help.label)) {
+        throw new Error(`${item.story.slug} dropped its how-to-help label.`);
+      }
+      if (!help && !FREE_CHALLENGES.includes(item.challenge as (typeof FREE_CHALLENGES)[number])) {
+        throw new Error(`${item.story.slug} challenge should be one of the free prompts.`);
+      }
+    }
+    if (!pack.plainText.includes(siteConfig.name) || !pack.html.includes(escapeHtml(siteConfig.name))) {
+      throw new Error(`${pack.path} should credit the publication.`);
+    }
+  }
+  if (published.length && packs.every((pack) => pack.stories.length === 0)) {
+    throw new Error("The coaches archive should find at least one matching story.");
+  }
+
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.includes(absoluteUrl(COACHES_INDEX_PATH))) throw new Error("The sitemap should include /coaches.");
+  for (const pack of packs) {
+    if (!urls.includes(absoluteUrl(pack.path))) throw new Error(`The sitemap should include ${pack.path}.`);
+  }
+  const markup = JSON.stringify(
+    classroomJsonLd({
+      name: packs[0]?.title ?? COACHES_INDEX_TITLE,
+      description: COACHES_INDEX_DESCRIPTION,
+      path: packs[0]?.path ?? COACHES_INDEX_PATH,
+      crumbs: [{ name: "For coaches", path: COACHES_INDEX_PATH }],
+      resources: (packs[0]?.stories ?? []).map((card) => ({ name: card.story.title, path: `/story/${card.story.slug}` })),
+      learningResourceType: "lesson plan",
+      educationalLevel: COACHES_LEVEL,
+      educationalRole: "coach",
+      timeRequired: "PT5M",
+    }),
+  );
+  if (!markup.includes("LearningResource") || !markup.includes("coach") || !markup.includes(COACHES_LEVEL)) {
+    throw new Error("A coaches page should be a LearningResource for coaches.");
+  }
+
+  const linked = [
+    "components/footer.tsx",
+    "app/(site)/kids/browse.tsx",
+    "app/(site)/classroom/page.tsx",
+    "app/(site)/classroom/week/[start]/page.tsx",
+    "app/sitemap.ts",
+    "scripts/indexnow.ts",
+  ];
+  for (const file of linked) {
+    const text = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (!text.includes("COACHES_INDEX_PATH")) throw new Error(`${file} should link the coaches pages.`);
+  }
+  const guide = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!guide.includes("data/coaches-pack.json") || !guide.includes('"huddle"')) {
+    throw new Error("ADDING_STORIES.md should explain the coaches pins file.");
+  }
+  for (const file of ["app/(site)/coaches/page.tsx", "app/(site)/coaches/[start]/page.tsx"]) {
+    const text = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (text.includes("Jane ") || text.includes("By John")) throw new Error(`${file} should use the public masthead.`);
+    if (!text.includes("siteConfig.editor.name")) throw new Error(`${file} should credit the editorial team.`);
+  }
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (!home.includes("StreakBadge")) throw new Error("The homepage should show the reading streak near the Top 5.");
+  if (home.includes("CoachesBanner") || home.includes("coaches-banner")) {
+    throw new Error("Coaches should not add a homepage banner.");
+  }
+
+  const sw = fs.readFileSync(path.join(process.cwd(), "public/sw.js"), "utf8");
+  for (const needle of ["passThrough", "shouldCache", "web-stories", ".xml", "/embed", "cache: \"default\""]) {
+    if (!sw.includes(needle)) throw new Error(`The service worker should keep ${needle} from being cached ahead of the network.`);
+  }
+  if (sw.includes("no-store")) throw new Error("The service worker should not bypass the HTTP cache.");
+  const manifest = fs.readFileSync(path.join(process.cwd(), "app/manifest.ts"), "utf8");
+  if (!manifest.includes("siteConfig.theme") || !manifest.includes('start_url: "/"') || !manifest.includes("SQUARE_LOGO")) {
+    throw new Error("The manifest should use the site theme, the homepage, and the square logo.");
+  }
+
+  const first = nextStreak(undefined, "2026-10-07");
+  if (first.record.count !== 1 || first.milestone) throw new Error("A first visit should be a 1-day streak.");
+  const second = nextStreak(first.record, "2026-10-08");
+  if (second.record.count !== 2 || second.milestone) throw new Error("The next Denver day should make it 2.");
+  const third = nextStreak(second.record, "2026-10-09");
+  if (third.record.count !== 3 || third.milestone !== 3) throw new Error("Day 3 should be a streak milestone.");
+  const same = nextStreak(third.record, "2026-10-09");
+  if (same.record.count !== 3 || same.milestone !== 3) throw new Error("Another visit the same day should not add a day.");
+  const marked = nextStreak(markMilestone(third.record, 3), "2026-10-09");
+  if (marked.milestone) throw new Error("A milestone should fire once.");
+  const reset = nextStreak(marked.record, "2026-10-11");
+  if (reset.record.count !== 1) throw new Error("A missed Denver day should start the streak over.");
+  const now = Date.parse("2026-11-01T12:00:00Z");
+  if (!installPromptDue(undefined, now)) throw new Error("A reader who has not seen the prompt should be eligible.");
+  if (installPromptDue(now, now + 13 * 24 * 60 * 60 * 1000)) throw new Error("The install prompt should wait 14 days.");
+  if (!installPromptDue(now, now + 14 * 24 * 60 * 60 * 1000)) throw new Error("The install prompt should be eligible again after 14 days.");
+  for (const path of ["/kids/print", "/widgets", "/embed/latest", "/web-stories/2026-10-07"]) {
+    if (habitSurface(path)) throw new Error(`${path} should not show the install prompt.`);
+  }
+  for (const path of ["/", "/coaches", "/story/example"]) {
+    if (!habitSurface(path)) throw new Error(`${path} should count as a reading visit.`);
+  }
+  const instant = new Date("2026-11-09T06:30:00Z");
+  if (denverDay(instant) !== mountainDay(instant)) {
+    throw new Error("The streak day should use the same Denver calendar as the edition week.");
+  }
+
+  const filled = packs.filter((pack) => pack.stories.length > 0).length;
+  console.log(`Coaches packs: ${packs.length} since ${launch}. Weeks with a huddle: ${filled}.`);
+}
+
+
+function assertKudosAndStateDigest() {
+  const published = getPublishedStories();
+  const rescue = published.find((story) => story.slug === "bend-broken-top-rescue");
+  const teachers = published.find((story) => story.slug === "aston-teacher-thanks");
+  if (!rescue || !teachers) throw new Error("Expected the rescue and teacher stories used for kudos.");
+  if (kudosBlockReason(rescue, [])) throw new Error(`A night rescue should stay eligible (${kudosBlockReason(rescue, [])}).`);
+  if (!honoreeForStory(rescue).includes("search-and-rescue")) {
+    throw new Error(`The rescue honoree should be the crew in the headline, got ${honoreeForStory(rescue)}.`);
+  }
+  if (honoreeForStory(rescue).includes("Jason")) throw new Error("A name in the body should not become the honoree.");
+  if (!honoreeForStory(teachers).includes("teacher")) throw new Error("The teacher story should honor the teachers.");
+  const named = {
+    ...rescue,
+    title: "Deschutes County Search and Rescue climbed all night",
+    dek: "Deschutes County Search and Rescue reached the climber after 2 a.m.",
+    howToHelp: [{ label: "Deschutes County Search and Rescue", url: "https://example.com/rescue", kind: "learn" as const }],
+  };
+  if (honoreeForStory(named) !== "Deschutes County Search and Rescue") {
+    throw new Error("A group named in the headline should be the honoree.");
+  }
+  if (
+    honoreeForStory({
+      title: "A town gathered on a Saturday morning",
+      dek: "People showed up with rakes and bags.",
+      tags: [],
+      howToHelp: [],
+    }) !== KUDOS_FALLBACK_HONOREE
+  ) {
+    throw new Error("A story with no named helper should use the generic role.");
+  }
+  const safe = {
+    ...rescue,
+    title: "Firefighters saved a family and nobody was killed",
+    dek: "The crew pulled them out and nobody was killed.",
+    body: "The rescue ended before sunrise.",
+  };
+  if (kudosBlockReason(safe, [])) throw new Error("A rescue where nobody was killed should stay eligible.");
+  const blocked: [string, Story][] = [
+    ["shooting", { ...rescue, title: "Officers shot a suspect after a pursuit", dek: "Police shot and killed a suspect.", body: "The department described the use of force." }],
+    ["politics", { ...rescue, title: "A political rally for a candidate", dek: "The election night party filled a lot.", body: "Partisan signs lined the sidewalk." }],
+    ["death", { ...rescue, title: "The town mourned after a neighbor died", dek: "A funeral is planned for Friday.", body: "Friends gathered to remember him." }],
+    ["crime victim", { ...rescue, title: "Neighbors helped a crime victim rebuild", dek: "The crew replaced a door.", body: "The crime victim is safe now." }],
+  ];
+  for (const [label, story] of blocked) {
+    if (!kudosBlockReason(story, [])) throw new Error(`A ${label} story should not get a kudos card.`);
+  }
+  if (kudosBlockReason(rescue, [rescue.slug]) !== "editor-exclude") throw new Error("An editor exclude should remove a rescue.");
+  if (kudosBlockReason({ ...rescue, draft: true }, []) !== "draft") throw new Error("A draft should not get a card.");
+  parseKudosExclude({ exclude: [] });
+  for (const value of [{ exclude: ["Not A Slug"] }, { exclude: ["dup", "dup"] }, { exclude: [], extra: true }]) {
+    let failed = false;
+    try {
+      parseKudosExclude(value);
+    } catch {
+      failed = true;
+    }
+    if (!failed) throw new Error(`Kudos exclude config should reject ${JSON.stringify(value)}.`);
+  }
+  if (!kudosExcludeErrors([{ slug: "real" }], { exclude: ["missing-slug"] }).length) {
+    throw new Error("An exclude slug that is not published should fail.");
+  }
+  const liveExclude = loadKudosExclude();
+  const liveErrors = kudosExcludeErrors(published, liveExclude);
+  if (liveErrors.length) throw new Error(`Kudos exclude list:\n- ${liveErrors.join("\n- ")}`);
+  const eligible = filterKudos(published, liveExclude.exclude);
+  if (!eligible.some((story) => story.slug === rescue.slug)) throw new Error("The rescue should be on the kudos list.");
+  if (eligible.some((story) => liveExclude.exclude.includes(story.slug))) throw new Error("An excluded slug is still eligible.");
+
+  const card = kudosCardText({
+    headline: rescue.title,
+    honoree: honoreeForStory(rescue),
+    message: "Thank you.",
+    storyUrl: absoluteUrl(`/story/${rescue.slug}`),
+    siteName: "Example",
+  });
+  if (!card.includes("From:") || !card.includes("Shared via Example") || !card.startsWith("Good news kudos")) {
+    throw new Error("The card text should include the honoree line, a blank From line, and the publication credit.");
+  }
+  const mail = kudosMailto(card, rescue.title);
+  if (!mail.startsWith("mailto:?subject=") || /mailto:[^?]/.test(mail)) {
+    throw new Error("Email share should open the reader's app with no recipient.");
+  }
+  if (!kudosSms(card).startsWith("sms:?&body=")) throw new Error("Text share should open the reader's app with no recipient.");
+
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.includes(absoluteUrl(KUDOS_PATH))) throw new Error("The sitemap should include the kudos hub.");
+  if (urls.includes(absoluteUrl(kudosPath(rescue.slug)))) throw new Error("A thin kudos card should stay out of the sitemap.");
+  const linked = [
+    "components/footer.tsx",
+    "components/kindness-links.tsx",
+    "app/(site)/classroom/page.tsx",
+    "app/(site)/classroom/week/[start]/page.tsx",
+    "app/(site)/kindness-challenge/page.tsx",
+    "app/(site)/kindness-challenge/[start]/page.tsx",
+    "scripts/indexnow.ts",
+  ];
+  for (const file of linked) {
+    const text = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (!text.includes("KUDOS_PATH")) throw new Error(`${file} should link the kudos hub.`);
+  }
+  const storyPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/story/[slug]/page.tsx"), "utf8");
+  if (!storyPage.includes("Send a kudos card") || !storyPage.includes("kudosEligible")) {
+    throw new Error("Eligible story pages should link to a kudos card.");
+  }
+  const cardPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/kudos/[slug]/page.tsx"), "utf8");
+  if (!cardPage.includes("index: false") || !cardPage.includes("siteConfig.editor.name")) {
+    throw new Error("Kudos card pages should be noindex and use the editorial byline.");
+  }
+  if (cardPage.includes("Jane ") || cardPage.includes("By John")) throw new Error("A kudos page should not use a personal name.");
+  const hubPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/kudos/page.tsx"), "utf8");
+  if (!hubPage.includes("KUDOS_CLASSROOM_NOTE") || !hubPage.includes("siteConfig.editor.name") || !hubPage.includes("EmailSignup")) {
+    throw new Error("The kudos hub should include the classroom note, the masthead, and the newsletter form.");
+  }
+  if (KUDOS_CLASSROOM_NOTE.length < 80) throw new Error("The classroom note should tell students how to make a card.");
+  const cardUi = fs.readFileSync(path.join(process.cwd(), "components/kudos-card.tsx"), "utf8");
+  if (/\bfetch\s*\(/.test(cardUi) || cardUi.includes('from "fs"') || cardUi.includes('from "@/lib/kudos"')) {
+    throw new Error("The kudos card should stay in the browser and not import the server module.");
+  }
+  for (const needle of ["window.print", "toBlob", "navigator.share", "kudosMailto", "kudosSms"]) {
+    if (!cardUi.includes(needle)) throw new Error(`The kudos card should include ${needle}.`);
+  }
+
+  const plain = buttondownPayload("reader@example.com", "daily");
+  if (plain.metadata || plain.tags.length !== 1 || plain.tags[0] !== "daily") {
+    throw new Error("A signup with no state should send only the interest tag.");
+  }
+  const colorado = buttondownPayload("reader@example.com", "daily", "CO");
+  if (colorado.tags.length !== 1 || colorado.tags[0] !== "daily" || colorado.metadata?.state !== "state-co") {
+    throw new Error("A state preference should be Buttondown metadata state-co, beside the existing tag.");
+  }
+  if (buttondownPayload("reader@example.com", "membership", "DC").metadata?.state !== "state-dc") {
+    throw new Error("DC should be metadata state-dc.");
+  }
+  if (buttondownPayload("reader@example.com", "teachers", "OUT").metadata?.state !== "state-outside-us") {
+    throw new Error("Outside the US should be metadata state-outside-us.");
+  }
+  if (buttondownPayload("reader@example.com", "daily", "ZZ").metadata) {
+    throw new Error("An unknown state should be dropped.");
+  }
+  if (parseStatePreference("co") !== "CO" || parseStatePreference("") !== undefined || parseStatePreference("nope") !== undefined) {
+    throw new Error("State parsing should accept a USPS code and ignore a blank or unknown value.");
+  }
+  const beehiivPlain = beehiivPayload("reader@example.com", "daily");
+  if (beehiivPlain.custom_fields.length !== 1 || beehiivPlain.custom_fields[0]?.value !== "daily") {
+    throw new Error("Beehiiv without a state should keep the single interest field.");
+  }
+  const beehiivState = beehiivPayload("reader@example.com", "daily", "co");
+  if (beehiivState.custom_fields[1]?.value !== "state-co") throw new Error("Beehiiv should add the state only when chosen.");
+  const emailSource = fs.readFileSync(path.join(process.cwd(), "lib/email.ts"), "utf8");
+  if (emailSource.includes("/v1/emails") || emailSource.includes("subscribers/{")) {
+    throw new Error("Newsletter signup must not create or send an email.");
+  }
+  const signup = fs.readFileSync(path.join(process.cwd(), "components/email-signup.tsx"), "utf8");
+  if (!signup.includes("Your state (optional)") || !signup.includes("Outside the US") || !signup.includes("...(state ? { state } : {})")) {
+    throw new Error("The newsletter form should add an optional state and omit it when blank.");
+  }
+  const statePage = fs.readFileSync(path.join(process.cwd(), "app/(site)/state/[slug]/browse.tsx"), "utf8");
+  if (!statePage.includes("defaultState={state.code}")) throw new Error("A state page should preselect that state.");
+
+  const week = "2026-10-21";
+  const sample = (partial: Partial<Story> & Pick<Story, "slug" | "title" | "date" | "state">): Story => ({
+    ...rescue,
+    country: "US",
+    draft: false,
+    alsoStates: [],
+    ...partial,
+  });
+  const weekStories = [
+    sample({ slug: "co-one", title: "Neighbors in Denver opened a pantry", date: "2026-10-19", state: "CO" }),
+    sample({ slug: "co-two", title: "Teachers in Boulder planted a garden", date: "2026-10-21", state: "CO" }),
+    sample({ slug: "wy-shared", title: "A Wyoming crew crossed the state line", date: "2026-10-20", state: "WY", alsoStates: ["CO"] }),
+    sample({ slug: "co-old", title: "An older Colorado story", date: "2026-10-12", state: "CO" }),
+    sample({ slug: "co-draft", title: "A draft that should stay out", date: "2026-10-22", state: "CO", draft: true }),
+    sample({ slug: "gb-story", title: "A story from another country", date: "2026-10-22", state: "CO", country: "GB" }),
+  ];
+  const digest = buildStateDigest(weekStories, "co", week);
+  if (digest.start !== "2026-10-19" || digest.end !== "2026-10-25") throw new Error("The digest week should be Monday through Sunday.");
+  if (digest.stories.length !== 3) throw new Error(`Colorado should have 3 stories that week, got ${digest.stories.length}.`);
+  if (!digest.markdown.includes("Good news from Colorado") || !digest.markdown.includes("was not sent")) {
+    throw new Error("The digest should name the state and say it was not sent.");
+  }
+  if (!digest.markdown.includes(absoluteUrl("/story/co-one"))) throw new Error("The digest should link back to the story.");
+  if (digest.html.includes("<script>") || !digest.html.includes("&lt;")) {
+    const tricky = buildStateDigest(
+      [sample({ slug: "co-mark", title: "Neighbors <script> fixed a roof", date: "2026-10-19", state: "CO" })],
+      "CO",
+      week,
+    );
+    if (tricky.html.includes("<script>") || !tricky.html.includes("&lt;script&gt;")) {
+      throw new Error("Digest HTML should escape story titles.");
+    }
+  }
+  const coloradoRow = digest.coverage.find((row) => row.code === "CO");
+  const wyomingRow = digest.coverage.find((row) => row.code === "WY");
+  if (!coloradoRow || coloradoRow.count !== 3 || coloradoRow.enough !== (coloradoRow.count >= DIGEST_MIN_STORIES)) {
+    throw new Error("Colorado should be marked as having enough stories.");
+  }
+  if (!wyomingRow || wyomingRow.count !== 1 || wyomingRow.enough) throw new Error("Wyoming should be listed and not enough.");
+  if (digest.coverage.length !== 51) throw new Error("Coverage should include the 50 states and DC.");
+  if (!parseDigestArgs(["--state", "co", "--week", week]).ok) throw new Error("The digest command should accept a lowercase state.");
+  if (parseDigestArgs(["--state", "ZZ", "--week", week]).ok) throw new Error("An unknown state code should fail.");
+  if (parseDigestArgs(["--state", "CO", "--week", "2026-02-31"]).ok) throw new Error("A fake date should fail.");
+  if (parseDigestArgs(["--state", "CO", "--send"]).ok) throw new Error("The digest command should refuse a send flag.");
+  for (const file of ["scripts/state-digest.ts", "lib/state-digest.ts"]) {
+    const text = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (/\bfetch\s*\(|buttondown|nodemailer|\/v1\/emails/i.test(text)) {
+      throw new Error(`${file} should only build files for a person to review.`);
+    }
+  }
+  const docs = fs.readFileSync(path.join(process.cwd(), "docs/kudos-and-state-newsletters.md"), "utf8");
+  for (const needle of ["data/kudos-exclude.json", "newsletter:state-digest", "state-co", "/kudos", "index: false"]) {
+    if (!docs.includes(needle)) throw new Error(`The docs should mention ${needle}.`);
+  }
+  console.log(`Kudos: ${eligible.length} eligible stories. State digest sample week has ${digest.stories.length} Colorado stories.`);
+}
+
+function sampleTeen(partial: Partial<TeenCandidate> & Pick<TeenCandidate, "slug" | "title" | "date">): TeenCandidate {
+  return {
+    dek: "Students at a high school spent the week on a free project their club could finish.",
+    city: "Akron",
+    country: "US",
+    state: "OH",
+    category: "community",
+    tags: ["students", "kindness"],
+    sourceName: "Ideastream",
+    sourceUrl: "https://example.com/teen-story",
+    image: "/images/stories/teen.webp",
+    imageAlt: "Students carrying boxes of donations",
+    body: "The students finished the project.",
+    ...partial,
+  };
+}
+
+function assertTeenHub() {
+  if (TEENS_INDEX_PATH !== "/teens") throw new Error("The teen index should live at /teens.");
+  if (SERVICE_HOURS_PATH !== "/service-hours") throw new Error("The service hours log should live at /service-hours.");
+  if (!TEENS_INDEX_TITLE.toLowerCase().includes("good news for teens")) throw new Error("The teen index title should name teens.");
+  if (TEENS_INDEX_DESCRIPTION.length < 40 || SERVICE_HOURS_DESCRIPTION.length < 40) {
+    throw new Error("Teen and service-hours descriptions should say what the page is.");
+  }
+  if (TEEN_MOVES.length < 10 || TEEN_MOVES.length > 12) throw new Error("The club idea list should stay between 10 and 12 templates.");
+  if (new Set(TEEN_MOVES.map((move) => move.id)).size !== TEEN_MOVES.length) throw new Error("Club idea ids should be unique.");
+  for (const move of TEEN_MOVES) {
+    if (move.detail.length < 40 || move.permission.length < 20) throw new Error(`${move.id} needs a step and a permission note.`);
+  }
+
+  const coats = sampleTeen({ slug: "coats", title: "High school students collected coats for neighbors", date: "2026-11-10" });
+  const elementary = sampleTeen({
+    slug: "elementary",
+    title: "Students at an elementary school planted a garden",
+    dek: "The class planted vegetables with a teacher.",
+    date: "2026-11-10",
+  });
+  const highCountry = sampleTeen({
+    slug: "high-country",
+    title: "Alpine crayfish rescued after a High Country fire are heading home",
+    dek: "Crews carried the animals back to the creek.",
+    tags: ["wildlife-conservation"],
+    date: "2026-11-10",
+  });
+  const caldera = sampleTeen({
+    slug: "caldera",
+    title: "Caldera High students turned leftover pumpkins into compost",
+    dek: "Students spent a morning on the school field.",
+    date: "2026-11-09",
+  });
+  const shooting = sampleTeen({
+    slug: "shooting",
+    title: "High school students collected coats after a shooting",
+    date: "2026-11-10",
+  });
+  const clearInjury = sampleTeen({
+    slug: "clear-injury",
+    title: "High school students collected coats",
+    dek: "No one was injured while they worked.",
+    date: "2026-11-10",
+  });
+  if (!teenIdentity(coats) || !teenIdentity(caldera) || !teenIdentity(clearInjury)) {
+    throw new Error("A high school service story should qualify.");
+  }
+  if (teenIdentity(elementary)) throw new Error("An elementary story should stay off the teen pages.");
+  if (teenIdentity(highCountry)) throw new Error("High Country is not a high school.");
+  if (teenIdentity(shooting) || teenBlockReason(shooting) !== "violence") throw new Error("A shooting story should be blocked.");
+  for (const [slug, title, reason] of [
+    ["crime", "High school students returned a stolen bike", "crime"],
+    ["death", "High school students attended a funeral", "death"],
+    ["politics", "High school students went to an election rally", "politics"],
+    ["scandal", "High school students spoke about a scandal", "scandal"],
+    ["gambling", "High school students held a casino night", "gambling"],
+    ["substance", "High school students discussed vaping", "substance"],
+    ["self-harm", "High school students talked about suicide", "self-harm"],
+  ] as const) {
+    const story = sampleTeen({ slug, title, date: "2026-11-10" });
+    if (teenBlockReason(story) !== reason || teenIdentity(story)) {
+      throw new Error(`${slug} should be blocked as ${reason}, got ${teenBlockReason(story) ?? "nothing"}.`);
+    }
+  }
+
+  const older = sampleTeen({
+    slug: "older-coats",
+    title: "Teens in Dayton packed coats",
+    date: "2026-10-20",
+    tags: ["students", "kindness"],
+  });
+  const thin = buildTeenEditions([coats], emptyTeenEditorConfig(), "2026-11-12");
+  const thinWeek = thin.editions.find((edition) => edition.start === "2026-11-09");
+  if (!thinWeek || thinWeek.stories.some((pick) => pick.fromArchive)) {
+    throw new Error("A one-story week with no earlier match should stay short and not invent an archive story.");
+  }
+  if (!thinWeek.shortPage || thinWeek.weekCount !== 1) throw new Error("A one-story week should say it is short.");
+  const filled = buildTeenEditions([older, coats], emptyTeenEditorConfig(), "2026-11-12");
+  const filledWeek = filled.editions.find((edition) => edition.start === "2026-11-09");
+  if (!filledWeek || filledWeek.archiveCount !== 1 || filledWeek.stories.filter((pick) => pick.fromArchive)[0]?.story.slug !== "older-coats") {
+    throw new Error("A thin week should borrow one labeled story from a recent week.");
+  }
+  if (filledWeek.stories.some((pick) => pick.fromArchive && weekStart(pick.story.date) >= filledWeek.start)) {
+    throw new Error("Archive stories have to come from an earlier week.");
+  }
+  const many = Array.from({ length: 8 }, (_, index) =>
+    sampleTeen({
+      slug: `many-${index}`,
+      title: `High school students built project ${index} for neighbors`,
+      date: addDays("2026-11-09", index % 5),
+    }),
+  );
+  const capped = buildTeenEditions(many, emptyTeenEditorConfig(), "2026-11-12").editions.find((edition) => edition.start === "2026-11-09");
+  if (!capped || capped.stories.length !== TEEN_STORY_MAX || capped.archiveCount !== 0) {
+    throw new Error("A full week should stop at six stories and skip the archive.");
+  }
+  const future = buildTeenEditions(
+    [sampleTeen({ slug: "future", title: "High school students planted trees", date: "2026-11-16" })],
+    emptyTeenEditorConfig(),
+    "2026-11-12",
+  );
+  if (future.editions.some((edition) => edition.start > "2026-11-09")) throw new Error("A week that has not started should not be a teen page.");
+  const early = buildTeenEditions(
+    [sampleTeen({ slug: "early", title: "High school students planted trees", date: "2026-09-30" })],
+    emptyTeenEditorConfig(),
+    "2026-11-12",
+  );
+  if (early.editions.some((edition) => edition.stories.some((pick) => pick.story.slug === "early" && !pick.fromArchive))) {
+    throw new Error("A story before launch should not open its own week.");
+  }
+
+  const pinned = buildTeenEditions([coats, elementary], { exclude: [], weeks: { "2026-11-09": ["elementary"] } }, "2026-11-12");
+  const pinnedWeek = pinned.editions.find((edition) => edition.start === "2026-11-09");
+  if (!pinnedWeek?.stories.some((pick) => pick.story.slug === "elementary" && pick.pinned)) {
+    throw new Error("A pin should add a safe story the age filter would skip.");
+  }
+  const blockedPin = buildTeenEditions([shooting], { exclude: [], weeks: { "2026-11-09": ["shooting"] } }, "2026-11-12");
+  if (!blockedPin.pinErrors.some((error) => error.includes("shooting") && error.includes("violence"))) {
+    throw new Error("A pin that fails the safety filter should be an error.");
+  }
+  if (blockedPin.editions.some((edition) => edition.stories.some((pick) => pick.story.slug === "shooting"))) {
+    throw new Error("A rejected pin should not publish the shooting story.");
+  }
+  const hidden = buildTeenEditions([coats], { exclude: ["coats"], weeks: {} }, "2026-11-12");
+  if (hidden.editions.some((edition) => edition.stories.some((pick) => pick.story.slug === "coats"))) {
+    throw new Error("An exclude slug should remove the story.");
+  }
+  const missing = buildTeenEditions([], { exclude: ["missing-slug"], weeks: { "2026-11-09": ["missing-slug"] } }, "2026-11-12");
+  if (!missing.pinErrors.some((error) => error.includes("missing-slug"))) throw new Error("A missing pin slug should fail.");
+  if (parseTeenEditorConfig({ exclude: [], weeks: {} }).exclude.length !== 0) throw new Error("An empty teen file should mean no pins.");
+  for (const value of [{ exclude: ["Not A Slug"], weeks: {} }, { exclude: [], weeks: { "2026-11-10": ["coats"] } }, { extra: true }]) {
+    let threw = false;
+    try {
+      parseTeenEditorConfig(value);
+    } catch {
+      threw = true;
+    }
+    if (!threw) throw new Error("A bad teen editor file should fail.");
+  }
+
+  const moves = teenMoves([coats]);
+  if (moves.length < 2 || moves.length > 3) throw new Error("Your move should offer 2 or 3 ideas.");
+  const prompts = teenPrompts([coats]);
+  if (prompts.length < 2 || prompts.length > 3) throw new Error("Advisory should have 2 or 3 prompts.");
+  const markupWeek = filledWeek;
+  if (!markupWeek.newsletterText.includes(markupWeek.stories[0].story.sourceName) || !markupWeek.newsletterText.includes(markupWeek.stories[0].story.sourceUrl)) {
+    throw new Error("The newsletter should credit the original outlet and link to it.");
+  }
+  if (!markupWeek.newsletterText.includes(siteConfig.name) || !markupWeek.newsletterHtml.includes("/story/")) {
+    throw new Error("The newsletter should credit this site and link back.");
+  }
+  const nasty = buildTeenEditions(
+    [sampleTeen({ slug: "nasty", title: `Students <built> a "trap"`, date: "2026-11-10" })],
+    emptyTeenEditorConfig(),
+    "2026-11-12",
+  ).editions.find((edition) => edition.stories.length);
+  if (!nasty || nasty.newsletterHtml.includes("<built>") || !nasty.newsletterHtml.includes("&lt;built&gt;")) {
+    throw new Error("Newsletter HTML should escape story text.");
+  }
+  if (markupWeek.archiveCount > 0 && !markupWeek.newsletterText.includes("From the recent archive")) {
+    throw new Error("An archive story in the newsletter should be labeled.");
+  }
+  const schema = JSON.stringify(
+    listingJsonLd({
+      name: markupWeek.title,
+      description: markupWeek.description,
+      path: markupWeek.path,
+      crumbs: [
+        { name: "Today", path: "/" },
+        { name: "Good News for Teens", path: TEENS_INDEX_PATH },
+      ],
+      stories: markupWeek.stories.map((pick) => pick.story),
+    }),
+  );
+  if (!schema.includes("CollectionPage") || !schema.includes("ItemList") || !schema.includes("BreadcrumbList")) {
+    throw new Error("A teen week should be a CollectionPage with an ItemList.");
+  }
+  const hoursSchema = JSON.stringify(
+    webPageJsonLd({
+      name: SERVICE_HOURS_TITLE,
+      description: SERVICE_HOURS_DESCRIPTION,
+      path: SERVICE_HOURS_PATH,
+      crumbs: [
+        { name: "Today", path: "/" },
+        { name: "Service hours", path: SERVICE_HOURS_PATH },
+      ],
+    }),
+  );
+  if (!hoursSchema.includes("WebPage") || !hoursSchema.includes("BreadcrumbList")) {
+    throw new Error("The service hours page should be a WebPage with breadcrumbs.");
+  }
+
+  const editions = getTeenEditions();
+  const published = getPublishedStories();
+  const bySlug = new Map(published.map((story) => [story.slug, story]));
+  if (!editions.length) throw new Error("Launch week should have a teen page.");
+  for (const edition of editions) {
+    if (edition.start !== weekStart(edition.start) || edition.path !== `/teens/${edition.start}`) {
+      throw new Error(`${edition.path} should be keyed to Monday.`);
+    }
+    if (edition.stories.length > TEEN_STORY_MAX) throw new Error(`${edition.path} has more than ${TEEN_STORY_MAX} stories.`);
+    if (edition.moves.length < 2 || edition.moves.length > 3) throw new Error(`${edition.path} should have 2 or 3 club ideas.`);
+    if (edition.prompts.length < 2 || edition.prompts.length > 3) throw new Error(`${edition.path} should have 2 or 3 prompts.`);
+    if (edition.weekCount >= TEEN_STORY_MIN && edition.archiveCount !== 0) {
+      throw new Error(`${edition.path} filled from the archive even though the week had enough stories.`);
+    }
+    for (const pick of edition.stories) {
+      if (teenBlockReason(pick.story)) throw new Error(`${pick.story.slug} is blocked and still on ${edition.path}.`);
+      if (!pick.pinned && !teenIdentity(pick.story)) throw new Error(`${pick.story.slug} is on ${edition.path} without a teen match.`);
+      const live = bySlug.get(pick.story.slug);
+      if (!live) throw new Error(`${pick.story.slug} on ${edition.path} is not published.`);
+      if (pick.fromArchive && weekStart(live.date) >= edition.start) throw new Error(`${pick.story.slug} is labeled archive inside its own week.`);
+      if (!pick.fromArchive && weekStart(live.date) !== edition.start) throw new Error(`${pick.story.slug} is not from ${edition.start}.`);
+    }
+    if (!edition.newsletterHtml.includes("&") && edition.stories.some((pick) => /[&<>"]/.test(pick.story.title + pick.story.dek))) {
+      throw new Error(`${edition.path} newsletter should escape HTML.`);
+    }
+  }
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  if (!urls.has(absoluteUrl(TEENS_INDEX_PATH)) || !urls.has(absoluteUrl(SERVICE_HOURS_PATH))) {
+    throw new Error("The sitemap should include /teens and /service-hours.");
+  }
+  for (const edition of editions) {
+    if (!urls.has(absoluteUrl(edition.path))) throw new Error(`The sitemap should include ${edition.path}.`);
+  }
+  const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
+  const kids = fs.readFileSync(path.join(process.cwd(), "app/(site)/kids/browse.tsx"), "utf8");
+  const classroom = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/page.tsx"), "utf8");
+  const kindness = fs.readFileSync(path.join(process.cwd(), "app/(site)/kindness-challenge/page.tsx"), "utf8");
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  const hours = fs.readFileSync(path.join(process.cwd(), "app/(site)/service-hours/log.tsx"), "utf8");
+  const hoursPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/service-hours/page.tsx"), "utf8");
+  if (!footer.includes("TEENS_INDEX_PATH") || !footer.includes("SERVICE_HOURS_PATH")) {
+    throw new Error("The footer should link the teen hub and the service hours log.");
+  }
+  if (!kids.includes('href="/teens"') || !classroom.includes('href="/teens"')) {
+    throw new Error("Kids and classroom pages should link to Good News for Teens.");
+  }
+  if (!kindness.includes('href="/teens"') || !kindness.includes('href="/service-hours"')) {
+    throw new Error("The kindness challenge should link to teens and service hours.");
+  }
+  if (!indexNow.includes("TEENS_INDEX_PATH") || !indexNow.includes("teensToPrerender")) {
+    throw new Error("IndexNow should ping the teen pages.");
+  }
+  if (/type="email"|fetch\s*\(/.test(hours) || /type="email"|fetch\s*\(/.test(hoursPage)) {
+    throw new Error("The service hours log should not collect email or send the form.");
+  }
+  if (!hours.includes("Clear my data") || !hours.includes("localStorage")) {
+    throw new Error("The service hours log should stay in localStorage and offer a clear button.");
+  }
+  if (!hoursPage.includes("does not certify")) throw new Error("The service hours page should say this site does not certify hours.");
+  const docs = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!docs.includes("## Good News for Teens") || !docs.includes("data/teens.json") || !docs.includes("exclude")) {
+    throw new Error("ADDING_STORIES.md should explain how teen stories are picked and how to pin or exclude them.");
+  }
+  const current = editions[editions.length - 1];
+  const previous = editions[editions.length - 2];
+  console.log(
+    `Teen weeks: ${editions.length}. Current ${current?.start ?? "none"} has ${current?.weekCount ?? 0} this week and ${current?.archiveCount ?? 0} from the archive. Previous ${previous?.start ?? "none"} has ${previous?.weekCount ?? 0} this week and ${previous?.archiveCount ?? 0} from the archive.`,
+  );
+}
+
+function breakRouteExists(href: string): boolean {
+  if (/^\/quiz\/\d{4}-\d{2}-\d{2}$/.test(href)) {
+    return fs.existsSync(path.join(process.cwd(), "app/(site)/quiz/[start]/page.tsx"));
+  }
+  const parts = href.split("/").filter(Boolean);
+  return fs.existsSync(path.join(process.cwd(), "app/(site)", ...parts, "page.tsx"));
+}
+
+function assertBreakPack() {
+  const thanksgiving = BREAK_EDITIONS.find((edition) => edition.slug === "thanksgiving-2026");
+  const winter = BREAK_EDITIONS.find((edition) => edition.slug === "winter-2026");
+  if (!thanksgiving || thanksgiving.start !== "2026-11-21" || thanksgiving.end !== "2026-11-29") {
+    throw new Error("Thanksgiving 2026 should run Nov 21 through Nov 29.");
+  }
+  if (!winter || winter.start !== "2026-12-19" || winter.end !== "2027-01-04") {
+    throw new Error("Winter 2026 should run Dec 19 through Jan 4.");
+  }
+  if (featuredBreakEdition("2026-11-13").slug !== "thanksgiving-2026") {
+    throw new Error("On Nov 13 the break index should feature the upcoming Thanksgiving pack.");
+  }
+  if (editionStatus(thanksgiving, "2026-11-25") !== "current") throw new Error("Nov 25 should be inside Thanksgiving break.");
+  if (featuredBreakEdition("2026-12-01").slug !== "winter-2026") throw new Error("Dec 1 should look ahead to winter break.");
+  if (editionStatus(thanksgiving, "2026-12-01") !== "past") throw new Error("Thanksgiving should be past on Dec 1.");
+  if (editionStatus(winter, "2026-12-25") !== "current") throw new Error("Dec 25 should be inside winter break.");
+  if (featuredBreakEdition("2027-01-10").slug !== "winter-2026") throw new Error("After both breaks, the latest pack should stay up.");
+  if (editionStatus(winter, "2027-01-10") !== "past") throw new Error("Winter break should be past on Jan 10.");
+
+  const published = getPublishedStories();
+  for (const edition of BREAK_EDITIONS) {
+    const config = BREAK_PINS[edition.slug];
+    if (!config) throw new Error(`Add a pins entry for ${edition.slug}.`);
+    const selected = selectBreakStories(published, edition, config, "2026-11-13");
+    if (selected.errors.length) throw new Error(selected.errors.join("; "));
+    if (selected.stories.length < 5 || selected.stories.length > 7) {
+      throw new Error(`${edition.slug} should pick 5 to 7 stories, got ${selected.stories.length}.`);
+    }
+    for (const story of selected.stories) {
+      const reason = breakBlockReason(story);
+      if (reason) throw new Error(`${story.slug} is in ${edition.slug} but blocked (${reason}).`);
+      if (story.date > "2026-11-13") throw new Error(`${story.slug} is dated after the pack's as-of day.`);
+    }
+    const activities = activitiesForEdition(edition.slug);
+    const hrefs = activities.map((activity) => activity.href);
+    for (const banned of ["/word-search", "/starters", "/advent", "/homeschool"]) {
+      if (hrefs.some((href) => href === banned || href.startsWith(`${banned}/`))) {
+        throw new Error(`${edition.slug} links to ${banned}, which is not on main.`);
+      }
+    }
+    if (edition.slug === "thanksgiving-2026" && !hrefs.includes(TABLE_TALK_PATH)) {
+      throw new Error("The Thanksgiving pack should link Table Talk.");
+    }
+    if (edition.slug === "winter-2026" && hrefs.includes(TABLE_TALK_PATH)) {
+      throw new Error("The winter pack should not link Table Talk.");
+    }
+    for (const activity of activities) {
+      if (!breakRouteExists(activity.href)) throw new Error(`${activity.href} is linked from the break pack but has no page.`);
+    }
+  }
+
+  const hoist = published.find((story) => story.slug === "las-vegas-hiker-hoist");
+  if (hoist && !breakBlockReason(hoist)) throw new Error("A hiker hoist is a rescue, not a break-pack story.");
+  const sample = published.find((story) => !breakBlockReason(story));
+  if (!sample) throw new Error("Expected at least one classroom story to pass the break filter.");
+  const blocked = selectBreakStories(
+    [
+      {
+        ...sample,
+        slug: "bad-shooting",
+        title: "A shooting nearby",
+        dek: "A shooting nearby kept people home.",
+        body: "A shooting nearby kept people home while neighbors checked on one another and stayed in for the night.",
+        kidSummary: "People heard a shooting nearby and stayed home. Neighbors checked on one another and read together until morning.",
+      },
+      sample,
+    ],
+    thanksgiving,
+    { pins: ["bad-shooting"], exclude: [] },
+    "2026-11-13",
+  );
+  if (!blocked.errors.some((error) => error.includes("blocked"))) throw new Error("A pin cannot bypass the break filter.");
+  if (blocked.stories.some((story) => story.slug === "bad-shooting")) throw new Error("A blocked pin was still packed.");
+
+  const bingo = resolvedBingoActs(published);
+  if (bingo.errors.length) throw new Error(bingo.errors.join("; "));
+  if (bingo.acts.length < 40) throw new Error(`Kindness Bingo should list at least 40 acts, got ${bingo.acts.length}.`);
+  const inspired = bingo.acts.filter((act) => act.storyPath).length;
+  if (inspired < 12 || inspired > 16) throw new Error(`About a third of bingo acts should name a story, got ${inspired} of ${bingo.acts.length}.`);
+  const card = buildBingoCard(bingo.acts, 123);
+  const again = buildBingoCard(bingo.acts, 123);
+  if (JSON.stringify(card) !== JSON.stringify(again)) throw new Error("A bingo seed should rebuild the same card.");
+  if (card.length !== 25 || card[12]?.kind !== "free") throw new Error("The bingo center should be free.");
+  const actIds = card.flatMap((cell) => (cell.kind === "act" ? [cell.act.id] : []));
+  if (new Set(actIds).size !== 24) throw new Error("A bingo card should use 24 different acts.");
+  if (parseCardSeed("123") !== 123 || parseCardSeed("0") || parseCardSeed("1000000") || parseCardSeed("abc")) {
+    throw new Error("Bingo card seeds should be whole numbers from 1 to 999999.");
+  }
+
+  const urls = sitemap().map((entry) => entry.url);
+  for (const path of [BREAK_INDEX_PATH, BINGO_PATH, "/break/thanksgiving-2026", "/break/winter-2026"]) {
+    if (!urls.some((url) => url.endsWith(path))) throw new Error(`The sitemap should include ${path}.`);
+  }
+  const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
+  if (!footer.includes("BREAK_INDEX_PATH") || !footer.includes("BINGO_PATH")) {
+    throw new Error("The footer should link the break pack and Kindness Bingo.");
+  }
+  const kids = fs.readFileSync(path.join(process.cwd(), "app/(site)/kids/browse.tsx"), "utf8");
+  const kindness = fs.readFileSync(path.join(process.cwd(), "app/(site)/kindness-challenge/page.tsx"), "utf8");
+  if (!kids.includes("BreakPromo") || !kindness.includes("BreakPromo")) {
+    throw new Error("Kids and Kindness Challenge should show the break-pack card.");
+  }
+  for (const file of ["app/(site)/break/page.tsx", "app/(site)/break/[slug]/page.tsx", "app/(site)/kindness-bingo/page.tsx"]) {
+    const page = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (!page.includes("EmailSignup")) throw new Error(`${file} should use the newsletter signup.`);
+    if (page.includes("Jane ") || page.includes("By John")) throw new Error(`${file} should use the public masthead, not a personal name.`);
+  }
+  const indexPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/break/page.tsx"), "utf8");
+  if (!indexPage.includes("Denver")) throw new Error("The break index should say it follows Denver time.");
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (home.includes("BreakPromo") || home.includes("BREAK_INDEX_PATH")) {
+    throw new Error("The homepage already rotates seasonal banners. Do not add a break-pack banner there.");
+  }
+  console.log(`Break packs: ${BREAK_EDITIONS.map((edition) => edition.slug).join(", ")}. Bingo acts ${bingo.acts.length}, inspired ${inspired}.`);
+}
+
 async function assertGoodNeighbor() {
   if (voteShareText("Example", "Ada") !== "I voted for Ada on Example") {
     throw new Error("The share line should say who the reader picked.");
@@ -4576,128 +6718,925 @@ function assertTableTalk() {
   );
 }
 
-function breakRouteExists(href: string): boolean {
-  if (/^\/quiz\/\d{4}-\d{2}-\d{2}$/.test(href)) {
-    return fs.existsSync(path.join(process.cwd(), "app/(site)/quiz/[start]/page.tsx"));
-  }
-  const parts = href.split("/").filter(Boolean);
-  return fs.existsSync(path.join(process.cwd(), "app/(site)", ...parts, "page.tsx"));
+function yearFixture(partial: Partial<YearReviewStory> & Pick<YearReviewStory, "slug" | "date">): YearReviewStory {
+  return {
+    title: "Neighbors opened a library garden for the town",
+    dek: "Volunteers planted beds and left the gate open for anyone who wanted tomatoes.",
+    city: "Boulder",
+    country: "US",
+    state: "CO",
+    alsoStates: [],
+    category: "community",
+    tags: ["neighbors"],
+    sourceName: "A local paper",
+    sourceUrl: "https://example.com/story",
+    image: "/images/stories/example.webp",
+    imageAlt: "A garden bed beside a brick library",
+    body: "Volunteers filled the beds and left the gate open.",
+    kidFriendly: false,
+    ...partial,
+  };
 }
 
-function assertBreakPack() {
-  const thanksgiving = BREAK_EDITIONS.find((edition) => edition.slug === "thanksgiving-2026");
-  const winter = BREAK_EDITIONS.find((edition) => edition.slug === "winter-2026");
-  if (!thanksgiving || thanksgiving.start !== "2026-11-21" || thanksgiving.end !== "2026-11-29") {
-    throw new Error("Thanksgiving 2026 should run Nov 21 through Nov 29.");
+function adventFixture(extra: Partial<AdventCandidate> & Pick<AdventCandidate, "slug" | "tags">): AdventCandidate {
+  return {
+    title: "Neighbors shared a garden with children nearby",
+    dek: "A short verified summary with enough words to stand as a sentence.",
+    body: "Volunteers planted beds and left the gate open for the neighborhood.",
+    date: "2026-10-18",
+    sourceName: "A local paper",
+    sourceUrl: "https://example.com/story",
+    kidFriendly: true,
+    kidSummary: "Neighbors planted a garden and shared the food with children.",
+    ...extra,
+  };
+}
+
+function assertAdvent() {
+  if (ADVENT_ACTS.length !== 24) throw new Error("The advent calendar needs 24 kind acts.");
+  const titles = new Set<string>();
+  const banned = /\b(?:buy|purchase|purchases|donate|donation|donations|\$|dollars?|money|venmo|gofundme|paypal)\b|https?:|@/i;
+  for (const act of ADVENT_ACTS) {
+    if (act.day !== ADVENT_ACTS.indexOf(act) + 1) throw new Error(`Act ${act.title} is not in day order.`);
+    if (act.title.length < 8 || act.detail.length < 40) throw new Error(`Act “${act.title}” is too short.`);
+    if (titles.has(act.title)) throw new Error(`Duplicate act ${act.title}`);
+    titles.add(act.title);
+    if (banned.test(`${act.title} ${act.detail}`)) throw new Error(`Act “${act.title}” should stay free of purchases, donations, and links.`);
   }
-  if (!winter || winter.start !== "2026-12-19" || winter.end !== "2027-01-04") {
-    throw new Error("Winter 2026 should run Dec 19 through Jan 4.");
+  const tagError = adventActTagsAreReal();
+  if (tagError) throw new Error(tagError);
+  if (ADVENT_SHARE.length > 200) throw new Error("The advent share text should stay short enough to post.");
+
+  if (doorStatus(1, "2026-11-30") !== "locked" || doorStatus(1, "2026-12-01") !== "open") {
+    throw new Error("Door 1 should open on December 1.");
   }
-  if (featuredBreakEdition("2026-11-13").slug !== "thanksgiving-2026") {
-    throw new Error("On Nov 13 the break index should feature the upcoming Thanksgiving pack.");
+  if (doorStatus(2, "2026-12-01") !== "locked" || doorStatus(24, "2026-12-24") !== "open" || doorStatus(24, "2026-12-26") !== "open") {
+    throw new Error("Door locks should follow the Denver calendar date.");
   }
-  if (editionStatus(thanksgiving, "2026-11-25") !== "current") throw new Error("Nov 25 should be inside Thanksgiving break.");
-  if (featuredBreakEdition("2026-12-01").slug !== "winter-2026") throw new Error("Dec 1 should look ahead to winter break.");
-  if (editionStatus(thanksgiving, "2026-12-01") !== "past") throw new Error("Thanksgiving should be past on Dec 1.");
-  if (editionStatus(winter, "2026-12-25") !== "current") throw new Error("Dec 25 should be inside winter break.");
-  if (featuredBreakEdition("2027-01-10").slug !== "winter-2026") throw new Error("After both breaks, the latest pack should stay up.");
-  if (editionStatus(winter, "2027-01-10") !== "past") throw new Error("Winter break should be past on Jan 10.");
+  if (adventBannerVisible(new Date("2026-11-29T18:00:00Z")) || adventBannerVisible(new Date("2026-11-30T06:30:00Z"))) {
+    throw new Error("The advent line should stay off before November 30 in Denver.");
+  }
+  if (!adventBannerVisible(new Date("2026-11-30T07:00:00Z")) || !adventBannerVisible(new Date("2026-12-24T19:00:00Z"))) {
+    throw new Error("The advent line should show from November 30 through December 24.");
+  }
+  if (adventBannerVisible(new Date("2026-12-25T07:00:00Z"))) {
+    throw new Error("The advent line should come down on December 25.");
+  }
+  const dec1 = new Date("2026-12-01T19:00:00Z");
+  const dec3 = new Date("2026-12-03T19:00:00Z");
+  if (activeHomepageBanner(dec1) !== "giving-tuesday" || !adventBannerVisible(dec1)) {
+    throw new Error("On December 1 the Giving Tuesday banner should keep the single slot and the advent line should still show.");
+  }
+  if (activeHomepageBanner(dec3) !== null || !adventBannerVisible(dec3)) {
+    throw new Error("On December 3 the advent line should show with no other seasonal banner.");
+  }
+
+  const previewNow = new Date("2026-11-03T18:00:00Z");
+  if (adventToday("2026-12-10", previewNow, false) !== "2026-11-03") {
+    throw new Error("Production should ignore a preview date.");
+  }
+  if (adventToday("2026-12-10", previewNow, true) !== "2026-12-10") {
+    throw new Error("A dev server should be able to preview a Denver date.");
+  }
+  if (adventToday("2026-02-31", previewNow, true) !== "2026-11-03") {
+    throw new Error("A bad preview date should fall through.");
+  }
+
+  const tomorrow = adventNextPrompt(3, "2026-12-03");
+  if (tomorrow.text !== "Come back tomorrow for door 4." || tomorrow.href !== adventDayPath(4)) {
+    throw new Error("An open door should point to tomorrow.");
+  }
+  if (!adventNextPrompt(3, "2026-11-20").text.includes("December 1")) {
+    throw new Error("Before December, the prompt should say when the first door opens.");
+  }
+  if (!adventNextPrompt(10, "2026-12-26").text.includes("All 24 doors are open.")) {
+    throw new Error("After December 24, the prompt should say every door is open.");
+  }
+  if (adventNextPrompt(2, "2026-12-10").href !== adventDayPath(10)) {
+    throw new Error("A past door should point at today's door.");
+  }
+
+  const lockedLines = adventOgLines({
+    day: 4,
+    status: "locked",
+    act: ADVENT_ACTS[3],
+    story: adventFixture({ slug: "secret-story", tags: ["birds"], title: "Secret title that must not leak" }),
+  });
+  if (lockedLines.title.includes("Secret") || !lockedLines.title.includes("opens December 4")) {
+    throw new Error("A locked door image should not reveal the story.");
+  }
+
+  const both = adventFixture({ slug: "both-story", tags: ["libraries", "kids", "students"], date: "2026-10-01" });
+  const kids = adventFixture({ slug: "kids-story", tags: ["kids", "students"], date: "2026-10-02" });
+  const placed = buildAdventCalendar([both, kids], { pins: {} }, "2026-12-24");
+  if (placed.doors.find((door) => door.day === 1)?.story?.slug !== "both-story") {
+    throw new Error("A library story should stay on the reading door when a broader day could also use it.");
+  }
+  if (placed.doors.find((door) => door.day === 9)?.story?.slug !== "kids-story") {
+    throw new Error("The classmate door should take the remaining classroom story.");
+  }
+
+  const pinned = buildAdventCalendar([both, kids], { pins: { "9": "both-story" } }, "2026-12-24");
+  const pinnedDoor = pinned.doors.find((door) => door.day === 9);
+  if (!pinnedDoor?.pinned || pinnedDoor.story?.slug !== "both-story") throw new Error("A pin should choose that door's story.");
+  if (pinned.doors.some((door) => door.day !== 9 && door.story?.slug === "both-story")) {
+    throw new Error("A pinned story should not also be used on another door.");
+  }
+
+  const violent = adventFixture({
+    slug: "violent-story",
+    tags: ["libraries"],
+    title: "Neighbors held a vigil after the shooting",
+    kidSummary: "A class talked about a shooting in town and then planted flowers together.",
+  });
+  const blocked = buildAdventCalendar([violent, kids], { pins: { "1": "violent-story" } }, "2026-12-01");
+  if (!blocked.pinErrors.some((error) => error.includes("violent-story"))) {
+    throw new Error("A pin should not put a violent story on a door.");
+  }
+  if (blocked.doors.some((door) => door.story?.slug === "violent-story")) {
+    throw new Error("The blocked pin should not fill a door.");
+  }
+  const adult = buildAdventCalendar([adventFixture({ slug: "adult-story", tags: ["libraries"], kidFriendly: false })], { pins: { "1": "adult-story" } }, "2026-12-01");
+  if (!adult.pinErrors.some((error) => error.includes("kid-friendly"))) throw new Error("A pin should require a kid-friendly story.");
+  const missing = buildAdventCalendar([], { pins: { "4": "missing-slug" } }, "2026-12-04");
+  if (!missing.pinErrors.some((error) => error.includes("missing-slug"))) throw new Error("A missing pin should be reported.");
+  const duplicate = buildAdventCalendar([both], { pins: { "1": "both-story", "3": "both-story" } }, "2026-12-24");
+  if (!duplicate.pinErrors.some((error) => error.includes("already used"))) throw new Error("A story should not be pinned twice.");
+  if (duplicate.doors.filter((door) => door.story?.slug === "both-story").length !== 1) {
+    throw new Error("A repeated pin should only fill one door.");
+  }
+
+  for (const value of [{ pins: { "25": "both-story" } }, { pins: { "01": "both-story" } }, { pins: { "1": "Not A Slug" } }, { extra: true }]) {
+    let threw = false;
+    try {
+      parseAdventEditorConfig(value);
+    } catch {
+      threw = true;
+    }
+    if (!threw) throw new Error(`Advent config should reject ${JSON.stringify(value)}`);
+  }
 
   const published = getPublishedStories();
-  for (const edition of BREAK_EDITIONS) {
-    const config = BREAK_PINS[edition.slug];
-    if (!config) throw new Error(`Add a pins entry for ${edition.slug}.`);
-    const selected = selectBreakStories(published, edition, config, "2026-11-13");
-    if (selected.errors.length) throw new Error(selected.errors.join("; "));
-    if (selected.stories.length < 5 || selected.stories.length > 7) {
-      throw new Error(`${edition.slug} should pick 5 to 7 stories, got ${selected.stories.length}.`);
-    }
-    for (const story of selected.stories) {
-      const reason = breakBlockReason(story);
-      if (reason) throw new Error(`${story.slug} is in ${edition.slug} but blocked (${reason}).`);
-      if (story.date > "2026-11-13") throw new Error(`${story.slug} is dated after the pack's as-of day.`);
-    }
-    const activities = activitiesForEdition(edition.slug);
-    const hrefs = activities.map((activity) => activity.href);
-    for (const banned of ["/word-search", "/starters", "/advent", "/homeschool"]) {
-      if (hrefs.some((href) => href === banned || href.startsWith(`${banned}/`))) {
-        throw new Error(`${edition.slug} links to ${banned}, which is not on main.`);
-      }
-    }
-    if (edition.slug === "thanksgiving-2026" && !hrefs.includes(TABLE_TALK_PATH)) {
-      throw new Error("The Thanksgiving pack should link Table Talk.");
-    }
-    if (edition.slug === "winter-2026" && hrefs.includes(TABLE_TALK_PATH)) {
-      throw new Error("The winter pack should not link Table Talk.");
-    }
-    for (const activity of activities) {
-      if (!breakRouteExists(activity.href)) throw new Error(`${activity.href} is linked from the break pack but has no page.`);
-    }
+  const config = loadAdventConfig();
+  const live = buildAdventCalendar(published, config, "2026-12-24");
+  if (live.pinErrors.length) throw new Error(`Advent config: ${live.pinErrors.join("; ")}`);
+  if (live.doors.length !== 24) throw new Error("The calendar should have 24 doors.");
+  const slugs = new Set<string>();
+  for (const door of live.doors) {
+    if (!door.story) throw new Error(`Door ${door.day} has no archive story.`);
+    if (slugs.has(door.story.slug)) throw new Error(`${door.story.slug} is used on more than one door.`);
+    slugs.add(door.story.slug);
+    const reason = adventBlockReason(door.story);
+    if (reason) throw new Error(`${door.story.slug} is on door ${door.day} but ${reason}.`);
+    const pin = config.pins[String(door.day)];
+    if (door.pinned !== (pin === door.story.slug)) throw new Error(`Door ${door.day} pin flag does not match the editor file.`);
+    if (!door.pinned && door.score === 0) throw new Error(`Door ${door.day} (${door.act.theme}) has a weak automatic match.`);
+  }
+  const early = buildAdventCalendar(published, config, "2026-11-15");
+  if (early.doors.some((door) => door.status !== "locked")) throw new Error("Every door should be locked on November 15.");
+  if (early.doors.map((door) => door.story?.slug).join() !== live.doors.map((door) => door.story?.slug).join()) {
+    throw new Error("Story picks should not change just because a door is locked.");
+  }
+  const opened = buildAdventCalendar(published, config, "2026-12-10");
+  const openDays = opened.doors.filter((door) => door.status === "open").map((door) => door.day);
+  if (openDays.join(",") !== "1,2,3,4,5,6,7,8,9,10") throw new Error(`December 10 should open doors 1 through 10, got ${openDays.join(",")}.`);
+  const earlyPaths = adventIndexablePaths(early);
+  if (earlyPaths.includes(adventDayPath(1)) || !earlyPaths.includes(ADVENT_PATH) || !earlyPaths.includes(ADVENT_PRINT_PATH)) {
+    throw new Error("Before December, the sitemap list should be the calendar and the print page only.");
+  }
+  const midPaths = adventIndexablePaths(opened);
+  if (!midPaths.includes(adventDayPath(10)) || midPaths.includes(adventDayPath(11))) {
+    throw new Error("The sitemap list should include open doors and leave later doors out.");
   }
 
-  const hoist = published.find((story) => story.slug === "las-vegas-hiker-hoist");
-  if (hoist && !breakBlockReason(hoist)) throw new Error("A hiker hoist is a rescue, not a break-pack story.");
-  const sample = published.find((story) => !breakBlockReason(story));
-  if (!sample) throw new Error("Expected at least one classroom story to pass the break filter.");
-  const blocked = selectBreakStories(
-    [
-      {
-        ...sample,
-        slug: "bad-shooting",
-        title: "A shooting nearby",
-        dek: "A shooting nearby kept people home.",
-        body: "A shooting nearby kept people home while neighbors checked on one another and stayed in for the night.",
-        kidSummary: "People heard a shooting nearby and stayed home. Neighbors checked on one another and read together until morning.",
-      },
-      sample,
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  const current = getAdventCalendar();
+  for (const path of adventIndexablePaths(current)) {
+    if (!urls.has(absoluteUrl(path))) throw new Error(`The sitemap should include ${path}.`);
+  }
+  for (const door of current.doors) {
+    const listed = urls.has(absoluteUrl(door.path));
+    if (listed !== (door.status === "open" && Boolean(door.story))) {
+      throw new Error(`${door.path} sitemap entry does not match its lock on ${current.today}.`);
+    }
+    if (urls.has(absoluteUrl(door.printPath))) throw new Error(`${door.printPath} should stay out of the sitemap.`);
+  }
+  if (urls.has(absoluteUrl("/advent"))) throw new Error("The /advent redirect should stay out of the sitemap.");
+  if (adventUnpinnedDays(live).length !== live.doors.filter((door) => !door.pinned).length) {
+    throw new Error("The gap list should be the unpinned doors.");
+  }
+
+  if (CALENDAR_HUBS.advent.path !== ADVENT_PATH) throw new Error("The calendar advent hub drifted.");
+  const giving = getObservancePage("giving-tuesday", "2026-10-31");
+  const volunteers = getObservancePage("international-volunteer-day", "2026-10-31");
+  if (!giving?.hubs.some((hub) => hub.path === ADVENT_PATH) || !volunteers?.hubs.some((hub) => hub.path === ADVENT_PATH)) {
+    throw new Error("Giving Tuesday and International Volunteer Day should link the advent calendar.");
+  }
+
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (home.indexOf("<AdventBanner") < home.indexOf("<GivingTuesdayBanner")) {
+    throw new Error("The advent line should render after the single seasonal banner.");
+  }
+  const banner = fs.readFileSync(path.join(process.cwd(), "components/advent-banner.tsx"), "utf8");
+  if (banner.includes("activeHomepageBanner")) throw new Error("The advent line should stay outside the single-banner slot.");
+  const css = fs.readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
+  if (!css.includes(".advent-banner") || !css.includes(".advent-grid") || !css.includes(".advent-sheet")) {
+    throw new Error("Advent styles should include the banner, the door grid, and the print sheet.");
+  }
+  const dayPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/advent/2026/[day]/page.tsx"), "utf8");
+  const views = fs.readFileSync(path.join(process.cwd(), "components/advent-views.tsx"), "utf8");
+  if (!dayPage.includes("EmailSignup") || !dayPage.includes("AdventPromptLine") || !dayPage.includes("index: false") || !dayPage.includes("siteConfig.editor.name")) {
+    throw new Error("A door page should include the signup, the return prompt, a noindex lock, and the public masthead.");
+  }
+  if (!views.includes("ListenControls") || !views.includes("speak-kid") || !views.includes("Read aloud")) {
+    throw new Error("Open doors should use the read-aloud control and the kid summary.");
+  }
+  if (dayPage.includes("Jane ") || views.includes("Jane ")) throw new Error("Advent pages should use the public masthead, not a personal name.");
+  for (const file of ["app/(site)/kids/browse.tsx", "app/(site)/kindness-challenge/page.tsx", "app/(site)/calendar/page.tsx", "components/kindness-links.tsx", "scripts/indexnow.ts"]) {
+    const source = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (!source.includes("ADVENT_PATH") && !source.includes("adventIndexablePaths")) {
+      throw new Error(`${file} should link the advent calendar.`);
+    }
+  }
+  const guide = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!guide.includes("## December Advent of Good News") || !guide.includes("data/advent-2026.json") || !guide.includes("npm run advent-gaps")) {
+    throw new Error("ADDING_STORIES.md should explain how to pin an advent day.");
+  }
+  const redirect = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+  if (!redirect.includes('source: "/advent"') || !redirect.includes('destination: "/advent/2026"')) {
+    throw new Error("The /advent redirect should point at /advent/2026.");
+  }
+  const unpinned = adventUnpinnedDays(live);
+  console.log(`Advent ${live.year}: 24 doors, ${unpinned.length} without an editor pin.`);
+}
+
+
+function assertYearInReview() {
+  if (YEAR_IN_REVIEW_PREVIEW) {
+    throw new Error("YEAR_IN_REVIEW_PREVIEW must stay false so the roundup is not indexed early.");
+  }
+  if (YEAR_IN_REVIEW_TIME_ZONE !== "America/Denver") {
+    throw new Error("The year in review clock should be America/Denver.");
+  }
+  const edition = YEAR_IN_REVIEW_EDITIONS.find((item) => item.year === 2026);
+  if (!edition || edition.publishOn !== "2026-12-15" || edition.promoThrough !== "2027-01-10") {
+    throw new Error("The 2026 review should publish on December 15 and promote through January 10.");
+  }
+  const before = new Date("2026-12-15T06:59:00Z");
+  const open = new Date("2026-12-15T07:00:00Z");
+  const stillUp = new Date("2027-01-11T06:59:00Z");
+  const afterPromo = new Date("2027-01-11T07:00:00Z");
+  if (yearInReviewIndexable(2026, { now: before }) || yearInReviewPromo({ now: before })) {
+    throw new Error("The review should stay noindex, and unlinked, before December 15 Denver time.");
+  }
+  if (!yearInReviewIndexable(2026, { now: open }) || !yearInReviewPromo({ now: open })) {
+    throw new Error("The review should be indexable, with a promo link, at December 15 Denver midnight.");
+  }
+  if (!yearInReviewIndexable(2026, { now: stillUp }) || !yearInReviewPromo({ now: stillUp })) {
+    throw new Error("The promo should still show at the end of January 10 Denver time.");
+  }
+  if (!yearInReviewIndexable(2026, { now: afterPromo }) || yearInReviewPromo({ now: afterPromo })) {
+    throw new Error("After January 10 the page stays indexable and the promo links come down.");
+  }
+  if (!yearInReviewIndexable(2026, { now: before, preview: true }) || !yearInReviewPromo({ now: before, preview: true })) {
+    throw new Error("The preview flag should force the published state before December 15.");
+  }
+  if (yearInReviewRobots(2026, { now: before }).index !== false) {
+    throw new Error("Robots should be noindex before the publish date.");
+  }
+  if (yearInReviewRobots(2026, { now: open }).index !== true) {
+    throw new Error("Robots should allow indexing on the publish date.");
+  }
+  const otherSignals =
+    YEAR_IN_REVIEW_SCORE.top5First +
+    YEAR_IN_REVIEW_SCORE.worldPick +
+    YEAR_IN_REVIEW_SCORE.image +
+    YEAR_IN_REVIEW_SCORE.recencyMax +
+    YEAR_IN_REVIEW_SCORE.cheersMax;
+  if (YEAR_IN_REVIEW_SCORE.storyOfTheDay <= otherSignals) {
+    throw new Error("Story of the Day should outrank the other score signals combined.");
+  }
+
+  const featured = yearFixture({ slug: "oct-featured", date: "2026-10-02", state: "CO", featured: true });
+  const later = yearFixture({ slug: "oct-later", date: "2026-10-28", state: "CO", top5: 1 });
+  const january = yearFixture({ slug: "jan-story", date: "2026-01-20", state: "ME" });
+  const old = yearFixture({ slug: "old-story", date: "2025-12-01", state: "ME" });
+  const shooting = yearFixture({
+    slug: "co-shooting",
+    date: "2026-10-12",
+    state: "CO",
+    title: "Officers responded after a downtown shooting",
+    dek: "A shooting downtown brought officers to the block before sunrise.",
+    featured: true,
+  });
+  const world = yearFixture({
+    slug: "accra-garden",
+    date: "2026-10-18",
+    country: "GH",
+    state: undefined,
+    city: "Accra",
+    title: "Students planted a learning garden in Accra",
+    dek: "The class planted vegetables and left the beds open for the next group.",
+  });
+  const kid = yearFixture({
+    slug: "kid-garden",
+    date: "2026-10-09",
+    state: "VT",
+    tags: ["kids", "students"],
+    kidFriendly: true,
+    kidSummary:
+      "Students in Vermont planted a garden beside their school library. They water it after class and anyone in the town can pick a tomato. The beds are small. The harvest is for sharing.",
+    kidQuestions: [
+      "Why might a class plant food that other people can pick?",
+      "What is one job a student could do in a school garden?",
     ],
-    thanksgiving,
-    { pins: ["bad-shooting"], exclude: [] },
-    "2026-11-13",
-  );
-  if (!blocked.errors.some((error) => error.includes("blocked"))) throw new Error("A pin cannot bypass the break filter.");
-  if (blocked.stories.some((story) => story.slug === "bad-shooting")) throw new Error("A blocked pin was still packed.");
-
-  const bingo = resolvedBingoActs(published);
-  if (bingo.errors.length) throw new Error(bingo.errors.join("; "));
-  if (bingo.acts.length < 40) throw new Error(`Kindness Bingo should list at least 40 acts, got ${bingo.acts.length}.`);
-  const inspired = bingo.acts.filter((act) => act.storyPath).length;
-  if (inspired < 12 || inspired > 16) throw new Error(`About a third of bingo acts should name a story, got ${inspired} of ${bingo.acts.length}.`);
-  const card = buildBingoCard(bingo.acts, 123);
-  const again = buildBingoCard(bingo.acts, 123);
-  if (JSON.stringify(card) !== JSON.stringify(again)) throw new Error("A bingo seed should rebuild the same card.");
-  if (card.length !== 25 || card[12]?.kind !== "free") throw new Error("The bingo center should be free.");
-  const actIds = card.flatMap((cell) => (cell.kind === "act" ? [cell.act.id] : []));
-  if (new Set(actIds).size !== 24) throw new Error("A bingo card should use 24 different acts.");
-  if (parseCardSeed("123") !== 123 || parseCardSeed("0") || parseCardSeed("1000000") || parseCardSeed("abc")) {
-    throw new Error("Bingo card seeds should be whole numbers from 1 to 999999.");
+  });
+  const responder = yearFixture({
+    slug: "ems-save",
+    date: "2026-11-02",
+    state: "UT",
+    tags: ["ems", "first-responders"],
+    category: "heroes",
+    title: "Paramedics helped a hiker back to the trailhead",
+    dek: "A crew walked the hiker out and stayed until a relative arrived.",
+  });
+  const animal = yearFixture({
+    slug: "otter-release",
+    date: "2026-11-03",
+    state: "OR",
+    category: "animals",
+    tags: ["wildlife-conservation"],
+    title: "A rescued otter went back to the river",
+    dek: "Caregivers released the otter after it could swim on its own.",
+  });
+  const config = emptyYearInReviewConfig();
+  if (YEAR_IN_REVIEW_MONTH_MINIMUM !== 20) {
+    throw new Error("The month grid minimum should stay at 20 qualifying stories.");
   }
+  const octoberFillers = Array.from({ length: 16 }, (_, index) =>
+    yearFixture({ slug: `oct-fill-${index + 1}`, date: "2026-10-11", state: "CO" }),
+  );
+  const september = Array.from({ length: 19 }, (_, index) =>
+    yearFixture({ slug: `sep-fill-${index + 1}`, date: "2026-09-15", state: "NH" }),
+  );
+  const december = Array.from({ length: 20 }, (_, index) =>
+    yearFixture({ slug: `dec-fill-${index + 1}`, date: "2026-12-05", state: "WA" }),
+  );
+  const sample = [featured, later, january, old, shooting, world, kid, responder, animal, ...octoberFillers, ...september, ...december];
+  const review = buildYearInReview(sample, config, 2026);
+  if (review.pinErrors.length) throw new Error(review.pinErrors.join("; "));
+  const octoberQualifying = sample.filter(
+    (story) => story.date.startsWith("2026-10") && storyQualifiesForYear(story, 2026, config),
+  ).length;
+  if (octoberQualifying !== YEAR_IN_REVIEW_MONTH_MINIMUM) {
+    throw new Error(`The October fixture should sit on the minimum, not ${octoberQualifying}.`);
+  }
+  const october = review.months.find((month) => month.key === "10");
+  if (october?.story.slug !== "oct-featured" || october.qualifying !== YEAR_IN_REVIEW_MONTH_MINIMUM) {
+    throw new Error("Story of the Day should win its month over a later Top 5 story.");
+  }
+  const decemberMonth = review.months.find((month) => month.key === "12");
+  if (!decemberMonth || decemberMonth.qualifying !== 20) {
+    throw new Error("December should appear once it reaches the minimum. It is not held back for being incomplete.");
+  }
+  if (review.months.some((month) => month.key === "01" || month.key === "09" || month.key === "11")) {
+    throw new Error("A month below the minimum should stay off the month grid.");
+  }
+  if (!review.belowMinimum.some((month) => month.key === "01" && month.qualifying === 1)) {
+    throw new Error("January's one story should be counted as below the minimum.");
+  }
+  if (!review.belowMinimum.some((month) => month.key === "09" && month.qualifying === 19)) {
+    throw new Error("A month with 19 qualifying stories should stay below the minimum.");
+  }
+  if (!review.belowMinimum.some((month) => month.key === "02" && month.qualifying === 0)) {
+    throw new Error("A month with no story should be listed below the minimum.");
+  }
+  if (review.numbers.months !== review.months.length || review.numbers.months !== 2) {
+    throw new Error("Months of daily publishing should count only the months on the grid.");
+  }
+  const maine = review.slots.find((slot) => slot.state.code === "ME");
+  if (maine?.story?.slug !== "jan-story") {
+    throw new Error("A story from a thin month should stay eligible for its state.");
+  }
+  const note = yearInReviewDailyPublishingNote(review);
+  if (note !== `${siteConfig.name} began publishing every day in October 2026.`) {
+    throw new Error(`The daily publishing note should name the first month at the minimum. Got: ${note}`);
+  }
+  const march = Array.from({ length: 20 }, (_, index) =>
+    yearFixture({ slug: `mar-fill-${index + 1}`, date: "2026-03-04", state: "ID" }),
+  );
+  const november = Array.from({ length: 20 }, (_, index) =>
+    yearFixture({ slug: `nov-fill-${index + 1}`, date: "2026-11-04", state: "ID" }),
+  );
+  const shifted = buildYearInReview([...march, ...november], config, 2026);
+  if (shifted.months[0]?.key !== "03" || yearInReviewDailyPublishingNote(shifted) !== `${siteConfig.name} began publishing every day in March 2026.`) {
+    throw new Error("The daily publishing note should follow the earliest month that meets the minimum.");
+  }
+  const report = formatYearInReviewGapReport(review);
+  if (!report.includes("Stories are never backdated.")) {
+    throw new Error("The gap report should say stories are never backdated.");
+  }
+  if (report.includes("daily run") || report.includes("can fill")) {
+    throw new Error("The gap report should not suggest filling empty months.");
+  }
+  if (!report.includes("September (19)") || !report.includes("January (1)") || !report.includes("December (20)")) {
+    throw new Error("The gap report should list qualifying counts for thin months and months on the page.");
+  }
+  if (review.stories.some((story) => story.slug === "old-story" || story.slug === "co-shooting")) {
+    throw new Error("A prior-year story or a shooting story should stay off the roundup.");
+  }
+  if (review.world[0]?.story.slug !== "accra-garden") throw new Error("The world section should keep the non-US story.");
+  if (review.kids[0]?.story.slug !== "kid-garden") throw new Error("The classroom section should keep the kid-safe story.");
+  if (!review.firstResponders.some((item) => item.story.slug === "ems-save")) {
+    throw new Error("The first responder section should keep the tagged rescue.");
+  }
+  if (!review.animals.some((item) => item.story.slug === "otter-release")) {
+    throw new Error("The animals section should keep the nature story.");
+  }
+  if (review.numbers.stories !== sample.filter((story) => storyQualifiesForYear(story, 2026, config)).length) {
+    throw new Error("The numbers block should count qualifying archive stories, not invented ones.");
+  }
+  if (review.gaps.some((slot) => slot.story)) throw new Error("A gap card should not invent a story.");
+
+  const pinned = buildYearInReview(sample, { ...config, months: { "10": "oct-later" } }, 2026);
+  if (pinned.months.find((month) => month.key === "10")?.story.slug !== "oct-later" || !pinned.months.find((month) => month.key === "10")?.pinned) {
+    throw new Error("A month pin should replace the automatic pick.");
+  }
+  const thinPin = buildYearInReview(sample, { ...config, months: { "01": "jan-story" } }, 2026);
+  if (thinPin.months.some((month) => month.key === "01")) {
+    throw new Error("A pin should not put a thin month on the grid.");
+  }
+  if (!thinPin.pinErrors.some((error) => error.includes("months.01") && error.includes("minimum"))) {
+    throw new Error("A pin on a thin month should explain the minimum.");
+  }
+  const blockedPin = buildYearInReview(sample, { ...config, months: { "10": "co-shooting" }, states: { CO: "co-shooting" } }, 2026);
+  if (!blockedPin.pinErrors.some((error) => error.includes("co-shooting") && error.includes("content filter"))) {
+    throw new Error("A pin should not put a shooting story back on the roundup.");
+  }
+  if (blockedPin.stories.some((story) => story.slug === "co-shooting")) {
+    throw new Error("The blocked pin should not render.");
+  }
+  const worldPin = buildYearInReview(sample, { ...config, world: ["oct-featured"] }, 2026);
+  if (!worldPin.pinErrors.some((error) => error.includes("United States"))) {
+    throw new Error("A world pin should reject a United States story.");
+  }
+  const kidPin = buildYearInReview([featured], { ...config, kids: ["oct-featured"] }, 2026);
+  if (!kidPin.pinErrors.some((error) => error.includes("classroom filter"))) {
+    throw new Error("A kids pin should reject a story that is not classroom-ready.");
+  }
+  if (YEAR_IN_REVIEW_LIMITS.kids < 1 || YEAR_IN_REVIEW_LIMITS.firstResponders < 1 || YEAR_IN_REVIEW_LIMITS.animals < 1) {
+    throw new Error("Section limits should keep at least one automatic pick.");
+  }
+
+  for (const value of [
+    { exclude: ["Not A Slug"], months: {}, states: {}, world: [], kids: [], firstResponders: [], animals: [] },
+    { exclude: [], months: { "13": "oct-featured" }, states: {}, world: [], kids: [], firstResponders: [], animals: [] },
+    { exclude: [], months: {}, states: {}, world: ["dup", "dup"], kids: [], firstResponders: [], animals: [] },
+    { extra: true },
+  ]) {
+    let threw = false;
+    try {
+      parseYearInReviewEditorConfig(value);
+    } catch {
+      threw = true;
+    }
+    if (!threw) throw new Error(`Year in Review config should reject ${JSON.stringify(value)}`);
+  }
+  if (Object.keys(parseYearInReviewEditorConfig(emptyYearInReviewConfig())).length !== 7) {
+    throw new Error("An empty editor file should keep the seven lists.");
+  }
+
+  const live = getYearInReview(2026);
+  if (live.numbers.stories < 1 || live.months.length < 1) {
+    throw new Error("The 2026 review should render real archive stories.");
+  }
+  for (const month of live.months) {
+    if (!month.story.date.startsWith(`2026-${month.key}`)) {
+      throw new Error(`${month.story.slug} is filed under ${month.name} without a matching date.`);
+    }
+    if (yearInReviewBlockReason(month.story)) {
+      throw new Error(`${month.story.slug} is on the roundup but matches the content filter.`);
+    }
+    if (month.qualifying < YEAR_IN_REVIEW_MONTH_MINIMUM) {
+      throw new Error(`${month.name} is on the month grid with only ${month.qualifying} qualifying stories.`);
+    }
+  }
+  for (const month of live.belowMinimum) {
+    if (month.qualifying >= YEAR_IN_REVIEW_MONTH_MINIMUM) {
+      throw new Error(`${month.name} meets the minimum and should be on the month grid.`);
+    }
+    if (live.months.some((pick) => pick.key === month.key)) {
+      throw new Error(`${month.name} is both shown and listed as below the minimum.`);
+    }
+  }
+  if (live.numbers.months !== live.months.length) {
+    throw new Error("Months of daily publishing should count the months on the grid.");
+  }
+  const liveNote = yearInReviewDailyPublishingNote(live);
+  if (live.months[0]) {
+    const expectedNote = `${siteConfig.name} began publishing every day in ${live.months[0].name} ${live.year}.`;
+    if (liveNote !== expectedNote) {
+      throw new Error(`The daily publishing note should be derived from the first month on the grid. Got: ${liveNote}`);
+    }
+  } else if (liveNote) {
+    throw new Error("The daily publishing note should be omitted when no month meets the minimum.");
+  }
+  const description = yearInReviewDescription(live);
+  if (!description.includes("Year in Review 2026")) {
+    throw new Error("The meta description should keep the Year in Review title.");
+  }
+  if (/best good news stories of 2026|each month of|full year|every month/i.test(description)) {
+    throw new Error("The meta description should not claim a full calendar year.");
+  }
+  for (const slot of live.covered) {
+    if (!slot.story) continue;
+    if (slot.story.country !== "US") throw new Error(`${slot.story.slug} is not a US story.`);
+    if (slot.story.state !== slot.state.code && !slot.story.alsoStates.includes(slot.state.code)) {
+      throw new Error(`${slot.story.slug} is filed on ${slot.state.code} without a matching state.`);
+    }
+  }
+  const node = yearInReviewJsonLd(live)["@graph"][0] as { "@type": string[]; mainEntity: { "@type"?: string } };
+  if (!node["@type"].includes("Article") || !node["@type"].includes("CollectionPage")) {
+    throw new Error("Year in Review schema should be an Article and a CollectionPage.");
+  }
+  if (node.mainEntity["@type"] !== "ItemList") throw new Error("Year in Review schema should include an ItemList.");
 
   const urls = sitemap().map((entry) => entry.url);
-  for (const path of [BREAK_INDEX_PATH, BINGO_PATH, "/break/thanksgiving-2026", "/break/winter-2026"]) {
-    if (!urls.some((url) => url.endsWith(path))) throw new Error(`The sitemap should include ${path}.`);
+  const yearListed = urls.some((url) => url.endsWith(yearInReviewPath(2026)));
+  const indexListed = urls.some((url) => url.endsWith(YEAR_IN_REVIEW_INDEX_PATH));
+  if (yearListed !== yearInReviewIndexable(2026) || indexListed !== yearInReviewIndexPublic()) {
+    throw new Error("The sitemap should include the year in review only after the publish date.");
+  }
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("yearInReviewIndexable")) {
+    throw new Error("IndexNow should add the year in review only when it is indexable.");
+  }
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (!home.includes("YearInReviewBanner") || !home.includes("GivingTuesdayBanner")) {
+    throw new Error("The homepage should mount the year in review banner beside the other seasonal banners.");
+  }
+  const banner = fs.readFileSync(path.join(process.cwd(), "components/year-in-review-banner.tsx"), "utf8");
+  if (banner.includes("activeHomepageBanner")) {
+    throw new Error("The year in review banner should coexist with the single seasonal banner, not replace it.");
+  }
+  if (banner.includes("stories of the year")) {
+    throw new Error("The year in review banner should not claim a full calendar year.");
   }
   const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
-  if (!footer.includes("BREAK_INDEX_PATH") || !footer.includes("BINGO_PATH")) {
-    throw new Error("The footer should link the break pack and Kindness Bingo.");
+  if (!footer.includes("yearInReviewPromo")) throw new Error("The footer link should follow the promo window.");
+  const header = fs.readFileSync(path.join(process.cwd(), "components/header.tsx"), "utf8");
+  if (!header.includes("yearInReviewHref")) throw new Error("The nav link should be passed in only during the promo window.");
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/year-in-review/[year]/page.tsx"), "utf8");
+  for (const needle of [
+    "yearInReviewRobots",
+    "yearInReviewJsonLd",
+    "EmailSignup",
+    "PrintButton",
+    "ShareButtons",
+    "siteConfig.editor.name",
+    "?preview=1",
+    "/state/",
+  ]) {
+    if (!page.includes(needle)) throw new Error(`The year in review page is missing ${needle}.`);
   }
-  const kids = fs.readFileSync(path.join(process.cwd(), "app/(site)/kids/browse.tsx"), "utf8");
-  const kindness = fs.readFileSync(path.join(process.cwd(), "app/(site)/kindness-challenge/page.tsx"), "utf8");
-  if (!kids.includes("BreakPromo") || !kindness.includes("BreakPromo")) {
-    throw new Error("Kids and Kindness Challenge should show the break-pack card.");
+  if (page.includes("Jane ") || page.includes("By John")) {
+    throw new Error("The year in review page should use the public masthead, not a personal name.");
   }
-  for (const file of ["app/(site)/break/page.tsx", "app/(site)/break/[slug]/page.tsx", "app/(site)/kindness-bingo/page.tsx"]) {
-    const page = fs.readFileSync(path.join(process.cwd(), file), "utf8");
-    if (!page.includes("EmailSignup")) throw new Error(`${file} should use the newsletter signup.`);
-    if (page.includes("Jane ") || page.includes("By John")) throw new Error(`${file} should use the public masthead, not a personal name.`);
+  if (page.includes("Best story of each month") || page.includes("one story for each month")) {
+    throw new Error("The month section should not claim a story for every month of the year.");
   }
-  const indexPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/break/page.tsx"), "utf8");
-  if (!indexPage.includes("Denver")) throw new Error("The break index should say it follows Denver time.");
-  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
-  if (home.includes("BreakPromo") || home.includes("BREAK_INDEX_PATH")) {
-    throw new Error("The homepage already rotates seasonal banners. Do not add a break-pack banner there.");
+  if (!page.includes("Month by month since daily publishing began") || !page.includes("yearInReviewDailyPublishingNote")) {
+    throw new Error("The month section should describe daily publishing from the archive.");
   }
-  console.log(`Break packs: ${BREAK_EDITIONS.map((edition) => edition.slug).join(", ")}. Bingo acts ${bingo.acts.length}, inspired ${inspired}.`);
+  if (!page.includes("Months of daily publishing")) {
+    throw new Error("The numbers block should count months of daily publishing.");
+  }
+  const indexPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/year-in-review/page.tsx"), "utf8");
+  if (indexPage.includes("one story for every month") || indexPage.includes("stories of that year")) {
+    throw new Error("The year index should not claim a story for every month.");
+  }
+  const docs = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!docs.includes("data/year-in-review-2026.json") || !docs.includes("year-in-review-gaps")) {
+    throw new Error("ADDING_STORIES.md should explain year in review pins and the gap report.");
+  }
+  const yearDocsStart = docs.indexOf("## Good News Year in Review");
+  const yearDocsEnd = docs.indexOf("## Weekly Kindness Challenge");
+  const yearDocs = yearDocsStart >= 0 && yearDocsEnd > yearDocsStart ? docs.slice(yearDocsStart, yearDocsEnd) : "";
+  if (!yearDocs.includes("never backdated") || !yearDocs.includes("YEAR_IN_REVIEW_MONTH_MINIMUM")) {
+    throw new Error("ADDING_STORIES.md should explain the month minimum and that stories are never backdated.");
+  }
+  if (yearDocs.includes("fill holes") || yearDocs.includes("can fill")) {
+    throw new Error("ADDING_STORIES.md should not suggest filling empty year-in-review months.");
+  }
+  console.log(formatYearInReviewGapReport(live));
+}
+
+function assertBriefing() {
+  const cleaned = speakable("Read https://example.com/story today.");
+  if (cleaned !== "Read today.") throw new Error(`Spoken briefing text should drop URLs. Got: ${cleaned}`);
+  const emoji = speakable("A win 🌟 for the town.");
+  if (emoji !== "A win for the town.") throw new Error(`Spoken briefing text should drop emoji. Got: ${emoji}`);
+  const credit = speakable("Channel3000 / WTMJ (CNN Newsource)");
+  if (credit !== "Channel3000 and WTMJ, CNN Newsource") {
+    throw new Error(`Spoken outlet names should be readable. Got: ${credit}`);
+  }
+  const marked = speakable("Hello <em>there</em> & friends.");
+  if (marked !== "Hello there and friends.") throw new Error(`Spoken briefing text should drop markup. Got: ${marked}`);
+
+  const huge = `${"Neighbors shared a long happy story about the town. ".repeat(80)}`;
+  const fitted = fitSpokenScript(
+    "Here's the opening.",
+    Array.from({ length: 5 }, () => ({
+      place: "Sample Town",
+      sourceName: "Sample Paper",
+      sentences: [huge, "A second sentence that can be dropped."],
+    })),
+    "That's the close.",
+  );
+  if (fitted.mainText.length >= ALEXA_MAIN_TEXT_LIMIT) {
+    throw new Error(`A long briefing must stay under ${ALEXA_MAIN_TEXT_LIMIT} characters.`);
+  }
+  if (!fitted.mainText.startsWith("Here's the opening.") || !fitted.mainText.includes("Reported by Sample Paper.")) {
+    throw new Error("A trimmed briefing should keep the opening and the outlet credit.");
+  }
+
+  const note = smartSpeakerNote();
+  if (alexaBriefing.published || note.href || !note.text.includes("coming soon")) {
+    throw new Error("The smart-speaker note should stay generic until the skill is published.");
+  }
+
+  const today = mountainDay();
+  const published = getPublishedStories().filter((story) => story.date <= today);
+  const briefings = loadBriefings(published, today);
+  const latest = latestBriefing(briefings);
+  if (!latest) throw new Error("The archive should have a daily briefing.");
+  const homepage = getTop5(published);
+  const choir = latest.stories.find((story) => story.slug === "sheboygan-dementia-choir");
+  if (choir && !choir.blurb.includes("November 21")) {
+    throw new Error("A middle initial should not cut a spoken sentence short.");
+  }
+  if (homepage.length === 5 && homepage.every((story) => story.date <= today)) {
+    const same = latest.stories.map((story) => story.slug).join();
+    if (same !== homepage.map((story) => story.slug).join()) {
+      throw new Error("The latest briefing should use the same Top 5 as the homepage.");
+    }
+  }
+  if (latest.date !== published.map((story) => story.date).sort().at(-1)) {
+    throw new Error("The latest briefing should be the newest edition date.");
+  }
+
+  const counts = new Map<string, number>();
+  for (const story of published) counts.set(story.date, (counts.get(story.date) ?? 0) + 1);
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  if (!urls.has(absoluteUrl(BRIEFING_PATH))) throw new Error("The sitemap should include /briefing.");
+
+  for (const briefing of briefings) {
+    if (briefing.stories.length !== 5) throw new Error(`${briefing.date} should brief five stories.`);
+    if (briefing.mainText.length >= ALEXA_MAIN_TEXT_LIMIT) {
+      throw new Error(`${briefing.date} is over Amazon's text limit (${briefing.mainText.length}).`);
+    }
+    if (!briefing.mainText.startsWith(briefingIntro(briefing.date))) {
+      throw new Error(`${briefing.date} should open with the spoken intro.`);
+    }
+    if (!briefing.mainText.endsWith(briefingSignoff())) {
+      throw new Error(`${briefing.date} should close by pointing at the site.`);
+    }
+    if (/https?:\/\//i.test(briefing.mainText) || /\bwww\./i.test(briefing.mainText) || briefing.mainText.includes("@")) {
+      throw new Error(`${briefing.date} should not speak a URL or an email address.`);
+    }
+    if (/<[^>]+>/.test(briefing.mainText) || /[&<>]/.test(briefing.mainText)) {
+      throw new Error(`${briefing.date} should be plain text.`);
+    }
+    if (/\p{Extended_Pictographic}/u.test(briefing.mainText)) {
+      throw new Error(`${briefing.date} should not include emoji.`);
+    }
+    for (const story of briefing.stories) {
+      if (!briefing.mainText.includes(`in ${story.place}:`)) {
+        throw new Error(`${briefing.date} should name ${story.place}.`);
+      }
+      if (!briefing.mainText.toLowerCase().includes(`reported by ${story.sourceName.toLowerCase()}`)) {
+        throw new Error(`${briefing.date} should credit ${story.sourceName}.`);
+      }
+      if (briefing.date !== latest.date && story.slug && published.find((item) => item.slug === story.slug)?.date !== briefing.date) {
+        throw new Error(`${briefing.date} should only speak stories from that date.`);
+      }
+    }
+    if (!urls.has(absoluteUrl(briefing.path))) throw new Error(`The sitemap should include ${briefing.path}.`);
+    if (!indexableBriefings(briefings).some((item) => item.date === briefing.date)) {
+      throw new Error(`${briefing.date} should be indexable.`);
+    }
+  }
+
+  for (const [date, count] of counts) {
+    if (count >= 5 || date === latest.date) continue;
+    if (briefings.some((briefing) => briefing.date === date) || urls.has(absoluteUrl(`${BRIEFING_PATH}/${date}`))) {
+      throw new Error(`${date} does not have five stories and should not be indexed.`);
+    }
+  }
+
+  const earlier = briefings.filter((briefing) => briefing.date !== latest.date);
+  const sample = earlier[earlier.length - 1];
+  if (sample) {
+    const day = published.filter((story) => story.date === sample.date);
+    const expected = selectWebStoryStories(day).map((story) => story.slug).join();
+    if (sample.stories.map((story) => story.slug).join() !== expected) {
+      throw new Error(`${sample.date} should use the daily Top 5 selector.`);
+    }
+  }
+
+  const alexaBriefingDays = alexaBriefings(briefings, today);
+  const alexa = alexaFeedItems(alexaBriefingDays);
+  if (alexa.length < 1 || alexa.length > ALEXA_ITEM_LIMIT) {
+    throw new Error(`The Alexa feed should have 1 to ${ALEXA_ITEM_LIMIT} items.`);
+  }
+  if (alexa[0]?.uid !== latest.uid) throw new Error("The Alexa feed should lead with the latest briefing.");
+  const cutoff = addDays(today, -(ALEXA_MAX_AGE_DAYS - 1));
+  const heard = new Set<string>();
+  let previousStamp = Number.POSITIVE_INFINITY;
+  for (const [index, item] of alexa.entries()) {
+    const day = alexaBriefingDays[index];
+    if (!day || day.date < cutoff) throw new Error("The Alexa feed should stay inside seven days.");
+    if (index > 0 && day.date > alexaBriefingDays[index - 1].date) {
+      throw new Error("Alexa items should run from newest to oldest.");
+    }
+    const keys = Object.keys(item).sort().join(",");
+    if (keys !== "mainText,redirectionUrl,titleText,uid,updateDate") {
+      throw new Error(`Alexa item ${item.uid} has unexpected fields: ${keys}`);
+    }
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(item.updateDate)) {
+      throw new Error(`Alexa updateDate should be UTC ISO: ${item.updateDate}`);
+    }
+    const stamp = Date.parse(item.updateDate);
+    if (Number.isNaN(stamp) || stamp > Date.now() || stamp >= previousStamp) {
+      throw new Error("Alexa update dates should be in the past and newest first.");
+    }
+    previousStamp = stamp;
+    if (!item.redirectionUrl.startsWith(`${siteConfig.url}/briefing/`)) {
+      throw new Error("Alexa redirectionUrl should be the briefing page.");
+    }
+    if (item.mainText.length >= ALEXA_MAIN_TEXT_LIMIT) throw new Error("Alexa mainText is too long.");
+    for (const story of day.stories) {
+      if (heard.has(story.slug)) throw new Error(`Alexa feed repeats ${story.slug}.`);
+      heard.add(story.slug);
+    }
+  }
+
+  const parsed = JSON.parse(renderAlexaFeed(alexa)) as unknown[];
+  if (!Array.isArray(parsed) || parsed.length !== alexa.length) throw new Error("Alexa JSON should be an array of items.");
+  if (renderAlexaFeed(alexa).includes("streamUrl")) throw new Error("The Alexa feed should be text only.");
+
+  const rss = renderBriefingRss(briefings);
+  if (!rss.startsWith("<?xml") || !rss.includes("<rss version=\"2.0\">")) throw new Error("The briefing feed should be RSS.");
+  if ((rss.match(/<item>/g) ?? []).length !== briefings.length) throw new Error("The RSS feed should list every briefing day.");
+  if (!rss.includes(`<link>${absoluteUrl(latest.path)}</link>`)) throw new Error("The RSS feed should link the latest briefing.");
+  if (rss.includes("xmlns:nb") || rss.includes("xmlns:snf") || rss.includes("<enclosure")) {
+    throw new Error("The briefing RSS should stay plain.");
+  }
+
+  if (!feedCatalog().some((group) => group.feeds.some((feed) => feed.path === BRIEFING_RSS_PATH))) {
+    throw new Error("The feeds page catalog should include the briefing RSS.");
+  }
+  const feedsPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/feeds/page.tsx"), "utf8");
+  const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
+  if (!feedsPage.includes("BRIEFING_PATH")) throw new Error("The feeds page should link to /briefing.");
+  if (!footer.includes("BRIEFING_PATH")) throw new Error("The footer should link to /briefing.");
+  const cache = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+  if (!cache.includes(BRIEFING_RSS_PATH) || !cache.includes(BRIEFING_ALEXA_PATH)) {
+    throw new Error("Feed cache headers should cover the briefing feeds.");
+  }
+
+  console.log(`Daily briefing: ${briefings.length} days, Alexa items ${alexa.length}, latest ${latest.mainText.length} characters.`);
+}
+
+
+function assertLargePrint() {
+  const ranked = selectLargePrintStories(
+    [
+      { slug: "b", top5: 2 },
+      { slug: "a", top5: 1 },
+      { slug: "c" },
+      { slug: "d" },
+      { slug: "e" },
+      { slug: "f" },
+    ],
+    (story) => story.slug === "c",
+  );
+  if (ranked.map((story) => story.slug).join() !== "a,b,d,e,f") {
+    throw new Error(`Large print should follow Top 5 order and skip a blocked story, got ${ranked.map((story) => story.slug).join()}.`);
+  }
+  const plain = selectLargePrintStories([{ slug: "b" }, { slug: "a" }, { slug: "draft", draft: true }, { slug: "c" }]);
+  if (plain.map((story) => story.slug).join() !== "b,a,c") {
+    throw new Error("With no Top 5 ranks, large print should keep the day's existing order.");
+  }
+  if (selectLargePrintStories(Array.from({ length: 8 }, (_, index) => ({ slug: `s${index}` }))).length !== LARGE_PRINT_COUNT) {
+    throw new Error("A large-print sheet should stop at five stories.");
+  }
+
+  const wholesome = {
+    slug: "garden",
+    title: "Neighbors planted a library garden",
+    dek: "Volunteers in Boise planted a garden beside the library and left the gate open.",
+    date: "2026-10-02",
+    city: "Boise",
+    country: "US",
+    state: "ID",
+    category: "kindness",
+    sourceName: "Example News",
+    sourceUrl: "https://example.com/garden",
+    kidFriendly: true,
+    kidSummary:
+      "Neighbors in Boise planted a garden next to the library. The gate stays open so anyone can visit. The plants are herbs and flowers.",
+  };
+  if (largePrintBlocked(wholesome)) throw new Error("A kid-friendly garden story should stay on the large-print sheet.");
+  if (!largePrintBlocked({ ...wholesome, kidFriendly: false, kidSummary: undefined })) {
+    throw new Error("A story that is not marked for classrooms should stay off the large-print sheet.");
+  }
+  if (!largePrintBlocked({ ...wholesome, title: "A senator won the election", dek: "The ballot count ended and the candidate thanked voters." })) {
+    throw new Error("A political story should stay off the large-print sheet.");
+  }
+  if (!largePrintBlocked({ ...wholesome, title: "Neighbors helped after a shooting" })) {
+    throw new Error("A violent story should stay off the large-print sheet.");
+  }
+  if (largePrintPlace({ city: "Boise", state: "ID", country: "US" }) !== "Boise, Idaho") {
+    throw new Error("A U.S. large-print line should name the city and state.");
+  }
+  if (largePrintPlace({ city: "Beijing", country: "CN", place: "Fengtai" }) !== "Beijing, China") {
+    throw new Error("A large-print line outside the U.S. should name the city and country.");
+  }
+  if (largePrintEditionTitle("2026-11-02") !== "Large-Print Good News for Seniors, November 2, 2026") {
+    throw new Error("Large-print titles should name the audience and the date.");
+  }
+
+  const published = getPublishedStories();
+  const editions = listLargePrintEditions(published);
+  if (!editions.length) throw new Error("Large print should build an edition from published stories.");
+  for (const edition of editions) {
+    const day = published.filter((story) => story.date === edition.date).sort(compareStories);
+    const eligible = day.filter((story) => !largePrintBlocked(story));
+    const picked = edition.stories.map((story) => story.slug).join();
+    const expected = getTop5(eligible).map((story) => story.slug).join();
+    if (picked !== expected) throw new Error(`${edition.date} should match the daily Top 5 on stories that pass the filter.`);
+    if (edition.stories.length > LARGE_PRINT_COUNT) throw new Error(`${edition.date} has more than five stories.`);
+    if (edition.stories.some((story) => largePrintBlocked(story))) throw new Error(`${edition.date} includes a filtered story.`);
+    if (edition.indexable !== edition.stories.length >= LARGE_PRINT_INDEX_MIN) {
+      throw new Error(`${edition.date} index flag does not match the story count.`);
+    }
+    for (const story of edition.stories) {
+      if (story.dek.trim().length < 20) throw new Error(`${story.slug} is missing its summary.`);
+      if (!largePrintPlace(story)) throw new Error(`${story.slug} is missing a place.`);
+      if (!story.sourceName) throw new Error(`${story.slug} is missing a source.`);
+    }
+  }
+  const today = mountainDay();
+  const featured = pickFeaturedLargePrint(editions, today);
+  if (!featured) throw new Error("Large print needs a landing edition.");
+  if (editions.some((edition) => edition.date === today) && featured.date !== today) {
+    throw new Error("The large-print landing page should render today's edition when that day has stories.");
+  }
+  if (!editions.some((edition) => edition.date === today) && featured.date > today) {
+    throw new Error("The landing edition should not skip to a future date.");
+  }
+  const indexable = editions.filter((edition) => edition.indexable);
+  if (!indexable.length) throw new Error("At least one large-print date should be full enough to index.");
+  const thin = editions.find((edition) => !edition.indexable);
+  if (!thin) throw new Error("The archive should keep a thin large-print date so it can stay out of the sitemap.");
+
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  if (!urls.has(absoluteUrl(LARGE_PRINT_PATH))) throw new Error("The sitemap should include /large-print.");
+  if (!urls.has(absoluteUrl(LARGE_PRINT_ABOUT_PATH))) throw new Error("The sitemap should include /large-print/about.");
+  for (const edition of editions) {
+    const listed = urls.has(absoluteUrl(edition.path));
+    if (edition.indexable && !listed) throw new Error(`The sitemap should include ${edition.path}.`);
+    if (!edition.indexable && listed) throw new Error(`The sitemap should leave out thin ${edition.path}.`);
+  }
+
+  const linked = [
+    "components/footer.tsx",
+    "app/(site)/kids/print/page.tsx",
+    "app/(site)/kids/browse.tsx",
+    "app/(site)/kids/place-browse.tsx",
+    "app/(site)/classroom/page.tsx",
+    "app/(site)/classroom/week/[start]/page.tsx",
+    "app/(site)/morning-announcements/page.tsx",
+    "app/(site)/morning-announcements/[date]/page.tsx",
+    "app/(site)/kindness-ambassadors/certificate/page.tsx",
+  ];
+  for (const file of linked) {
+    const text = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (!text.includes("LARGE_PRINT_PATH")) throw new Error(`${file} should link to the large-print edition.`);
+  }
+  const about = fs.readFileSync(path.join(process.cwd(), "app/(site)/large-print/about/page.tsx"), "utf8");
+  for (const needle of ["/subscribe", "/submit", "/contact", "contactEmail", "Free to print and share", "each morning"]) {
+    if (!about.includes(needle)) throw new Error(`The large-print about page is missing ${needle}.`);
+  }
+  if (about.includes("Jane ") || about.includes("By John")) throw new Error("The large-print about page should not use a personal name.");
+  const datePage = fs.readFileSync(path.join(process.cwd(), "app/(site)/large-print/[date]/page.tsx"), "utf8");
+  if (!datePage.includes("index: false")) throw new Error("Thin large-print dates should be noindex.");
+  const sheet = fs.readFileSync(path.join(process.cwd(), "components/large-print-sheet.tsx"), "utf8");
+  for (const needle of ["Print this page", "Read aloud", "largePrintListenSegments", "story.dek", "lp-run-head", "lp-run-foot"]) {
+    if (!sheet.includes(needle)) throw new Error(`The large-print sheet is missing ${needle}.`);
+  }
+  console.log(`Large print: ${editions.length} dates, ${indexable.length} indexable, landing ${featured.date}.`);
 }
 
 const stories = loadAllStories();
@@ -4713,6 +7652,8 @@ async function main() {
   assertHubs();
   assertKidClassrooms();
   assertMorningAnnouncements();
+  assertBriefing();
+  assertLargePrint();
   assertWeeks();
   assertGoodNewsIndex();
   assertClassroomPacks();
@@ -4728,19 +7669,30 @@ async function main() {
   assertOutlets();
   assertFollowUps();
   assertFeeds();
+  assertWire();
   assertPartnerKit();
   assertThanksBoard();
   assertTableTalk();
-  assertBreakPack();
+  assertWorkplaceAndLibraries();
   assertExplainers();
   assertGivingTuesday(stories);
   assertFirstRespondersDay();
   assertWorldKindnessDay();
+  assertAdvent();
+  assertYearInReview();
   assertKindnessChallenges();
+  assertStarterHelpers();
   assertKindnessAmbassadors();
   assertSpanishEditions();
   assertNewsBreak();
   assertGoodNewsCalendar();
+  assertCaregiversAndPress();
+  assertFamilyPuzzles();
+  assertFaithAndGift();
+  assertCoachesAndHabit();
+  assertKudosAndStateDigest();
+  assertTeenHub();
+  assertBreakPack();
   await assertGoodNeighbor();
   const published = stories.filter((story) => !story.draft);
   const images = feedImageReport(published.map((story) => story.image));
