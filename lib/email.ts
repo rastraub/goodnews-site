@@ -8,6 +8,16 @@ export function parseEmailInterest(value: unknown): EmailInterest {
   return "daily";
 }
 
+/**
+ * Tags on the Buttondown subscriber body.
+ * Daily and membership stay a single tag.
+ * The teacher form keeps `teachers` and also sends `classroom-weekly`.
+ */
+export function buttondownTags(interest: EmailInterest): string[] {
+  if (interest === "teachers") return ["teachers", "classroom-weekly"];
+  return [interest];
+}
+
 /** Select value for a reader outside the United States. Not a USPS code. */
 export const OUTSIDE_US = "OUT";
 
@@ -33,8 +43,8 @@ export function stateTag(state: string | undefined): string | undefined {
 }
 
 /**
- * Same subscriber body the site already posts. The interest tag is unchanged.
- * A chosen state is metadata on that request, not a new tag and not a new endpoint.
+ * Same subscriber body the site already posts. Tags come from buttondownTags.
+ * A chosen state is metadata on that request, not a new endpoint.
  * Metadata is omitted when no state was chosen.
  */
 export function buttondownPayload(email: string, interest: EmailInterest, state?: string): {
@@ -44,7 +54,7 @@ export function buttondownPayload(email: string, interest: EmailInterest, state?
 } {
   const body: { email_address: string; tags: string[]; metadata?: { state: string } } = {
     email_address: email,
-    tags: [interest],
+    tags: buttondownTags(interest),
   };
   const metadata = stateTag(parseStatePreference(state));
   if (metadata) body.metadata = { state: metadata };
@@ -81,7 +91,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  *
  * EMAIL_PROVIDER and EMAIL_API_KEY, when both are set, take precedence.
  * Otherwise BUTTONDOWN_API_KEY sends the address to Buttondown.
- * Both Buttondown paths send one tag: daily, membership, or teachers.
+ * Both Buttondown paths send tags from buttondownTags.
+ * Daily and membership send one tag. The teacher form sends teachers and classroom-weekly.
  * An optional state is metadata on that same subscriber request.
  * It is left off when the reader does not pick a state.
  * Resend's contact call has no metadata field, so a state is not sent there.

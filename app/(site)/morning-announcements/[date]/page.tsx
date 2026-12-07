@@ -146,7 +146,7 @@ function Script({ day }: { day: Extract<AnnouncementDay, { kind: "script" }> }) 
         <p className="announce-signoff">{script.signoff}</p>
       </article>
       <p className="teacher-note">
-        {siteConfig.name} is published by {siteConfig.owner.name}. Free for schools to read with credit to {siteConfig.name}.
+        {siteConfig.name} is published by {siteConfig.owner.name.replace(/\.+$/, "")}. Free for schools to read with credit to {siteConfig.name}.
       </p>
     </>
   );
