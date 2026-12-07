@@ -1110,18 +1110,33 @@ Alternates if a link fails: `/story/colorado-springs-dunlap-wall` or `/story/was
 
 Use respectful, celebratory framing. No politics, and no claims about who celebrates or how. Do not describe anyone's race unless the story page does. On Jan 1, Imani goes as the second item, below the Resolutions lead (see Good News Resolutions 2027). Russ posts the Dec 26, Dec 29, and Jan 1 notes on X by hand. This run writes the email slot.
 
-### Good News Resolutions 2027 (Jan 1, 2027)
+### Good News Resolutions 2027 (Jan 1, 2027, and the first weekday of each month in 2027)
 
 The US run, on Jan 1, 2027, makes the Top 5 email the "12 Months of Good" edition.
 
 - Subject (default, or Russ's pick): "12 small resolutions that help somebody else".
 - Opening: "Happy New Year. Here are 12 resolutions for 2027, one a month, and every one comes from a real person we covered this year who already did it."
-- Body: the 12 one-line resolutions, from January blood donation through December neighbor rides. See the owner's Resolutions doc. Link each line to its story with `?utm_source=buttondown&utm_medium=email&utm_campaign=resolutions-2027`. For July, stick to the foster ask and leave out the sad detail about four guinea pigs.
+- Body: the 12 one-line resolutions below. Link each line to its story with `?utm_source=buttondown&utm_medium=email&utm_campaign=resolutions-2027`. The story URL is `siteConfig.url` in `site.config.ts` plus the path.
 - Close: "Pick one. We'll bring the next one back at the start of each month, with fresh stories of people doing it."
 - Forward line: "Know someone who makes a resolution list every year? Forward this one."
 - Kwanzaa Day 7 (Imani) goes as the second item, below the Resolutions lead.
 
-The monthly "This month's Good News Resolution" box stays out of the Top 5 email until that list is provided. See the owner's Resolutions doc.
+The 12 resolutions:
+
+- January: Give blood once (January is National Blood Donor Month). A Hutchinson, KS couple entered the National Blood Donation Hall of Fame after 30+ years: he has given 102 gallons, she 92. `/story/hutchinson-blood-donors`
+- February: Learn Hands-Only CPR (about 90 seconds of video). A Tuckerton, NJ vocational student learned CPR, and two days later helped a 3-week-old start breathing again. `/story/tuckerton-baby-cpr`
+- March: Write three thank-you notes. A Utah gratitude drive's first two card-writing parties produced nearly 700 notes in a day. `/story/park-city-thank-you-cards`
+- April: Join one cleanup (Earth Month). Delaware's 39th Coastal Cleanup pulled more than 3,800 pounds of litter. `/story/lewes-coastal-cleanup`
+- May: Grow something to share. Neighbors and teens in Kansas City, KS planted 11 raised beds and a young orchard; residents take the produce as fast as it ripens. `/story/kck-raised-garden`
+- June: Help a kid learn to swim (or learn yourself). All six Burlington, VT elementary schools now send fourth graders to swim lessons, and non-swimmers are passing deep-end tests. `/story/burlington-swim-program`
+- July: Foster an animal for a few weeks. `/story/cambridge-guinea-pig-foster`. Use only this foster ask. Leave the guinea pig detail out of the email.
+- August: Give away a box of books (back to school). A Hallsville, TX school has handed out 1,000 books through a vending machine students earn their way into. `/story/hallsville-book-vending`
+- September: Learn 10 signs in sign language. Students in Beverley, Australia learn Auslan from pre-primary up, and have already taught everyday signs at a local lodge. `/story/beverley-auslan-lessons`
+- October: Nominate someone who never gets thanked. A patient's family nominated an Oklahoma City hospital housekeeper for a Pay It 4Ward award, delivered on her floor. `/story/oklahoma-city-housekeeper`
+- November: Pack meals with a group. 4,209 volunteers in Warsaw, IN, including 2,376 students, packed 1,124,712 meals. `/story/warsaw-meal-pack`
+- December: Take a neighbor somewhere they can't get to. A St. Mary's County, MD woman rides about 2,000 miles a year giving older neighbors free trishaw rides to the market, the trail, and their grandkids. `/story/st-marys-trishaw`
+
+On the first weekday of each month in 2027, add a two-line "This month's Good News Resolution" box to the Top 5 email. The first line is that month's action from the list above. The second line links the best matching published story from the last 45 days, or that month's 2026 story above if none fits. Verify the story page and its source before linking.
 
 ### Top 5 email footer (from Dec 6, 2026, ongoing)
 
