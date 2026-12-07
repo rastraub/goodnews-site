@@ -7,6 +7,9 @@
  * and disasters. Faith pages add a second pass: allow kindness, community,
  * service, volunteer, animal, and neighbor stories, and refuse scripture,
  * theology, and illness with a bad outcome. The page does not add religious language.
+ * A closed week with fewer than three matches is skipped. The open week,
+ * when it does not yet have three of its own, borrows recent stories that
+ * already cleared the filter and says they are from earlier weeks.
  */
 import { getCategory } from "./categories";
 import { currentHelp } from "./follow-ups";
@@ -468,6 +471,23 @@ export function buildFaithBulletins<T extends FaithCandidate>(stories: T[], toda
   for (const [start, ready] of buckets) {
     const bulletin = finishBulletin(start, ready, today);
     if (bulletin) bulletins.push(bulletin);
+  }
+  if (!bulletins.some((bulletin) => bulletin.start === current)) {
+    const earlier = stories.filter((story) => {
+      if (story.draft || !parseIsoDate(story.date) || !isFaithStory(story)) return false;
+      const start = weekStart(story.date);
+      return start >= launch && start < current;
+    });
+    const borrowed = selectFaithStories(earlier);
+    if (borrowed.length >= FAITH_STORY_MIN) {
+      const bulletin = finishBulletin(current, borrowed, today);
+      if (bulletin) {
+        const count = borrowed.length;
+        bulletin.intro = `${count} stories from earlier weeks, while this week is still getting started. They already cleared the bulletin filter. Nothing was written to fill the page.`;
+        bulletin.description = `${count} gentle stories from the recent archive for a congregation bulletin, the week of ${bulletin.rangeLabel}. This week does not have three of its own yet. Kindness, community, service, and animals. No scripture, no politics, and no donation ask.`;
+        bulletins.push(bulletin);
+      }
+    }
   }
   bulletins.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
   return bulletins;

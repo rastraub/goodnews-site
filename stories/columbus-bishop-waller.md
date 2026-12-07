@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Columbus Times story"
     url: "https://columbustimes.com/story/839/piedmont-names-10-year-old-bishop-waller-its-december-first-friday-hero-for-spot"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

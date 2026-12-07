@@ -5308,8 +5308,11 @@ function assertFaithAndGift() {
     ],
     "2026-10-20",
   );
-  if (week.length !== 1 || week[0].path !== "/faith/2026-10-05" || week[0].stories.some((story) => story.slug === "sermon")) {
+  if (week.length !== 2 || week[0].path !== "/faith/2026-10-05" || week[0].stories.some((story) => story.slug === "sermon")) {
     throw new Error("Faith weeks should use the Monday key and drop a story that mentions scripture.");
+  }
+  if (!week[1] || week[1].start !== "2026-10-19" || !week[1].inProgress || week[1].stories.length < FAITH_STORY_MIN) {
+    throw new Error("An open week with no stories of its own should borrow at least three archive stories.");
   }
   if (week[0].stories.length < FAITH_STORY_MIN) throw new Error("A qualifying week should keep at least three stories.");
   if (!week[0].plainText.includes("The Denver Post") || !week[0].plainText.includes(siteConfig.name) || !week[0].html.includes("https://www.denverpost.com/example")) {

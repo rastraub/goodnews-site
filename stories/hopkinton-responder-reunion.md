@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read The Independent story"
     url: "https://www.independentri.com/news/article_a3819d97-8a00-46d5-89b8-cf1f1a77b77c.html"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

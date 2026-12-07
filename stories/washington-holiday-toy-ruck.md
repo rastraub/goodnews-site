@@ -24,8 +24,7 @@ howToHelp:
   - label: "Read the WTOP story"
     url: "https://wtop.com/dc/2026/12/santas-little-helpers-dc-national-guard-delivers-thousands-of-toys-to-childrens-national-hospital/"
     kind: learn
-featured: true
-top5: 1
+featured: false
 cheers: 0
 draft: false
 editorApproved: true

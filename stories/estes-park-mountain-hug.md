@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Estes Park News story"
     url: "https://www.estesparknews.com/estes_park_news/article_14d35b84-3d41-4219-8083-0d5602314e3e.html"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

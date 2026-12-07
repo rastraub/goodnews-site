@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the NPR story"
     url: "https://www.npr.org/2026/12/04/nx-s1-6064071/wildlife-traffic-can-roam-freely-across-this-unique-california-highway-crossing"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true
