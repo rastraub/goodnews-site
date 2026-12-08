@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.savethekoala.com/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "ABC News reported on December 7, 2026, that koalas live again in Pooh Corner Reserve at Wacol, in western Brisbane. Nobody had seen one there for more than 20 years. Researchers checked with sound recorders, drones, dogs, and night walks, and found none. From 2022 they released only healthy rescued koalas from a crowded reserve nearby. Of five females they could follow, four had babies. The reserve now has more than 25 koalas. The same idea is being tried in other Brisbane bushland. A female named Aiko was released there at the start of December."
 kidQuestions:
