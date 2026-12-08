@@ -321,6 +321,14 @@ import {
 } from "../lib/briefing";
 import { compareStories, getPublishedStories, getStory, getTop5, loadAllStories, type Story } from "../lib/stories";
 import {
+  TOP5_CARD_HEADLINE_MAX,
+  TOP5_CARD_PATH,
+  buildTop5Card,
+  fitCardHeadline,
+  top5CardShareUrl,
+  top5CardWhatsAppUrl,
+} from "../lib/top5-card";
+import {
   LARGE_PRINT_ABOUT_PATH,
   LARGE_PRINT_COUNT,
   LARGE_PRINT_INDEX_MIN,
@@ -7969,6 +7977,102 @@ function assertLargePrint() {
   console.log(`Large print: ${editions.length} dates, ${indexable.length} indexable, landing ${featured.date}.`);
 }
 
+function assertTop5Card() {
+  const today = mountainDay();
+  const published = getPublishedStories().filter((story) => story.date <= today);
+  const card = buildTop5Card({ stories: published, today });
+  const homepage = getTop5(published).map((story) => story.slug).join();
+  if (card.stories.map((story) => story.slug).join() !== homepage) {
+    throw new Error("Today's share card should use the same Top 5 as the homepage.");
+  }
+  if (card.query || card.fallback || card.archive) throw new Error("The default card should be today's edition.");
+  if (card.stories.length !== 5) throw new Error("The card should list five headlines.");
+  if (!card.view.readLine.includes(siteConfig.domain)) throw new Error("The card should point readers at the site.");
+  if (!card.view.emailLine.toLowerCase().includes("email")) throw new Error("The card should mention the email edition.");
+  if (!card.alt.includes(card.stories[0]?.title ?? "missing") || !card.alt.includes("5. ")) {
+    throw new Error("The image alt text should list the five headlines.");
+  }
+  for (const line of card.view.lines) {
+    if (line.title.length > TOP5_CARD_HEADLINE_MAX + 1) throw new Error("A card headline is longer than two lines.");
+  }
+
+  const future = buildTop5Card({ requested: "2999-01-01", stories: published, today });
+  if (!future.fallback || future.date !== card.date) throw new Error("A future date should fall back to today.");
+  const garbage = buildTop5Card({ requested: "not-a-date", stories: published, today });
+  if (!garbage.fallback || garbage.date !== card.date) throw new Error("An invalid date should fall back to today.");
+  const early = buildTop5Card({ requested: "2020-01-01", stories: published, today });
+  if (!early.fallback || early.date !== card.date) throw new Error("A date outside the archive should fall back to today.");
+
+  const past = [...new Set(published.map((story) => story.date))]
+    .filter((date) => date < card.date)
+    .reverse()
+    .find((date) => selectWebStoryStories(published.filter((story) => story.date === date)).length >= 5);
+  if (!past) throw new Error("The archive should include an earlier day with five stories.");
+  const older = buildTop5Card({ requested: past, stories: published, today });
+  if (older.fallback || older.date !== past || !older.archive || !older.query) {
+    throw new Error("A past archive date should render that day.");
+  }
+  const olderExpected = selectWebStoryStories(published.filter((story) => story.date === past))
+    .slice(0, 5)
+    .map((story) => story.slug)
+    .join();
+  if (older.stories.map((story) => story.slug).join() !== olderExpected) {
+    throw new Error("A past card should use that day's Top 5 selector.");
+  }
+
+  const share = top5CardShareUrl(older.sharePath);
+  for (const part of ["utm_source=groupchat", "utm_medium=share", "utm_campaign=top5-card", `date=${past}`]) {
+    if (!share.includes(part)) throw new Error(`Shared links should include ${part}.`);
+  }
+  if (/sms:\+?\d/.test(share) || share.includes("tel:")) throw new Error("Sharing should not collect a phone number.");
+  const whatsApp = top5CardWhatsAppUrl(share, older.blurb);
+  if (!whatsApp.startsWith("https://wa.me/?text=")) throw new Error("WhatsApp should be a wa.me link with no recipient.");
+  const decoded = decodeURIComponent(whatsApp.slice("https://wa.me/?text=".length));
+  if (!decoded.includes(share) || !decoded.startsWith(older.blurb)) {
+    throw new Error("WhatsApp text should be one line plus the page link.");
+  }
+
+  const long = `${"Neighbors ".repeat(40)}opened a library`;
+  const fitted = fitCardHeadline(long, TOP5_CARD_HEADLINE_MAX);
+  if (!fitted.endsWith("…") || fitted.length > TOP5_CARD_HEADLINE_MAX + 1) {
+    throw new Error("Long headlines should truncate with an ellipsis.");
+  }
+  if (fitCardHeadline("Short title", TOP5_CARD_HEADLINE_MAX) !== "Short title") {
+    throw new Error("Short headlines should stay whole.");
+  }
+
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  if (!urls.has(absoluteUrl(TOP5_CARD_PATH))) throw new Error("The sitemap should include the Top 5 card page.");
+  if ([...urls].some((url) => url.includes("?date="))) throw new Error("Date variants should stay out of the sitemap.");
+
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (!home.includes('href="/today/card"') || !home.includes("Share today&apos;s Top 5 as an image")) {
+    throw new Error("The homepage Top 5 should link the share card.");
+  }
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/today/card/page.tsx"), "utf8");
+  if (!page.includes("index: false") || !page.includes("siteConfig.editor.name") || !page.includes("card.alt")) {
+    throw new Error("The card page should noindex date variants, credit the masthead, and describe the image.");
+  }
+  if (page.includes("Jane ") || page.includes("By John")) throw new Error("The card page should not use a personal name.");
+  for (const file of [
+    "app/(site)/today/card/page.tsx",
+    "app/(site)/today/card.png/route.tsx",
+    "app/(site)/today/card/og.png/route.tsx",
+  ]) {
+    const source = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (!source.includes("export const revalidate = 3600")) {
+      throw new Error(`${file} should revalidate hourly with a literal segment config.`);
+    }
+  }
+  const actions = fs.readFileSync(path.join(process.cwd(), "components/top5-card-actions.tsx"), "utf8");
+  for (const needle of ["navigator.canShare", "Download image", "Copy link", "whatsAppUrl", "fetch(imagePath)"]) {
+    if (!actions.includes(needle)) throw new Error(`The share buttons are missing ${needle}.`);
+  }
+  const shareButtons = fs.readFileSync(path.join(process.cwd(), "components/share-buttons.tsx"), "utf8");
+  if (!shareButtons.includes('href="/today/card"')) throw new Error("Story share buttons should link the Top 5 image.");
+  console.log(`Top 5 card: ${card.date} (${card.stories.map((story) => story.slug).join(", ")}).`);
+}
+
 const stories = loadAllStories();
 
 async function main() {
@@ -7985,6 +8089,7 @@ async function main() {
   assertMorningAnnouncements();
   assertBriefing();
   assertLargePrint();
+  assertTop5Card();
   assertWeeks();
   assertGoodNewsIndex();
   assertClassroomPacks();

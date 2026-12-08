@@ -21,6 +21,7 @@ import { FIRST_RESPONDERS_DAY_PATH, getFirstRespondersDayHub } from "@/lib/first
 import { getOutlets } from "@/lib/outlets";
 import { FOLLOW_UPS_PATH, followUpEntries, storyContentDate } from "@/lib/follow-ups";
 import { getPublishedStories } from "@/lib/stories";
+import { TOP5_CARD_PATH } from "@/lib/top5-card";
 import { STATES } from "@/lib/states";
 import { parseMonthDaySlug } from "@/lib/calendar-day";
 import { BINGO_PATH, BREAK_INDEX_PATH, getBreakPack, listBreakEditions } from "@/lib/break-pack";
@@ -70,6 +71,7 @@ import {
 
 const STATIC_PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
   { path: "/", changeFrequency: "daily", priority: 1 },
+  { path: TOP5_CARD_PATH, changeFrequency: "daily", priority: 0.7 },
   { path: newsBreakBanner.path, changeFrequency: "daily", priority: 0.8 },
   { path: "/local", changeFrequency: "daily", priority: 0.8 },
   { path: "/heroes", changeFrequency: "daily", priority: 0.7 },
