@@ -24,8 +24,7 @@ howToHelp:
   - label: "Read the WSLS story"
     url: "https://www.wsls.com/news/local/2026/12/05/bent-mountain-christmas-parade/"
     kind: learn
-featured: true
-top5: 1
+featured: false
 cheers: 0
 draft: false
 editorApproved: true

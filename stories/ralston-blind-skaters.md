@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.ketv.com/article/omaha-lancers-host-blind-and-low-vision-skaters-for-annual-ice-skate/74625325"
     kind: learn
 featured: false
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

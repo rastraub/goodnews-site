@@ -26,7 +26,6 @@ howToHelp:
     url: "https://www.khou.com/article/life/animals/bald-eagle-rescue-houston-spca-sabine-national-forest/285-7c2027df-136d-4ca2-af66-da58d4819d11"
     kind: learn
 featured: false
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

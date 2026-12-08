@@ -26,7 +26,6 @@ howToHelp:
     url: "https://www.dispatch.com/story/lifestyle/kindness/2026/12/06/paws-to-adopt-program-changes-students-dogs-lives/92279008007/"
     kind: learn
 featured: false
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

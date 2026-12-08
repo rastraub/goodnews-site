@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.tapinto.net/towns/fair-lawn-and-glen-rock/sections/giving-back/articles/fair-lawn-honors-four-volunteer-emts-who-helped-save-resident-s-life"
     kind: learn
 featured: false
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true
