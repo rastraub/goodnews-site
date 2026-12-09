@@ -7,6 +7,7 @@ import { FIRST_RESPONDERS_DAY_PATH } from "@/lib/first-responders-day";
 import { SERVICE_HOURS_PATH, TEENS_INDEX_PATH } from "@/lib/teens";
 
 import { KUDOS_PATH } from "@/lib/kudos";
+import { PEN_PALS_PATH } from "@/lib/pen-pals";
 
 import { PRESS_PATH } from "@/lib/press";
 import { editionYear } from "@/lib/format";
@@ -86,6 +87,7 @@ export function Footer() {
 
               <li><Link href={CAREGIVERS_PATH}>For caregivers</Link></li>
               <li><Link href="/classroom">Good News Friday</Link></li>
+              <li><Link href={PEN_PALS_PATH}>Pen pals</Link></li>
               <li><Link href={COACHES_INDEX_PATH}>For coaches</Link></li>
 
               <li><Link href={FAITH_INDEX_PATH}>Faith community bulletins</Link></li>

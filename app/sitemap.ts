@@ -46,6 +46,7 @@ import { STARTERS_INDEX_PATH } from "@/lib/starter-path";
 import { getStarterWeeks } from "@/lib/starters";
 
 import { filterKudos, kudosExcludeErrors, KUDOS_PATH, loadKudosExclude } from "@/lib/kudos";
+import { PEN_PALS_PATH, PEN_PALS_TEMPLATE_PATH, sharedPenPalStories } from "@/lib/pen-pals";
 import { TABLE_TALK_PATH, tableTalkDeck } from "@/lib/table-talk";
 import { THANKS_PATH, thanksBoard } from "@/lib/thanks";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
@@ -136,6 +137,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const newestIndex = indexes[indexes.length - 1];
   const packs = packsToPrerender();
   const newestPack = packs[packs.length - 1];
+  const penPalLatest = sharedPenPalStories().stories[0]?.date ?? newestPack?.latest ?? siteLatest;
   const teenWeeks = teensToPrerender();
   const newestTeen = teenWeeks[teenWeeks.length - 1];
 
@@ -390,6 +392,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: (pack.inProgress ? "daily" : "weekly") as "daily" | "weekly",
         priority: pack.inProgress ? 0.6 : 0.5,
       })),
+    {
+      url: absoluteUrl(PEN_PALS_PATH),
+      lastModified: penPalLatest,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    },
+    {
+      url: absoluteUrl(PEN_PALS_TEMPLATE_PATH),
+      lastModified: penPalLatest,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    },
     {
       url: absoluteUrl(BREAK_INDEX_PATH),
       lastModified: breakLatest ?? siteLatest,
