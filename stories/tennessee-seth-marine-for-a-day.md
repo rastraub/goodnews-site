@@ -24,8 +24,7 @@ howToHelp:
   - label: "Read the WVLT story"
     url: "https://www.wvlt.tv/2026/12/07/day-marine-east-tennessee-11-year-olds-dream-come-true/"
     kind: learn
-featured: true
-top5: 1
+featured: false
 cheers: 0
 draft: false
 editorApproved: true

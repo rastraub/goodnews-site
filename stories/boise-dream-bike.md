@@ -25,7 +25,6 @@ howToHelp:
     url: "https://idahonews.com/news/local/boise-bicycle-project-nears-9000th-dream-bike-giveaway-seeks-volunteers"
     kind: learn
 featured: false
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

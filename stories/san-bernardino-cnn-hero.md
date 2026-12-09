@@ -24,7 +24,6 @@ howToHelp:
     url: "https://cnnpressroom.blogs.cnn.com/2026/12/05/jaina-spagis-named-2026-cnn-hero-of-the-year/"
     kind: learn
 featured: false
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

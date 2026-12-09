@@ -25,7 +25,6 @@ howToHelp:
     url: "https://ny1.com/nyc/all-boroughs/news/2026/12/07/suzanne-likeness-and-zoeya-garcia-a-new-kind-of-bodega-order"
     kind: learn
 featured: false
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

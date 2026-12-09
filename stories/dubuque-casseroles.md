@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.telegraphherald.com/news/tri-state/article_6b444740-b672-4af4-9646-7de49fc1b470.html"
     kind: learn
 featured: false
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true
