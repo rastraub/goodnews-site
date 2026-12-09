@@ -26,7 +26,6 @@ howToHelp:
     url: "https://rewildingeurope.com/rewilding-in-action/wildlife-comeback/bison/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "Notes from Poland reported that nine European bison got stuck in a bog in Mirosławiec Forest, in northwestern Poland. A nature group found them on Monday morning and called the fire service. Firefighters, police, foresters, and conservation staff used ropes and rescue gear. The ground was soft and the animals are very heavy, so the work was slow. By early afternoon all nine were free. The fire service asked people who find a trapped wild animal to call for help instead of pulling it out alone. Poland now has the largest number of these bison, after the animals were brought back from being gone."
 kidQuestions:
