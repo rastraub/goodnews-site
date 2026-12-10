@@ -1,31 +1,34 @@
 ---
-title: "The FDA grants accelerated approval to a first DNA immunotherapy"
-shortTitle: "An accelerated approval for a rare disease"
+title: "FDA grants accelerated approval to a plasmid DNA therapy for a rare airway disease"
+shortTitle: "Accelerated approval for a rare airway disease"
 emphasis: "accelerated approval"
-dek: "Nature Biotechnology reported that the FDA granted accelerated approval to Inovio's Voceryq, the first plasmid DNA immunotherapy, for recurrent respiratory papillomatosis. Continued approval depends on confirmatory data."
-date: "2026-12-09"
+dek: "The FDA gave Voceryq accelerated approval for adults with recurrent respiratory papillomatosis. In an open-label trial of 32 adults, 7 of 26 heavily treated patients needed no surgery for a year. Confirmatory trials are still required."
+date: "2026-10-30"
 city: "Silver Spring"
 state: "MD"
 category: "health-tech"
 tags:
   - medical-research
   - public-health
-sourceName: "Nature Biotechnology"
-sourceUrl: "https://www.nature.com/articles/s41587-026-03412-w"
+sourceName: "U.S. Food and Drug Administration"
+sourceUrl: "https://www.fda.gov/news-events/press-announcements/fda-approves-first-plasmid-dna-based-immunotherapy-adults-recurrent-respiratory-papillomatosis"
 image: "/images/stories/silver-spring-voceryq.webp"
-imageAlt: "Gloved hands hold a small tube while a pipette draws liquid from it"
-imageCaption: "Illustrative photo of laboratory work with a small sample tube. This is not Voceryq, and it does not show a patient."
-imageCredit: "Maggie Bartlett, NHGRI"
-imageCreditUrl: "https://commons.wikimedia.org/wiki/File:NHGRI_researcher_uses_a_pipette_to_remove_DNA_from_a_micro_test_tube.jpg"
+imageAlt: "A scientist in a white coat using a pipette at a laboratory bench"
+imageCaption: "Illustrative photo of a National Cancer Institute scientist in Frederick, Maryland. This is not the Voceryq trial."
+imageCredit: "Diane A. Reid / National Cancer Institute / Wikimedia Commons"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Pipetting.jpg"
 imageLicense: "Public domain"
 imageLicenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/"
 howToHelp:
-  - label: "Read the Nature Biotechnology report"
-    url: "https://www.nature.com/articles/s41587-026-03412-w"
+  - label: "FDA announcement on Voceryq"
+    url: "https://www.fda.gov/news-events/press-announcements/fda-approves-first-plasmid-dna-based-immunotherapy-adults-recurrent-respiratory-papillomatosis"
     kind: learn
+featured: false
 cheers: 0
 draft: false
 editorApproved: true
 ---
 
-The Food and Drug Administration has granted accelerated approval to Voceryq, Inovio's plasmid DNA immunotherapy, for recurrent respiratory papillomatosis. Nature Biotechnology reported the decision. The rare disease, caused by HPV, grows wart-like tissue in the airway, and patients often need surgery again and again. Voceryq is meant to train a patient's own T cells to attack those growths and reduce repeat operations. Accelerated approval is not full approval. Continued approval depends on confirmatory data. The report does not say the growths are gone for good, or that every patient will avoid another surgery. Silver Spring is the FDA's home.
+The Food and Drug Administration on October 30 granted accelerated approval to Voceryq, made by Inovio Pharmaceuticals, for adults with recurrent respiratory papillomatosis. It is the first plasmid DNA-based immunotherapy approved in the United States. The disease, tied to certain human papillomavirus types, causes growths in the airway that often have to be removed again and again. The FDA said surgery does not clear the virus, and it based this approval on fewer surgeries, an intermediate result it considers reasonably likely to predict benefit.
+
+That evidence comes from an open-label trial of 32 adults who had already needed at least two surgeries in the prior year. Among 26 patients who had at least three surgeries in that year, 7 needed no surgery during the first year after treatment. Accelerated approval still requires the company to run post-approval trials to confirm clinical benefit. The result is not a cure, and it does not say how the drug will perform for every adult with the disease.
