@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WABI story"
     url: "https://www.wabi.tv/2026/12/08/maine-state-library-reopens-augusta-after-more-than-6-years/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

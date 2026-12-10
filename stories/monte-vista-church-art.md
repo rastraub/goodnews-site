@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Colorado Sun story"
     url: "https://coloradosun.com/2026/12/08/a-new-art-center-is-building-community-in-monte-vista/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

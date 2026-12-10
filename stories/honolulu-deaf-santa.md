@@ -25,8 +25,7 @@ howToHelp:
   - label: "Read the Hawaii News Now story"
     url: "https://www.hawaiinewsnow.com/2026/12/08/keiki-share-christmas-wishes-asl-with-hawaiis-only-deaf-santa-pearlridge/"
     kind: learn
-featured: true
-top5: 1
+featured: false
 cheers: 0
 draft: false
 editorApproved: true

@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Science News story"
     url: "https://www.sciencenews.org/article/first-images-nasa-roman-space-telescope"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

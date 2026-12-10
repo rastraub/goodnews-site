@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the NBC 10 WJAR story"
     url: "https://turnto10.com/news/local/mackenzie-scott-donates-15-million-to-tomaquag-museum-exeter-rhode-island-december-8-2026"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true
