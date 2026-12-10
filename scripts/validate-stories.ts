@@ -384,10 +384,29 @@ import {
   emptyBannerFlags,
   GIVING_TUESDAY_BANNER_WINDOW,
   pickHomepageBanner,
+  SOLSTICE_BANNER_WINDOW,
+  solsticeBannerVisible,
   TABLE_TALK_BANNER_WINDOW as HOME_TABLE_TALK_WINDOW,
   THANKS_BANNER_WINDOW,
   WORLD_KINDNESS_BANNER,
 } from "../lib/homepage-banner";
+import {
+  buildSolstice,
+  formatSolsticeGapReport,
+  getSolstice,
+  isScotland,
+  parseSolsticeEditorConfig,
+  SOLSTICE_DESCRIPTION,
+  SOLSTICE_PATH,
+  SOLSTICE_SECTION_MIN,
+  SOLSTICE_TITLE,
+  SOLSTICE_YEAR,
+  solsticeBlockReason,
+  solsticeIntro,
+  solsticeJsonLd,
+  solsticeLightTheme,
+  type SolsticeSource,
+} from "../lib/solstice";
 import {
   buildWorldKindnessHub,
   CLASSROOM_QUESTIONS as KINDNESS_CLASSROOM_QUESTIONS,
@@ -2994,6 +3013,11 @@ function assertWorldKindnessDay() {
     ["2026-11-27T19:00:00Z", "giving-tuesday"],
     ["2026-12-02T19:00:00Z", "giving-tuesday"],
     ["2026-12-03T19:00:00Z", null],
+    ["2026-12-18T06:30:00Z", null],
+    ["2026-12-18T07:30:00Z", "solstice"],
+    ["2026-12-21T19:00:00Z", "solstice"],
+    ["2026-12-24T06:30:00Z", "solstice"],
+    ["2026-12-24T07:30:00Z", null],
   ];
   for (const [iso, expected] of bannerCases) {
     const actual = activeHomepageBanner(new Date(iso));
@@ -3011,7 +3035,8 @@ function assertWorldKindnessDay() {
       (picked === "thanks" && thanksBannerVisible(now)) ||
       (picked === "giving-tuesday" && isGivingTuesdaySeason(ny)) ||
       (picked === "table-talk" && tableTalkBannerVisible(now)) ||
-      (picked === "first-responders" && ny.slice(5) >= "10-21" && ny.slice(5) <= "10-29");
+      (picked === "first-responders" && ny.slice(5) >= "10-21" && ny.slice(5) <= "10-29") ||
+      (picked === "solstice" && solsticeBannerVisible(now));
     if (!inSeason) throw new Error(`${picked} was chosen on ${ny} outside its season.`);
   }
 
@@ -3108,6 +3133,7 @@ function assertWorldKindnessDay() {
     "components/first-responders-day-banner.tsx",
     "components/world-kindness-day-banner.tsx",
     "components/table-talk-banner.tsx",
+    "components/solstice-banner.tsx",
   ]) {
     const source = fs.readFileSync(path.join(process.cwd(), file), "utf8");
     if (!source.includes("activeHomepageBanner")) throw new Error(`${file} should use the single homepage banner.`);
@@ -7971,6 +7997,221 @@ function assertLargePrint() {
 
 const stories = loadAllStories();
 
+function solsticeFixture(partial: Partial<SolsticeSource> & Pick<SolsticeSource, "slug" | "country">): SolsticeSource {
+  return {
+    title: "A clear verified headline",
+    dek: "Neighbors helped, and the original report is linked for anyone who wants the details.",
+    date: "2026-11-02",
+    tags: ["kindness"],
+    alsoStates: [],
+    ...partial,
+  };
+}
+
+function assertSolstice() {
+  if (SOLSTICE_YEAR !== 2026 || SOLSTICE_PATH !== "/solstice/2026") {
+    throw new Error("The solstice edition should be 2026 at /solstice/2026.");
+  }
+  if (
+    SOLSTICE_BANNER_WINDOW.start !== "2026-12-18" ||
+    SOLSTICE_BANNER_WINDOW.end !== "2026-12-23" ||
+    SOLSTICE_BANNER_WINDOW.timeZone !== "America/Denver"
+  ) {
+    throw new Error("The solstice banner should run December 18 through 23, 2026, America/Denver.");
+  }
+  if (solsticeBannerVisible(new Date("2026-12-18T06:30:00Z")) || !solsticeBannerVisible(new Date("2026-12-18T07:30:00Z"))) {
+    throw new Error("The solstice banner should turn on at December 18 in Denver.");
+  }
+  if (!solsticeBannerVisible(new Date("2026-12-23T19:00:00Z")) || !solsticeBannerVisible(new Date("2026-12-24T06:30:00Z"))) {
+    throw new Error("The solstice banner should stay up through December 23 in Denver.");
+  }
+  if (solsticeBannerVisible(new Date("2026-12-24T07:30:00Z")) || solsticeBannerVisible(new Date("2026-12-17T19:00:00Z"))) {
+    throw new Error("The solstice banner should stay off outside December 18 through 23.");
+  }
+  const intro = solsticeIntro();
+  if (!intro.includes("December 21, 2026") || !intro.includes("20:50 UTC") || !intro.includes("longest night") || !intro.includes("longest day")) {
+    throw new Error("The solstice intro should state the date, 20:50 UTC, and both hemispheres.");
+  }
+  if (intro.includes("15:50")) throw new Error("The solstice intro should not use an unverified clock time.");
+  if (SOLSTICE_DESCRIPTION.length > 180) throw new Error("The solstice description should stay short enough for a search result.");
+
+  const empty = { exclude: [], longestNight: [], summer: [], lights: [] };
+  if (Object.keys(parseSolsticeEditorConfig(empty)).length !== 4) throw new Error("An empty solstice file should keep the four lists.");
+  for (const value of [
+    { exclude: ["Not A Slug"], longestNight: [], summer: [], lights: [] },
+    { exclude: [], longestNight: ["dup", "dup"], summer: [], lights: [] },
+    { extra: true },
+  ]) {
+    let threw = false;
+    try {
+      parseSolsticeEditorConfig(value);
+    } catch {
+      threw = true;
+    }
+    if (!threw) throw new Error(`Solstice config should reject ${JSON.stringify(value)}`);
+  }
+
+  const london = solsticeFixture({
+    slug: "london-zoo-frogs",
+    country: "GB",
+    city: "London",
+    kidFriendly: true,
+    featured: true,
+    title: "London Zoo bred frogs for the first time",
+  });
+  const canna = solsticeFixture({
+    slug: "canna-night-sky",
+    country: "GB",
+    city: "Canna",
+    kidFriendly: true,
+    title: "Young birds are learning the night sky over Canna",
+    dek: "The night sky over Canna is dark enough for the chicks again.",
+  });
+  const texas = solsticeFixture({ slug: "austin-library", country: "US", state: "TX", title: "Austin opened a little library on a corner" });
+  const alaska = solsticeFixture({
+    slug: "palmer-chanukah",
+    country: "US",
+    state: "AK",
+    title: "Hundreds gather in Palmer for Chanukah",
+    dek: "The Chanukah gathering lit the December night in Palmer.",
+  });
+  const russia = solsticeFixture({ slug: "moscow-library", country: "RU", city: "Moscow", title: "A Moscow library stayed open for readers" });
+  const indonesia = solsticeFixture({ slug: "bali-reef", country: "ID", title: "A Bali reef team planted new coral this year" });
+  const nz = solsticeFixture({
+    slug: "te-anau-sky",
+    country: "NZ",
+    kidFriendly: true,
+    title: "Fiordland is now a dark sky park",
+    dek: "The dark sky over Fiordland is protected for people and wildlife.",
+  });
+  const coats = solsticeFixture({
+    slug: "ohio-coats",
+    country: "US",
+    state: "OH",
+    tags: ["winter-clothes", "kids"],
+    kidFriendly: true,
+    title: "Volunteers hand out winter coats in Ohio",
+  });
+  const shooting = solsticeFixture({ slug: "canada-shooting", country: "CA", title: "A shooting was stopped by a neighbor nearby" });
+  const nordic = ["NO", "SE", "FI", "DK", "IE"].map((country) =>
+    solsticeFixture({
+      slug: `plain-${country.toLowerCase()}`,
+      country,
+      title: `A library opened its doors in ${country} this week`,
+    }),
+  );
+
+  if (!isScotland(canna) || isScotland(london)) throw new Error("Scotland should be detected from a UK story, and London should stay England.");
+  if (solsticeLightTheme(nz) !== "sky") throw new Error("A dark-sky story should match the sky theme.");
+  if (solsticeLightTheme(coats) !== "warmth") throw new Error("A winter-clothes story should match the warmth theme.");
+  if (!solsticeBlockReason(shooting)) throw new Error("A shooting story should stay off the solstice page.");
+
+  const mixed = buildSolstice([london, canna, texas, alaska, russia, indonesia, nz, coats, shooting, ...nordic], empty);
+  const night = mixed.sections.find((section) => section.id === "longestNight");
+  const summer = mixed.sections.find((section) => section.id === "summer");
+  const lights = mixed.sections.find((section) => section.id === "lights");
+  if (!night || !summer || !lights) throw new Error("The solstice page should have three sections.");
+  const nightSlugs = night.picks.map((pick) => pick.story.slug);
+  if (!nightSlugs.includes("canna-night-sky") || nightSlugs.includes("london-zoo-frogs")) {
+    throw new Error(`The UK slot should prefer the Scotland story over a featured London story. Got ${nightSlugs.join(", ")}.`);
+  }
+  if (
+    !nightSlugs.includes("palmer-chanukah") ||
+    nightSlugs.includes("austin-library") ||
+    nightSlugs.includes("moscow-library") ||
+    nightSlugs.includes("canada-shooting")
+  ) {
+    throw new Error("Longest night should include Alaska and leave out Texas, Russia, and a shooting.");
+  }
+  if (!summer.picks.some((pick) => pick.story.slug === "te-anau-sky")) throw new Error("New Zealand should land in the summer section.");
+  if (lights.picks.some((pick) => pick.story.slug === "te-anau-sky" || pick.story.slug === "palmer-chanukah")) {
+    throw new Error("A story used in an earlier section should not repeat under lights.");
+  }
+  if (!lights.picks.some((pick) => pick.story.slug === "ohio-coats")) {
+    throw new Error("A winter-clothes story from outside the geo lists should land in lights.");
+  }
+  if (mixed.stories.some((story) => story.country === "ID" || story.slug === "bali-reef")) {
+    throw new Error("Indonesia should stay out of the summer section.");
+  }
+
+  const badPin = buildSolstice([london], { exclude: [], longestNight: ["missing"], summer: ["london-zoo-frogs"], lights: [] });
+  if (!badPin.pinErrors.some((error) => error.includes("missing")) || !badPin.pinErrors.some((error) => error.includes("does not qualify"))) {
+    throw new Error(`Pin errors should name a missing slug and a story in the wrong section. Got ${badPin.pinErrors.join(" | ")}`);
+  }
+  const blockedPin = buildSolstice([shooting], { exclude: [], longestNight: ["canada-shooting"], summer: [], lights: [] });
+  if (!blockedPin.pinErrors.some((error) => error.includes("content filter"))) {
+    throw new Error("A pin should not put a blocked story back.");
+  }
+
+  const live = getSolstice();
+  if (live.sections.length !== 3) throw new Error("The live solstice page should have three sections.");
+  const seen = new Set<string>();
+  for (const section of live.sections) {
+    if (section.picks.length > 12) throw new Error(`${section.title} has more than 12 stories.`);
+    if (section.picks.length < 1) throw new Error(`${section.title} rendered with no archive stories.`);
+    for (const pick of section.picks) {
+      if (seen.has(pick.story.slug)) throw new Error(`${pick.story.slug} is repeated on the solstice page.`);
+      seen.add(pick.story.slug);
+      if (solsticeBlockReason(pick.story)) throw new Error(`${pick.story.slug} is on the page but matches the content filter.`);
+      if (section.id === "longestNight" && pick.story.country === "RU") throw new Error("Russia should stay off the longest-night section.");
+      if (section.id === "summer" && (pick.story.country === "ID" || pick.story.country === "US")) {
+        throw new Error(`${pick.story.slug} should not be in the summer section.`);
+      }
+      if (section.id === "lights" && !solsticeLightTheme(pick.story)) throw new Error(`${pick.story.slug} is in lights without a light theme.`);
+    }
+  }
+  if (live.countries.length !== new Set(live.stories.map((story) => story.country)).size) {
+    throw new Error("The country count should match the countries on the picks.");
+  }
+  const gb = live.sections.find((section) => section.id === "longestNight")?.picks.find((pick) => pick.story.country === "GB");
+  if (gb && !isScotland(gb.story)) throw new Error(`The UK story should prefer Scotland. Got ${gb.story.slug}.`);
+
+  const schema = solsticeJsonLd(live);
+  const node = schema["@graph"][0] as { "@type": string | string[]; mainEntity?: { "@type"?: string; numberOfItems?: number } };
+  const types = Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]];
+  if (!types.includes("CollectionPage") || node.mainEntity?.["@type"] !== "ItemList") {
+    throw new Error("Solstice schema should be a CollectionPage with an ItemList.");
+  }
+  if (node.mainEntity.numberOfItems !== live.stories.length) throw new Error("The solstice ItemList should count the stories on the page.");
+
+  const report = formatSolsticeGapReport(live);
+  if (!report.includes("Thin sections:")) throw new Error("The solstice gap report should say whether any section is thin.");
+  for (const section of live.sections) {
+    if (!report.includes(`${section.title}: ${section.picks.length}`)) throw new Error("The solstice gap report drifted from the page.");
+    if (section.picks.length < SOLSTICE_SECTION_MIN && !report.includes(`${section.title}: ${section.picks.length} — fewer than ${SOLSTICE_SECTION_MIN}`)) {
+      throw new Error(`${section.title} is under ${SOLSTICE_SECTION_MIN} and the gap report should say so.`);
+    }
+  }
+  console.log(report);
+
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.some((url) => url.endsWith(SOLSTICE_PATH))) throw new Error("The sitemap should include the solstice page.");
+  if (urls.some((url) => url.endsWith("/solstice"))) throw new Error("The /solstice redirect should stay out of the sitemap.");
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("SOLSTICE_PATH")) throw new Error("IndexNow should ping the solstice page.");
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (!home.includes("SolsticeBanner")) throw new Error("The homepage should mount the solstice banner.");
+  const world = fs.readFileSync(path.join(process.cwd(), "app/(site)/world/page.tsx"), "utf8");
+  if (!world.includes('href="/solstice/2026"') || !world.includes("SolsticeBanner")) {
+    throw new Error("The world page should link the solstice roundup and mount its callout.");
+  }
+  const redirect = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+  if (!redirect.includes('source: "/solstice"') || !redirect.includes('destination: "/solstice/2026"')) {
+    throw new Error("The /solstice redirect should point at /solstice/2026.");
+  }
+  const docs = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!docs.includes("## Winter solstice: Longest Night, Brightest Stories") || !docs.includes("data/solstice-2026.json") || !docs.includes("npm run solstice-gaps")) {
+    throw new Error("ADDING_STORIES.md should document the solstice pins and the gap script.");
+  }
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/solstice/[year]/page.tsx"), "utf8");
+  if (!page.includes("siteConfig.editor.name") || !page.includes("solsticeJsonLd") || !page.includes("Stories from")) {
+    throw new Error("The solstice page should use the masthead byline, schema, and a country count.");
+  }
+  if (page.includes("Jane ") || page.includes("By John")) throw new Error("The solstice page should use the public masthead, not a personal name.");
+  const banner = fs.readFileSync(path.join(process.cwd(), "components/solstice-banner.tsx"), "utf8");
+  if (!banner.includes("activeHomepageBanner")) throw new Error("The solstice banner should use the single homepage banner.");
+}
+
 async function main() {
   assertImageVariants();
   assertListenText();
@@ -8012,6 +8253,7 @@ async function main() {
   assertWorldKindnessDay();
   assertAdvent();
   assertYearInReview();
+  assertSolstice();
   assertKindnessChallenges();
   assertStarterHelpers();
   assertKindnessAmbassadors();

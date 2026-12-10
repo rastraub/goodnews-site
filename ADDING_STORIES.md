@@ -557,7 +557,7 @@ The banner is eligible November 6 through November 14, America/Denver, every yea
 - November 16 through November 23: Good News Table Talk
 - November 24 through December 2: Giving Tuesday. Table Talk is still eligible through November 27 and does not stack on top of Giving Tuesday.
 
-A banner that is the only one in season still shows. The rules live in `lib/homepage-banner.ts`. From November 30 through December 24, 2026, a slim Advent of Good News line can sit under that banner. It does not take the single slot, so Giving Tuesday still leads on December 1 and 2. See the next section.
+A banner that is the only one in season still shows. The rules live in `lib/homepage-banner.ts`. From November 30 through December 24, 2026, a slim Advent of Good News line can sit under that banner. It does not take the single slot, so Giving Tuesday still leads on December 1 and 2. From December 18 through December 23, 2026, the winter solstice hub takes the single slot and the Advent line still sits under it. See the next sections.
 
 ## December Advent of Good News
 
@@ -587,7 +587,42 @@ On a day with no pin, the site picks an unused classroom story whose tags fit th
 
 On a local dev server, add `?asOf=2026-12-10` to preview that Denver date. Production ignores the query.
 
-The page is in the sitemap. A production deploy pings the open doors through IndexNow. `/kids`, the Kindness Challenge, and the Good News Calendar link here. Giving Tuesday and International Volunteer Day on the calendar link here too. The homepage line shows from November 30 through December 24, 2026, and then comes down. The doors stay up after that.
+The page is in the sitemap. A production deploy pings the open doors through IndexNow. `/kids`, the Kindness Challenge, and the Good News Calendar link here. Giving Tuesday and International Volunteer Day on the calendar link here too. The homepage line shows from November 30 through December 24, 2026, and then comes down. The doors stay up after that. From December 18 through December 23 the solstice banner has the single homepage slot. This line stays under it.
+
+## Winter solstice: Longest Night, Brightest Stories
+
+`/solstice` redirects to `/solstice/2026`. The page is the December 21, 2026 roundup. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+December 21, 2026 at 20:50 UTC is the solstice (1:50 p.m. Mountain Time). North of the equator that is the longest night. South of the equator it is the longest day. The page says that time because timeanddate, EarthSky, and the December solstice table agree on 20:50 UTC. Do not guess a different clock time.
+
+Three sections are filled from stories already in the archive. Nothing is invented, and no new story file is required to publish the page.
+
+- Where the night is longest: Norway, Sweden, Finland, Iceland, Denmark, Greenland, the Faroe Islands, Estonia, Latvia, Lithuania, Canada, the United Kingdom, and Ireland, plus a United States story filed in Alaska. Russia stays off. A UK story from Scotland is preferred when one qualifies.
+- Where it's summer: Australia, New Zealand, South Africa, Argentina, Chile, Brazil, Uruguay, Peru, Bolivia, Paraguay, Mozambique, Namibia, Botswana, Madagascar, Fiji, and other South Pacific islands. Indonesia stays off. Northern Pacific islands stay off.
+- Lights in the dark: light, lanterns, festivals of light, night skies, aurora, heat, winter coats, and other warmth, from any country. A story already used in a section above is not repeated.
+
+The page prefers stories dated in 2026, then classroom stories, then a clear photo. Each section holds at most 12 stories. A geographic section uses one story per country when it can. Drafts stay off. The news-break heavy-news filter reads the title, deck, body, and classroom fields. A match rejects the story. It catches violence, use of force, and politics. A tragedy-centered headline stays off. A pin cannot put a blocked story back.
+
+The country line counts the countries on the picks. Alaska counts as the United States.
+
+### Pins
+
+Editor pins live in `data/solstice-2026.json`. The committed file is empty:
+
+```json
+{
+  "exclude": [],
+  "longestNight": [],
+  "summer": [],
+  "lights": []
+}
+```
+
+`exclude` drops a slug even when it would qualify. `longestNight`, `summer`, and `lights` pin stories to those sections, in the order listed. A pin has to be a published story that qualifies for that section and clears the content filter. The same slug cannot be pinned twice or pinned and excluded. A section takes at most 12 pins. A bad pin fails `npm run validate-stories` and the build. The card says "Pinned" when a pin is in use. Leave a list empty to keep the automatic pick.
+
+`npm run solstice-gaps` prints how many stories each section has. A section under 6 is marked thin. The same note is logged by `npm run validate-stories`. A thin section does not fail the build. The daily world run can use that list to pin a fresh story before December 21.
+
+The page is in the sitemap. A production deploy pings `/solstice/2026` through IndexNow. `/solstice` is only a redirect, so it stays out of the sitemap. `/world` links here all year. The homepage banner and the same callout on `/world` show from December 18 through December 23, 2026, America/Denver, and only after a build during that window. The Advent line and the Year in Review line can sit with it. They do not take its slot.
 
 ## Good News Year in Review
 
