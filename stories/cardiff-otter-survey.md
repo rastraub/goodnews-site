@@ -26,7 +26,6 @@ howToHelp:
     url: "https://naturalresources.wales/about-us/news-and-blogs/news/otterly-remarkable-50-years-of-surveys-chart-the-extraordinary-comeback-of-otters-in-wales?lang=en"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "Natural Resources Wales reported on December 7, 2026, that otters have come back across Wales. In the first national survey, in 1977 and 1978, surveyors found otter signs at 20 percent of sites. In the new survey, highly experienced surveyors found signs at 93 percent of the sites they checked. More than 1,000 places were searched between 2024 and 2026, with help from volunteers. Signs turned up in every major river catchment. On the River Taff, the share rose from none in the first survey to 91 percent. The survey shows where otters have been. It does not count how many otters live there. Two catchments, the Dyfi and the Conwy, did not follow the same rise."
 kidQuestions:
