@@ -1,7 +1,9 @@
 import { calendarDay, isNewsBreakBannerActive } from "./news-break-banner";
 
 /**
- * One homepage banner at a time.
+ * One homepage banner at a time. December 30, 2026 through January 2, 2027
+ * (America/Denver) is the New Year roundup. That window does not overlap
+ * the December 18–23 solstice banner.
  *
  * Each hub keeps its own eligible window. When two or more are eligible,
  * the homepage shows a single banner so the story of the day stays in view.
@@ -27,6 +29,7 @@ export const HOMEPAGE_BANNER_IDS = [
   "world-kindness",
   "giving-tuesday",
   "table-talk",
+  "new-year",
   "thanks",
   "first-responders",
 ] as const;
@@ -53,6 +56,13 @@ export const THANKS_BANNER_WINDOW = {
   timeZone: "America/Denver",
 } as const;
 
+/** December 30, 2026 through January 2, 2027, America/Denver. One edition. */
+export const NEW_YEAR_BANNER_WINDOW = {
+  start: "2026-12-30",
+  end: "2027-01-02",
+  timeZone: "America/Denver",
+} as const;
+
 export const GIVING_TUESDAY_BANNER_WINDOW = {
   start: "2026-11-24",
   end: "2026-12-02",
@@ -74,6 +84,12 @@ export function dateInRange(day: string, start: string, end: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= start && day <= end;
 }
 
+/** True from December 30, 2026 through January 2, 2027, on the America/Denver calendar. */
+export function newYearBannerVisible(now = new Date()): boolean {
+  const day = calendarDay(NEW_YEAR_BANNER_WINDOW.timeZone, now);
+  return dateInRange(day, NEW_YEAR_BANNER_WINDOW.start, NEW_YEAR_BANNER_WINDOW.end);
+}
+
 export function emptyBannerFlags(): HomepageBannerFlags {
   return {
     "news-break": false,
@@ -82,6 +98,7 @@ export function emptyBannerFlags(): HomepageBannerFlags {
     thanks: false,
     "giving-tuesday": false,
     "table-talk": false,
+    "new-year": false,
     "first-responders": false,
   };
 }
@@ -104,6 +121,7 @@ export function pickHomepageBanner(flags: HomepageBannerFlags, nyDay: string): H
   if (flags["giving-tuesday"]) return "giving-tuesday";
   if (flags["table-talk"]) return "table-talk";
   if (flags.thanks) return "thanks";
+  if (flags["new-year"]) return "new-year";
   if (flags["first-responders"]) return "first-responders";
   return active[0] ?? null;
 }
@@ -118,6 +136,7 @@ export function homepageBannerFlags(now = new Date()): HomepageBannerFlags {
     thanks: THANKS_BANNER_WINDOW.enabled && dateInRange(denver, THANKS_BANNER_WINDOW.start, THANKS_BANNER_WINDOW.end),
     "giving-tuesday": dateInRange(ny, GIVING_TUESDAY_BANNER_WINDOW.start, GIVING_TUESDAY_BANNER_WINDOW.end),
     "table-talk": monthDayInRange(denver, TABLE_TALK_BANNER_WINDOW.start, TABLE_TALK_BANNER_WINDOW.end),
+    "new-year": newYearBannerVisible(now),
     "first-responders": monthDayInRange(ny, FIRST_RESPONDERS_BANNER_WINDOW.start, FIRST_RESPONDERS_BANNER_WINDOW.end),
   };
 }
