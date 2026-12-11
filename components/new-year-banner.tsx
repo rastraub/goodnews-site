@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { activeHomepageBanner } from "@/lib/homepage-banner";
-import { NEW_YEAR_PATH } from "@/lib/new-year";
 
 /**
  * Eligible December 30, 2026 through January 2, 2027, America/Denver.
@@ -12,7 +11,7 @@ export function NewYearBanner() {
   return (
     <section className="season-banner">
       <div className="wrap">
-        <Link href={NEW_YEAR_PATH}>
+        <Link href="/new-year/2027">
           <span className="label">New Year</span>
           <strong>Midnight Around the World: the first good news of 2027.</strong>
           <span className="go">

@@ -67,6 +67,7 @@ import { VETERANS_DAY_PATH } from "./veterans-day";
 import { listWebStories, renderWebStoryDocument } from "./web-stories";
 import { weeksToPrerender } from "./weeks";
 import { WORLD_KINDNESS_PATH } from "./world-kindness-day";
+import { YEAR_IN_REVIEW_EDITIONS, YEAR_IN_REVIEW_INDEX_PATH, yearInReviewIndexable, yearInReviewIndexPublic, yearInReviewPath } from "./year-in-review";
 import { newsBreakBanner, siteConfig } from "@/site.config";
 
 const NEWS_WINDOW_HOURS = 48;
@@ -459,7 +460,27 @@ function buildRoutes(): RouteSpec[] {
     { path: GOOD_NEWS_MAP_PATH, kind: "map", expect: "index", file: "app/(site)/map/page.tsx", schema: "listing", sourceFile: "app/(site)/map/page.tsx" },
     { path: "/es", kind: "spanish-home", expect: "index", file: "app/es/page.tsx", schema: "entity", sourceFile: "app/es/page.tsx" },
     { path: "/es/buenas-noticias", kind: "spanish-index", expect: "index", file: "app/es/buenas-noticias/page.tsx", schema: "listing", sourceFile: "app/es/buenas-noticias/page.tsx" },
+    {
+      path: YEAR_IN_REVIEW_INDEX_PATH,
+      kind: "year-in-review-index",
+      expect: yearInReviewIndexPublic() ? "index" : "noindex",
+      file: "app/(site)/year-in-review/page.tsx",
+      schema: "listing",
+      sourceFile: "app/(site)/year-in-review/page.tsx",
+    },
   ];
+  for (const edition of YEAR_IN_REVIEW_EDITIONS) {
+    const indexable = yearInReviewIndexable(edition.year);
+    add({
+      path: yearInReviewPath(edition.year),
+      kind: "year-in-review",
+      expect: indexable ? "index" : "noindex",
+      file: "app/(site)/year-in-review/[year]/page.tsx",
+      params: { year: String(edition.year) },
+      schema: "listing",
+      sourceFile: "app/(site)/year-in-review/[year]/page.tsx",
+    });
+  }
   for (const page of pages) add({ kind: page.kind ?? "page", ...page });
 
   for (const story of getPublishedStories()) {
@@ -1292,6 +1313,7 @@ function contentEdges(link: (from: string, href: string) => void) {
     "/privacy",
     "/terms",
     "/contact",
+    NEW_YEAR_PATH,
     ...CATEGORIES.map((category) => `/category/${category.slug}`),
   ];
   const quiz = quizzesToPrerender().at(-1);

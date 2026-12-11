@@ -8179,7 +8179,7 @@ function assertNewYear() {
   const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
   if (!home.includes("NewYearBanner")) throw new Error("The homepage should mount the New Year banner.");
   const world = fs.readFileSync(path.join(process.cwd(), "app/(site)/world/page.tsx"), "utf8");
-  if (!world.includes("NEW_YEAR_PATH") || !world.includes("NewYearBanner")) {
+  if (!world.includes('href="/new-year/2027"') || !world.includes("NewYearBanner")) {
     throw new Error("The world page should link the New Year page all year and mount its callout.");
   }
   const redirect = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");

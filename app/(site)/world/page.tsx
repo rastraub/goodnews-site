@@ -7,7 +7,6 @@ import { STORY_PAGE_SIZE } from "@/lib/paging";
 import { listingJsonLd, pageAlternates } from "@/lib/seo";
 import { countryCounts, getWorldStories } from "@/lib/stories";
 import { NewYearBanner } from "@/components/new-year-banner";
-import { NEW_YEAR_PATH } from "@/lib/new-year";
 
 const TITLE = "Good news around the world";
 const DESCRIPTION =
@@ -86,7 +85,7 @@ export default function WorldPage() {
             <p>
               {COUNTRIES.length} places, grouped by region. A gold count means a story is up. The United States is here too, and its states live on{" "}
               <Link href="/local">Local</Link>.{" "}
-              <Link href={NEW_YEAR_PATH}>Midnight Around the World</Link> follows the new year from the Line Islands west.
+              <Link href="/new-year/2027">Midnight Around the World</Link> follows the new year from the Line Islands west.
             </p>
           </div>
         </div>
