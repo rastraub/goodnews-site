@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the WLOX story"
     url: "https://www.wlox.com/2026/12/09/camp-shelby-soldiers-donate-more-than-1500-pounds-food-through-ruck-march/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

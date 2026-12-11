@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Valley News Live story"
     url: "https://www.valleynewslive.com/2026/12/09/plummer-veteran-donates-100-year-old-sleigh-fund-veterans-honor-flight/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

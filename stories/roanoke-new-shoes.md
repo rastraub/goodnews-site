@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WDTV story"
     url: "https://www.wdtv.com/2026/12/08/stonewall-resort-gives-every-roanoke-elementary-student-new-shoes-13th-year/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

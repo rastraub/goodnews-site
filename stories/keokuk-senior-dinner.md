@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WGEM story"
     url: "https://www.wgem.com/2026/12/09/it-teaches-us-lot-compassion-khs-students-hold-annual-senior-christmas-dinner/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

@@ -24,8 +24,7 @@ howToHelp:
   - label: "Read the Denverite story"
     url: "https://denverite.com/2026/12/09/single-mother-gifted-new-car/"
     kind: learn
-featured: true
-top5: 1
+featured: false
 cheers: 0
 draft: false
 editorApproved: true
