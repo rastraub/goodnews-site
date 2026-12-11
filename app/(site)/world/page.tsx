@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
+import { SolsticeBanner } from "@/components/solstice-banner";
 import { StoryGrid } from "@/components/story-grid";
 import { COUNTRIES, REGIONS, countriesInRegion } from "@/lib/countries";
 import { STORY_PAGE_SIZE } from "@/lib/paging";
@@ -23,7 +24,9 @@ export default function WorldPage() {
   const counts = new Map(countryCounts().map((item) => [item.code, item.count]));
 
   return (
-    <div className="page-block">
+    <>
+      <SolsticeBanner />
+      <div className="page-block">
       <JsonLd
         data={listingJsonLd({
           name: TITLE,
@@ -51,6 +54,7 @@ export default function WorldPage() {
         </p>
         <p className="link-pills">
           <Link href="/world/rss.xml">World RSS</Link>
+          <Link href="/solstice/2026">Longest Night, Brightest Stories</Link>
           <Link href="/local">Good news from the states</Link>
           <Link href="/stories">All stories</Link>
         </p>
@@ -104,7 +108,8 @@ export default function WorldPage() {
             </div>
           </section>
         ))}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
