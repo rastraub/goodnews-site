@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { siteConfig } from "@/site.config";
 
@@ -31,22 +32,27 @@ export function ShareButtons({ title, path, text }: { title: string; path: strin
   }
 
   return (
-    <div className="share">
-      <button type="button" onClick={nativeShare}>
-        Share
-      </button>
-      <button type="button" onClick={copy}>
-        {copied ? "Copied" : "Copy link"}
-      </button>
-      <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}&via=${encodeURIComponent(siteConfig.social.x)}`} target="_blank" rel="noopener noreferrer">
-        Post
-      </a>
-      <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">
-        Facebook
-      </a>
-      <a href={`mailto:?subject=${encodeURIComponent(shareText)}&body=${encodeURIComponent(`${shareText}\n${url}`)}`}>
-        Email
-      </a>
-    </div>
+    <>
+      <div className="share">
+        <button type="button" onClick={nativeShare}>
+          Share
+        </button>
+        <button type="button" onClick={copy}>
+          {copied ? "Copied" : "Copy link"}
+        </button>
+        <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}&via=${encodeURIComponent(siteConfig.social.x)}`} target="_blank" rel="noopener noreferrer">
+          Post
+        </a>
+        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">
+          Facebook
+        </a>
+        <a href={`mailto:?subject=${encodeURIComponent(shareText)}&body=${encodeURIComponent(`${shareText}\n${url}`)}`}>
+          Email
+        </a>
+      </div>
+      <p className="share-more">
+        <Link href="/today/card">Share today&apos;s Top 5 as an image</Link>
+      </p>
+    </>
   );
 }

@@ -99,11 +99,16 @@ export default function HomePage() {
               <h2>Today&apos;s Top 5</h2>
               <p>The five best things that happened in America, checked and ready.</p>
               <StreakBadge />
-              {latestWebStory ? (
-                <a className="web-story-link" href={latestWebStory.path}>
-                  Today&apos;s web story
-                </a>
-              ) : null}
+              <p className="home-top5-links">
+                {latestWebStory ? (
+                  <a className="web-story-link" href={latestWebStory.path}>
+                    Today&apos;s web story
+                  </a>
+                ) : null}
+                <Link className="web-story-link" href="/today/card">
+                  Share today&apos;s Top 5 as an image
+                </Link>
+              </p>
             </div>
             <span className="pill-time">
               <svg className="ico" aria-hidden="true">
