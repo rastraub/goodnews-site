@@ -64,6 +64,7 @@ const nextConfig: NextConfig = {
         destination: `/country/${country.slug}`,
         permanent: true,
       })),
+      { source: "/new-year", destination: "/new-year/2027", permanent: false },
       { source: "/advent", destination: "/advent/2026", permanent: false },
     ];
   },

@@ -18,6 +18,7 @@ import path from "path";
 import { pathToFileURL } from "url";
 import type { Metadata } from "next";
 import { AMBASSADOR_CERTIFICATE_PATH, AMBASSADORS_PATH, shoutoutsPath } from "./ambassador-tip";
+import { NEW_YEAR_PATH, NEW_YEAR_YEAR } from "./new-year";
 import { CATEGORIES } from "./categories";
 import { CALENDAR_ICS_PATH, CALENDAR_PATH } from "./calendar-path";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "./classroom-pack";
@@ -400,6 +401,15 @@ function buildRoutes(): RouteSpec[] {
 
   const pages: Array<Omit<RouteSpec, "kind"> & { kind?: string }> = [
     { path: "/", kind: "home", expect: "index", home: true, schema: "listing", sourceFile: "components/site-frame.tsx" },
+    {
+      path: NEW_YEAR_PATH,
+      kind: "new-year",
+      expect: "index",
+      file: "app/(site)/new-year/[year]/page.tsx",
+      params: { year: String(NEW_YEAR_YEAR) },
+      schema: "listing",
+      sourceFile: "app/(site)/new-year/[year]/page.tsx",
+    },
     { path: "/about", kind: "about", expect: "index", file: "app/(site)/about/page.tsx" },
     { path: "/editorial-standards", kind: "standards", expect: "index", file: "app/(site)/editorial-standards/page.tsx" },
     { path: "/corrections", kind: "corrections", expect: "index", file: "app/(site)/corrections/page.tsx" },
@@ -947,6 +957,7 @@ function resourcePaths(): Set<string> {
 
 function redirectSources(): Map<string, string> {
   const redirects = new Map<string, string>();
+  redirects.set("/new-year", NEW_YEAR_PATH);
   for (const state of STATES) {
     const source = `/state/${state.code.toLowerCase()}`;
     const target = `/state/${state.slug}`;
