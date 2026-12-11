@@ -25,7 +25,6 @@ howToHelp:
     url: "https://jihlavsky.denik.cz/zpravy-region/je-to-holcicka-mladeti-hrosika-liberijskeho-z-jihlavske-zoo-se-dari/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "Jihlavský deník reported on December 10, 2026, that a baby pygmy hippo at Zoo Jihlava, in Czechia, is a girl. She was born at the end of November. Keepers say she is nursing and growing. Her mother also had a calf in November 2024. Visitors will not see the baby yet. She stays inside with her mother until warm spring days, because pygmy hippos do not do well in winter cold. Wild pygmy hippos live in forests and wetlands in West Africa and are much smaller than the hippos most people picture. The news is this one calf, doing well in the zoo. It is not a count of hippos in the wild."
 kidQuestions:

@@ -33,6 +33,11 @@ kidQuestions:
 cheers: 0
 draft: false
 editorApproved: true
+updates:
+  - date: "2026-12-10"
+    text: "BBC Newsround reported that a first health check found the two cubs are a brother and a sister. Vets weighed the eight-week-old pair, gave them their first vaccinations, and microchipped them. They are not named yet. Since late November they have sometimes been outside with Bindee, and visitors have seen them play. They still go out only when she allows it."
+    sourceName: "BBC Newsround"
+    sourceUrl: "https://www.bbc.com/newsround/articles/ckz745ljv7weo"
 ---
 
 Edinburgh Zoo has lion cubs again, for the first time since 2019. STV News reported on October 22, 2026, that two Asiatic lions were born on October 11 to Bindee, a first-time mother of about 10, and Jay, also called Jayendra, a 15-year-old male that keepers describe as calm. Alison MacLean of the Royal Zoological Society of Scotland said staff are watching the family by camera. The cubs will stay off exhibit for several months, and the habitat is closed.
