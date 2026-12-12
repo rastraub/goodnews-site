@@ -59,6 +59,7 @@ import { mountainDay, weeksToPrerender } from "@/lib/weeks";
 import { listWebStories } from "@/lib/web-stories";
 import { PRESS_PATH } from "@/lib/press";
 import { newsBreakBanner } from "@/site.config";
+import { getYearNumbersSheet, yearNumbersPath } from "@/lib/year-numbers";
 import {
   getYearInReview,
   YEAR_IN_REVIEW_EDITIONS,
@@ -253,12 +254,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
           },
         ]
       : []),
-    ...yearReviews.map((review) => ({
-      url: absoluteUrl(yearInReviewPath(review.year)),
-      lastModified: review.latest ?? siteLatest,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    })),
+    ...yearReviews.flatMap((review) => {
+      const numbers = getYearNumbersSheet(review.year);
+      return [
+        {
+          url: absoluteUrl(yearInReviewPath(review.year)),
+          lastModified: review.latest ?? siteLatest,
+          changeFrequency: "weekly" as const,
+          priority: 0.8,
+        },
+        {
+          url: absoluteUrl(yearNumbersPath(review.year)),
+          lastModified: numbers.latest ?? review.latest ?? siteLatest,
+          changeFrequency: "weekly" as const,
+          priority: 0.6,
+        },
+      ];
+    }),
     {
       url: absoluteUrl("/world"),
       ...(worldLatest ? { lastModified: worldLatest } : {}),
