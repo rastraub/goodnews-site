@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the KOTA story"
     url: "https://www.kotatv.com/2026/12/10/black-hills-energy-crews-help-rescue-bear-cub-utility-pole-colorado/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

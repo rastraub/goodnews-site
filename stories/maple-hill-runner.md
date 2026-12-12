@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the WIBW story"
     url: "https://www.wibw.com/2026/12/11/nicu-nationals-7-year-old-kansas-girl-defies-odds-reach-starting-line/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the WAFF story"
     url: "https://www.waff.com/2026/12/11/second-chance-life-huntsville-city-employee-rescues-drowning-driver-overturned-car/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

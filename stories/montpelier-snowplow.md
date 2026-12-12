@@ -23,8 +23,6 @@ howToHelp:
   - label: "Read the KTVB story"
     url: "https://www.ktvb.com/article/news/local/itd-snowplow-driver-clears-path-ambulance-carrying-newborn-through-snowstorm/277-dc51422f-c7dc-4b45-b401-a876d5b7cf71"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the Alaska's News Source story"
     url: "https://www.alaskasnewssource.com/2026/12/10/man-uses-thermal-drone-find-womans-missing-german-shepherd-not-many-greater-feelings-than-that/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true
