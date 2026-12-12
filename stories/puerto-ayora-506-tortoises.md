@@ -25,7 +25,6 @@ howToHelp:
     url: "https://galapagos.gob.ec/galapagos-alcanza-nuevos-logros-en-la-recuperacion-de-sus-tortugas-gigantes/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "The Galápagos National Park said on December 7, 2026, that 506 giant tortoises went back to the wild in November. Eighty-seven Española tortoises, raised on Santa Cruz, returned to Española. That breeding work began in 1965. On Isabela, rangers moved 419 tortoises to five places in their habitat. Each animal spends about five years growing, then a quarantine and a vet check. Four new hatchlings were also born at the Isabela centre. The news is these counted animals."
 kidQuestions:

@@ -24,6 +24,11 @@ howToHelp:
   - label: "Re:wild"
     url: "https://www.rewild.org/"
     kind: learn
+updates:
+  - date: "2026-12-11"
+    text: "Mongabay reported on December 11, 2026, that Alobi plans to open a building just for slow lorises on December 15. Richard Moore of International Animal Rescue called the rescue records compelling evidence the species survives, and said the identification stays provisional until a genetic test. The building is for care. It is not a count of lorises left on the island."
+    sourceName: "Mongabay"
+    sourceUrl: "https://news.mongabay.com/2026/12/indonesia-rescue-center-to-open-new-bangka-slow-loris-facility-urges-review-of-possibly-extinct-status/"
 featured: false
 cheers: 0
 draft: false
