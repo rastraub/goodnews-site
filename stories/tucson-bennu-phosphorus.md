@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the University of Arizona News story"
     url: "https://news.arizona.edu/news/bennu-sample-reveals-lifes-phosphorus-chemistry-answering-question-u-scientists-have-pursued"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the FDA announcement"
     url: "https://www.fda.gov/news-events/press-announcements/fda-approves-first-treatment-primary-pyruvate-dehydrogenase-complex-deficiency"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

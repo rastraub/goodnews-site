@@ -25,8 +25,6 @@ howToHelp:
   - label: "Read The Post and Courier story"
     url: "https://www.postandcourier.com/education-lab/going-places-christmas-bike-giveaway-title-i-schools/article_75473b5b-578e-4c92-a3b0-508438950e5e.html"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

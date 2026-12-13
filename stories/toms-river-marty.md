@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Patch story"
     url: "https://patch.com/new-jersey/tomsriver/police-officer-saves-familys-dog-frigid-water-toms-river"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

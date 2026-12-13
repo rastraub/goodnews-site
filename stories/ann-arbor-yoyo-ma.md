@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Associated Press story"
     url: "https://apnews.com/article/yoyo-ma-cello-concert-university-michigan-surprise-db5c12786a64e667e1b0a19e70d758e1"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true
