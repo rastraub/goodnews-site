@@ -14,6 +14,8 @@ import {
   bingoJsonLd,
   getBingoActs,
 } from "@/lib/break-pack";
+import { PinterestSave } from "@/components/pinterest-save";
+import { applyPinMeta, bingoPin, pinterestSaveHref } from "@/lib/pins";
 import { listingMeta } from "@/lib/seo";
 import { siteConfig } from "@/site.config";
 
@@ -22,13 +24,17 @@ export const dynamic = "force-static";
 const STANDALONE_SEED = "kindness-bingo";
 
 export function generateMetadata(): Metadata {
-  return listingMeta({
-    title: BINGO_TITLE,
-    description: BINGO_DESCRIPTION,
-    base: BINGO_PATH,
-    page: 1,
-    total: 1,
-  });
+  const pin = bingoPin();
+  return applyPinMeta(
+    listingMeta({
+      title: BINGO_TITLE,
+      description: BINGO_DESCRIPTION,
+      base: BINGO_PATH,
+      page: 1,
+      total: 1,
+    }),
+    pin,
+  );
 }
 
 export default function KindnessBingoPage() {
@@ -49,6 +55,7 @@ export default function KindnessBingoPage() {
         </p>
         <div className="pack-actions no-print">
           <PrintButton label="Print this card" />
+          <PinterestSave href={pinterestSaveHref(bingoPin())} />
           <Link href={BREAK_INDEX_PATH}>Holiday break pack</Link>
         </div>
         <section className="pack-teacher" aria-labelledby="bingo-note">

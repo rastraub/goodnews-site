@@ -385,7 +385,8 @@ function isGeneratedAsset(pathname: string): boolean {
     pathname === "/apple-icon" ||
     pathname === "/opengraph-image" ||
     pathname.endsWith("/opengraph-image") ||
-    pathname.endsWith("/twitter-image")
+    pathname.endsWith("/twitter-image") ||
+    pathname.startsWith("/pin/")
   );
 }
 
