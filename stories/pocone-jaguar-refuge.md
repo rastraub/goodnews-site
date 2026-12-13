@@ -25,7 +25,6 @@ howToHelp:
     url: "https://g1.globo.com/mt/mato-grosso/noticia/2026/12/10/mt-cria-refugio-de-44-mil-hectares-para-proteger-onca-pintada-no-pantanal.ghtml"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "G1 reported on December 10, 2026, that Mato Grosso created a wildlife refuge in the Pantanal for jaguars and the other animals that live there. The newsroom said it covers 44,382 hectares. The decree was signed that day in Cuiabá. A group called Panthera and other funders are partners. Landowners are to be paid before the land is taken in, and a fund is meant to pay for looking after the place. Jaguars are vulnerable in Brazil. A refuge on paper still needs people to manage it."
 kidQuestions:
