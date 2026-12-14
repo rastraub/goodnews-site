@@ -25,7 +25,6 @@ howToHelp:
     url: "https://birdlife.org.au/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "The Guardian reported on December 13, 2026, that a woman in Denham, Western Australia, watched one adult emu walk out of the bush with a huge group of chicks. Brittany McIntosh counted about 37. She said it was the biggest group she had seen in 14 years in town. Emus are native to Australia. The father sits on the eggs and raises the young. A usual nest has about seven eggs, and the biggest known clutch is about 24, so these chicks may not all belong to one dad. They might have mixed together, or one male may be looking after young whose parent is gone. Nobody has proved which explanation is right."
 kidQuestions:
