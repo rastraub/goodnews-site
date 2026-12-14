@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the SFGATE story"
     url: "https://www.sfgate.com/hawaii/article/ebay-founder-donate-hawaii-22575269.php"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

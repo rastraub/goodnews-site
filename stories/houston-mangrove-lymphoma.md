@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the UT MD Anderson report"
     url: "https://www.mdanderson.org/newsroom/ash-2026--chemotherapy-free-treatment-shows-durable-disease-cont.h00-159860868.html"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

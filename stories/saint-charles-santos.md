@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the FOX 32 story"
     url: "https://www.fox32chicago.com/news/spanish-greyhound-travels-4200-miles-find-home-suburban-chicago"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

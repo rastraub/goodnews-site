@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Action News Jax story"
     url: "https://www.actionnewsjax.com/news/local/jacksonville-zoo-botanical-gardens-welcomed-two-newborn-eastern-bongo-calves/C7DSNFGKLFA7DDUZ2TK3TP7FVE/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

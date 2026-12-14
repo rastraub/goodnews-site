@@ -25,8 +25,6 @@ howToHelp:
   - label: "Read the 9NEWS story"
     url: "https://www.9news.com/article/news/education/colorado-geometry-teacher-international-award/73-355c3d5e-9447-434a-bc33-c8dff00d45cb"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true
