@@ -291,7 +291,7 @@ export const OBSERVANCES: ObservanceRecord[] = [
     ],
     infoUrl: "https://www.randomactsofkindness.org/rak-week",
     infoLabel: "Random Acts of Kindness Foundation",
-    hubs: ["kindness"],
+    hubs: ["rak", "kindness"],
   },
   {
     slug: "random-acts-of-kindness-day",
@@ -310,7 +310,7 @@ export const OBSERVANCES: ObservanceRecord[] = [
     ],
     infoUrl: "https://www.randomactsofkindness.org/rak-day",
     infoLabel: "Random Acts of Kindness Foundation",
-    hubs: ["kindness"],
+    hubs: ["rak", "kindness"],
   },
   {
     slug: "world-wildlife-day",

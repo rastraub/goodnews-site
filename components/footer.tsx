@@ -15,6 +15,7 @@ import { latestQuiz } from "@/lib/quiz";
 import { TABLE_TALK_PATH } from "@/lib/table-talk";
 import { THANKS_PATH } from "@/lib/thanks";
 import { VETERANS_DAY_PATH } from "@/lib/veterans-day";
+import { RAK_DAY_PATH } from "@/lib/rak-day";
 import { WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
 import { newsBreakBanner, siteConfig, socialLinks } from "@/site.config";
 import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
@@ -101,6 +102,7 @@ export function Footer() {
               <li><Link href={KUDOS_PATH}>Good News Kudos</Link></li>
               <li><Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link></li>
               <li><Link href={WORLD_KINDNESS_PATH}>World Kindness Day</Link></li>
+              <li><Link href={RAK_DAY_PATH}>Random Acts of Kindness Day</Link></li>
               <li><Link href="/morning-announcements">Morning announcements</Link></li>
               <li><Link href={BRIEFING_PATH}>Daily briefing</Link></li>
               <li><Link href={LARGE_PRINT_PATH}>Large print</Link></li>
