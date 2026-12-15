@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.sanbi.org/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "Mongabay reported on December 14, 2026, that a camera in a mangrove patch at Bayhead Natural Heritage Reserve, inside Durban Harbour, filmed a tiny fiddler crab in January. The crab is called Cranuca inversa. Scientists had not confirmed it in South Africa since 1880. More of the crabs were later found feeding and keeping burrows there. Researchers with the Global Wetlands project use cameras like this in 15 countries. They watch crabs because a mangrove is not healthy just because new trees are standing. Crabs dig burrows that let the muddy forest breathe. The harbour mangroves are still a small, damaged patch."
 kidQuestions:
