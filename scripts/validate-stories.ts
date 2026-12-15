@@ -3381,8 +3381,8 @@ function assertLunarNewYear() {
   const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
   if (!home.includes("LunarNewYearBanner")) throw new Error("The homepage should render the Lunar New Year banner.");
   const world = fs.readFileSync(path.join(process.cwd(), "app/(site)/world/page.tsx"), "utf8");
-  if (!world.includes("LUNAR_NEW_YEAR_PATH") || !world.includes("LunarNewYearBanner")) {
-    throw new Error("The world page should link the hub and render the callout.");
+  if (!world.includes('href="/lunar-new-year/2027"') || !world.includes("LunarNewYearBanner")) {
+    throw new Error("The world page should link /lunar-new-year/2027 as a plain href and render the callout.");
   }
   const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/lunar-new-year/[year]/page.tsx"), "utf8");
   if (!page.includes("page.places.length") || !page.includes("page.celebratingHere.length") || !page.includes("page.kids.length")) {
@@ -3393,7 +3393,9 @@ function assertLunarNewYear() {
   }
   if (page.includes("Jane ") || page.includes("By John")) throw new Error("The hub page should use the public masthead, not a personal name.");
   const banner = fs.readFileSync(path.join(process.cwd(), "components/lunar-new-year-banner.tsx"), "utf8");
-  if (!banner.includes("activeHomepageBanner")) throw new Error("The Lunar New Year banner should use the single homepage banner.");
+  if (!banner.includes("activeHomepageBanner") || !banner.includes('href="/lunar-new-year/2027"')) {
+    throw new Error("The Lunar New Year banner should use the single homepage slot and a plain href.");
+  }
   const redirects = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
   if (!redirects.includes('source: "/lunar-new-year"') || !redirects.includes('destination: "/lunar-new-year/2027"')) {
     throw new Error("/lunar-new-year should redirect to the 2027 edition.");

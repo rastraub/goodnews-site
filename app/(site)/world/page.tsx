@@ -4,7 +4,6 @@ import { JsonLd } from "@/components/json-ld";
 import { LunarNewYearBanner } from "@/components/lunar-new-year-banner";
 import { StoryGrid } from "@/components/story-grid";
 import { COUNTRIES, REGIONS, countriesInRegion } from "@/lib/countries";
-import { LUNAR_NEW_YEAR_PATH } from "@/lib/lunar-new-year";
 import { STORY_PAGE_SIZE } from "@/lib/paging";
 import { listingJsonLd, pageAlternates } from "@/lib/seo";
 import { countryCounts, getWorldStories } from "@/lib/stories";
@@ -55,7 +54,7 @@ export default function WorldPage() {
         </p>
         <p className="link-pills">
           <Link href="/world/rss.xml">World RSS</Link>
-          <Link href={LUNAR_NEW_YEAR_PATH}>Year of the Goat</Link>
+          <Link href="/lunar-new-year/2027">Year of the Goat</Link>
           <Link href="/local">Good news from the states</Link>
           <Link href="/stories">All stories</Link>
         </p>

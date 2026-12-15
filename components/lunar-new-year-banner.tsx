@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { activeHomepageBanner } from "@/lib/homepage-banner";
-import { LUNAR_NEW_YEAR_PATH } from "@/lib/lunar-new-year";
 
 /**
  * Eligible January 30 through February 8, 2027, America/Denver.
@@ -12,7 +11,7 @@ export function LunarNewYearBanner() {
   return (
     <section className="season-banner">
       <div className="wrap">
-        <Link href={LUNAR_NEW_YEAR_PATH}>
+        <Link href="/lunar-new-year/2027">
           <span className="label">February 6</span>
           <strong>Year of the Goat: good news from across Asia and beyond.</strong>
           <span className="go">
