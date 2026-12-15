@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WDIV story"
     url: "https://www.clickondetroit.com/news/local/2026/12/13/a-michigan-dog-was-trapped-in-a-van-for-5-days-how-local-4s-report-led-one-stranger-to-find-him/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

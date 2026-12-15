@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Gazette story"
     url: "https://gazette.com/2026/12/13/uniteds-fantasy-flight-gives-colorado-families-a-day-of-magic/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

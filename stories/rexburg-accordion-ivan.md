@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the East Idaho News story"
     url: "https://www.eastidahonews.com/2026/12/a-secret-santa-surprise-comes-full-circle-as-boy-takes-the-stage-with-his-accordian-for-a-special-performance/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

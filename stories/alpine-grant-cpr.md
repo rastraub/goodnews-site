@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read the ABC 10News story"
     url: "https://www.10news.com/sports/sports-news/padres-broadcaster-helps-save-mans-life-with-cpr-at-tobacco-shop"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the ASH press release"
     url: "https://www.hematology.org/News-and-Media/Press-Releases/2026/Co-Infusing-Two-CAR-T-Cell-Therapies-Shows-Promise-for-Hard-to-Treat-B-ALL"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true
