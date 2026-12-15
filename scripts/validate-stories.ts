@@ -8359,6 +8359,10 @@ function assertBlackHistoryMonth() {
     const text = fs.readFileSync(path.join(process.cwd(), file), "utf8");
     if (!text.includes("BLACK_HISTORY_MONTH_PATH")) throw new Error(`${file} should link to the Black History Month hub.`);
   }
+  const seoAudit = fs.readFileSync(path.join(process.cwd(), "lib/seo-audit.ts"), "utf8");
+  if (!seoAudit.includes("BLACK_HISTORY_MONTH_PATH")) {
+    throw new Error("The SEO audit catalog should include the Black History Month hub.");
+  }
   const guide = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
   if (!guide.includes("## Black History Month 2027") || !guide.includes("black-history-month-2027-pins.json")) {
     throw new Error("ADDING_STORIES.md should explain the Black History Month hub.");

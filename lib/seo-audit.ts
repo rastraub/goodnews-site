@@ -50,6 +50,7 @@ import {
   MORNING_ANNOUNCEMENTS_PATH,
   previousSchoolDay,
 } from "./morning-announcements";
+import { BLACK_HISTORY_MONTH_PATH } from "./black-history-month";
 import { FIRST_RESPONDERS_DAY_PATH } from "./first-responders-day";
 import { allOnThisDayPaths, onThisDayJsonLd, ON_THIS_DAY_INDEX_PATH, ON_THIS_DAY_TODAY_PATH, storiesForMonthDay } from "./on-this-day";
 import { parseMonthDaySlug } from "./calendar-day";
@@ -442,6 +443,14 @@ function buildRoutes(): RouteSpec[] {
     { path: FOLLOW_UPS_PATH, kind: "follow-ups", expect: "index", file: "app/(site)/follow-ups/page.tsx", schema: "listing", sourceFile: "app/(site)/follow-ups/page.tsx" },
     { path: GIVING_TUESDAY_PATH, kind: "giving-tuesday", expect: "index", file: "app/(site)/giving-tuesday/page.tsx", schema: "listing", sourceFile: "app/(site)/giving-tuesday/page.tsx" },
     { path: VETERANS_DAY_PATH, kind: "veterans", expect: "index", file: "app/(site)/veterans-day/page.tsx", schema: "listing", sourceFile: "app/(site)/veterans-day/page.tsx" },
+    {
+      path: BLACK_HISTORY_MONTH_PATH,
+      kind: "black-history",
+      expect: "index",
+      file: "app/(site)/black-history-month/2027/page.tsx",
+      schema: "listing",
+      sourceFile: "app/(site)/black-history-month/2027/page.tsx",
+    },
     { path: WORLD_KINDNESS_PATH, kind: "world-kindness", expect: "index", file: "app/(site)/world-kindness-day/page.tsx", schema: "entity", sourceFile: "app/(site)/world-kindness-day/page.tsx" },
     { path: FIRST_RESPONDERS_DAY_PATH, kind: "responders", expect: "index", file: "app/(site)/first-responders-day/page.tsx", schema: "listing", sourceFile: "app/(site)/first-responders-day/page.tsx" },
     { path: THANKS_PATH, kind: "thanks", expect: "index", file: "app/(site)/50-states-of-thanks/page.tsx", schema: "listing", sourceFile: "app/(site)/50-states-of-thanks/page.tsx" },
