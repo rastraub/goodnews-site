@@ -15,3 +15,9 @@ export const FEED_CACHE_CONTROL = "public, max-age=3600, s-maxage=86400, stale-w
 
 /** News sitemap should be picked up the same morning, so browsers recheck sooner than the full feed. */
 export const NEWS_SITEMAP_CACHE_CONTROL = "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400";
+
+/**
+ * The Top 5 card follows the morning edition, published around 3:00 a.m. Mountain time.
+ * An hour is the longest a replaced card should sit. A new deploy still replaces it immediately.
+ */
+export const TOP5_CARD_CACHE_CONTROL = "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400";

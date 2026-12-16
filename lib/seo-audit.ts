@@ -66,6 +66,7 @@ import { VETERANS_DAY_PATH } from "./veterans-day";
 import { listWebStories, renderWebStoryDocument } from "./web-stories";
 import { weeksToPrerender } from "./weeks";
 import { WORLD_KINDNESS_PATH } from "./world-kindness-day";
+import { TOP5_CARD_IMAGE_PATH, TOP5_CARD_OG_PATH, TOP5_CARD_PATH } from "./top5-card";
 import { newsBreakBanner, siteConfig } from "@/site.config";
 
 const NEWS_WINDOW_HOURS = 48;
@@ -449,6 +450,7 @@ function buildRoutes(): RouteSpec[] {
     { path: GOOD_NEWS_MAP_PATH, kind: "map", expect: "index", file: "app/(site)/map/page.tsx", schema: "listing", sourceFile: "app/(site)/map/page.tsx" },
     { path: "/es", kind: "spanish-home", expect: "index", file: "app/es/page.tsx", schema: "entity", sourceFile: "app/es/page.tsx" },
     { path: "/es/buenas-noticias", kind: "spanish-index", expect: "index", file: "app/es/buenas-noticias/page.tsx", schema: "listing", sourceFile: "app/es/buenas-noticias/page.tsx" },
+    { path: TOP5_CARD_PATH, kind: "top5-card", expect: "index", file: "app/(site)/today/card/page.tsx", schema: "listing", sourceFile: "app/(site)/today/card/page.tsx" },
   ];
   for (const page of pages) add({ kind: page.kind ?? "page", ...page });
 
@@ -933,6 +935,8 @@ function resourcePaths(): Set<string> {
     "/icon",
     "/apple-icon",
     "/opengraph-image",
+    TOP5_CARD_IMAGE_PATH,
+    TOP5_CARD_OG_PATH,
   ]);
   for (const category of CATEGORIES) paths.add(`/category/${category.slug}/rss.xml`);
   for (const state of STATES) {
@@ -1238,6 +1242,7 @@ function checkNewsSitemap(xml: string, collector: Collector) {
 function contentEdges(link: (from: string, href: string) => void) {
   const chrome = [
     "/",
+    TOP5_CARD_PATH,
     "/local",
     "/world",
     "/submit",
