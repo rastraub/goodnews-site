@@ -67,7 +67,8 @@ import { TABLE_TALK_PATH } from "./table-talk";
 import { THANKS_PATH } from "./thanks";
 import { VETERANS_DAY_PATH } from "./veterans-day";
 import { listWebStories, renderWebStoryDocument } from "./web-stories";
-import { weeksToPrerender } from "./weeks";
+import { BEDTIME_PATH, bedtimeJsonLd, bedtimePages, indexableBedtimeNights, isBedtimeIndexable, tonightBedtime } from "./bedtime";
+import { mountainDay, weeksToPrerender } from "./weeks";
 import { WORLD_KINDNESS_PATH } from "./world-kindness-day";
 import { SOLSTICE_PATH, SOLSTICE_YEAR } from "./solstice";
 import { TOP5_CARD_IMAGE_PATH, TOP5_CARD_OG_PATH, TOP5_CARD_PATH } from "./top5-card";
@@ -435,6 +436,7 @@ function buildRoutes(): RouteSpec[] {
     { path: "/stories", kind: "stories", expect: "index", file: "app/(site)/stories/page.tsx", schema: "listing", sourceFile: "app/(site)/stories/browse.tsx" },
     { path: "/heroes", kind: "heroes", expect: "index", file: "app/(site)/heroes/page.tsx", searchParams: {}, schema: "listing", sourceFile: "app/(site)/heroes/page.tsx" },
     { path: "/kids", kind: "kids", expect: "index", file: "app/(site)/kids/page.tsx", schema: "listing", sourceFile: "app/(site)/kids/browse.tsx" },
+    { path: BEDTIME_PATH, kind: "bedtime", expect: "index", file: "app/(site)/bedtime/page.tsx", schema: "entity", sourceFile: "app/(site)/bedtime/page.tsx" },
     { path: "/kids/print", kind: "kids-print", expect: "index", file: "app/(site)/kids/print/page.tsx", schema: "entity", sourceFile: "app/(site)/kids/print/page.tsx" },
     { path: newsBreakBanner.path, kind: "news-break", expect: "index", file: "app/(site)/news-break/page.tsx", schema: "entity", sourceFile: "app/(site)/news-break/page.tsx" },
     { path: "/week", kind: "week-index", expect: "index", file: "app/(site)/week/page.tsx", schema: "listing", sourceFile: "app/(site)/week/page.tsx" },
@@ -748,6 +750,20 @@ function buildRoutes(): RouteSpec[] {
       params: { date: day.date },
       schema: indexable ? "entity" : undefined,
       sourceFile: "app/(site)/morning-announcements/[date]/page.tsx",
+    });
+  }
+
+  const bedtimeToday = mountainDay();
+  for (const night of bedtimePages()) {
+    const indexable = isBedtimeIndexable(night.date, bedtimeToday);
+    add({
+      path: night.path,
+      kind: "bedtime-night",
+      expect: indexable ? "index" : "noindex",
+      file: "app/(site)/bedtime/[date]/page.tsx",
+      params: { date: night.date },
+      schema: indexable ? "entity" : undefined,
+      sourceFile: "app/(site)/bedtime/[date]/page.tsx",
     });
   }
 
@@ -1069,6 +1085,15 @@ function checkEntityJsonLd(collector: Collector) {
     const problems = jsonLdProblems(announcementJsonLd(day.script), ["LearningResource", "BreadcrumbList"]);
     if (problems.length) collector.group("error", "jsonld-invalid", day.path, `Announcement JSON-LD: ${problems.join("; ")}`);
   }
+  const tonight = tonightBedtime();
+  if (tonight) {
+    const problems = jsonLdProblems(bedtimeJsonLd(tonight, BEDTIME_PATH), ["Article", "CreativeWork", "BreadcrumbList"]);
+    if (problems.length) collector.group("error", "jsonld-invalid", BEDTIME_PATH, `Bedtime JSON-LD: ${problems.join("; ")}`);
+  }
+  for (const night of indexableBedtimeNights()) {
+    const problems = jsonLdProblems(bedtimeJsonLd(night, night.path), ["Article", "CreativeWork", "BreadcrumbList"]);
+    if (problems.length) collector.group("error", "jsonld-invalid", night.path, `Bedtime JSON-LD: ${problems.join("; ")}`);
+  }
   for (const challenge of getKindnessChallenges()) {
     const problems = jsonLdProblems(kindnessJsonLd(challenge), ["LearningResource", "BreadcrumbList"]);
     if (problems.length) collector.group("error", "jsonld-invalid", challenge.path, `Kindness JSON-LD: ${problems.join("; ")}`);
@@ -1293,6 +1318,7 @@ function contentEdges(link: (from: string, href: string) => void) {
     KINDNESS_INDEX_PATH,
     MORNING_ANNOUNCEMENTS_PATH,
     "/kids",
+    BEDTIME_PATH,
     "/topics",
     EXPLAINER_INDEX_PATH,
     ON_THIS_DAY_INDEX_PATH,
@@ -1383,6 +1409,8 @@ function contentEdges(link: (from: string, href: string) => void) {
     link(place.path, "/kids");
   }
   linkPaged("/kids", getKidStories(), (story) => `/story/${story.slug}`);
+  link("/kids", BEDTIME_PATH);
+  for (const night of indexableBedtimeNights()) link(BEDTIME_PATH, night.path);
 
   for (const story of stories) {
     const from = `/story/${story.slug}`;

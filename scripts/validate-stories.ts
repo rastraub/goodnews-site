@@ -363,6 +363,22 @@ import {
   pickFeaturedLargePrint,
   selectLargePrintStories,
 } from "../lib/large-print";
+import {
+  BEDTIME_GAP_DAYS,
+  BEDTIME_GOODNIGHT,
+  BEDTIME_PATH,
+  bedtimeBlockReason,
+  bedtimePages,
+  bedtimeReadAloud,
+  buildBedtimeSchedule,
+  getBedtimeSchedule,
+  indexableBedtimeNights,
+  isBedtimeIndexable,
+  loadBedtimeEditor,
+  pillowQuestion,
+  upcomingBedtime,
+  type BedtimeCandidate,
+} from "../lib/bedtime";
 import { BREAK_EDITIONS } from "../data/break-editions";
 import { BREAK_PINS } from "../data/break-pins";
 import { buildBingoCard, parseCardSeed } from "../lib/bingo-card";
@@ -8012,6 +8028,151 @@ function assertBriefing() {
 }
 
 
+function assertBedtime() {
+  function gentle(slug: string, category: string, date = "2026-09-01"): BedtimeCandidate {
+    return {
+      slug,
+      title: `Neighbors shared a calm ${slug} afternoon`,
+      dek: "People spent a quiet afternoon together and left the place a little kinder than they found it.",
+      date,
+      category,
+      city: "Boise",
+      country: "US",
+      state: "ID",
+      tags: category === "animals" ? ["birds", "parks"] : ["kindness"],
+      kidFriendly: true,
+      kidSummary: "People spent a quiet afternoon together. They left the place a little kinder than they found it.",
+      sourceName: "Example News",
+      sourceUrl: "https://example.com/story",
+      image: "/images/stories/example.webp",
+      imageAlt: "A calm afternoon outside",
+    };
+  }
+
+  const garden = gentle("garden", "community");
+  if (bedtimeBlockReason(garden)) throw new Error("A calm garden story should be eligible for bedtime.");
+  if (bedtimeReadAloud({ ...garden, kidSummary: undefined }) !== garden.dek) {
+    throw new Error("Bedtime should fall back to the dek when the kid summary is missing.");
+  }
+  const rescue = gentle("well-dog", "animals");
+  rescue.title = "A puppy was rescued from a well";
+  rescue.dek = "Neighbors heard a puppy and it was rescued from a well.";
+  rescue.kidSummary = "A puppy was rescued from a well and wrapped in a blanket.";
+  if (bedtimeBlockReason(rescue) !== "rescue from danger") throw new Error("A well rescue should stay off bedtime.");
+  const illness = gentle("ward", "health-tech");
+  illness.kidSummary = "A hospital opened a quiet room for families.";
+  if (bedtimeBlockReason(illness) !== "illness") throw new Error("A hospital story should stay off bedtime.");
+  const fire = gentle("blaze", "heroes");
+  fire.kidSummary = "A crew put out a small fire before supper.";
+  if (bedtimeBlockReason(fire) !== "fire") throw new Error("A fire story should stay off bedtime.");
+  const scary = gentle("alarm", "community");
+  scary.title = "Neighbors helped after a shooting";
+  scary.kidSummary = "Neighbors helped after a shooting and sat together.";
+  if (!bedtimeBlockReason(scary)) throw new Error("A violent story should stay off bedtime.");
+  if (!bedtimeBlockReason({ ...garden, kidFriendly: false })) throw new Error("A story that is not kid-friendly should stay off bedtime.");
+  const question = pillowQuestion("animals", "2026-12-12");
+  if (!question || question.toLowerCase().includes("whale") || question.includes(garden.title)) {
+    throw new Error("A pillow question should be a generic category prompt.");
+  }
+  if (BEDTIME_GOODNIGHT !== "Goodnight. The story can rest until morning.") {
+    throw new Error("The goodnight line should stay a soft sign-off.");
+  }
+
+  const animals = [0, 1, 2, 3].map((index) => gentle(`animal-${index}`, "animals"));
+  const tech = gentle("device", "health-tech");
+  const favored = buildBedtimeSchedule([...animals, tech], { pins: {}, exclude: [] }, "2026-10-11", "2026-10-07");
+  const favoredSlugs = favored.nights.map((night) => night.story.slug);
+  if (favoredSlugs.filter((slug) => slug.startsWith("animal-")).length < 4) {
+    throw new Error(`Bedtime should favor animals before other categories. Got ${favoredSlugs.join(", ")}.`);
+  }
+
+  const pool = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliet", "kilo", "lima"].map((slug, index) =>
+    gentle(slug, index % 2 === 0 ? "animals" : "community"),
+  );
+  const pinned = buildBedtimeSchedule(pool, { pins: { "2026-10-07": "bravo" }, exclude: [] }, "2026-10-12", "2026-10-07");
+  if (pinned.errors.length) throw new Error(`A valid pin should not error. ${pinned.errors.join("; ")}`);
+  if (pinned.nights[0]?.story.slug !== "bravo" || !pinned.nights[0].pinned) throw new Error("A pin should choose that story for the night.");
+  const again = buildBedtimeSchedule(pool, { pins: { "2026-10-07": "bravo" }, exclude: [] }, "2026-10-12", "2026-10-07");
+  if (pinned.nights.map((night) => night.story.slug).join() !== again.nights.map((night) => night.story.slug).join()) {
+    throw new Error("The same bedtime inputs should pick the same stories.");
+  }
+  const blockedPin = buildBedtimeSchedule([...pool, rescue], { pins: { "2026-10-07": "well-dog" }, exclude: [] }, "2026-10-07", "2026-10-07");
+  if (!blockedPin.errors.some((error) => error.includes("bedtime filter"))) throw new Error("A pin cannot bypass the bedtime filter.");
+  if (blockedPin.nights.some((night) => night.story.slug === "well-dog")) throw new Error("A blocked pin was still used.");
+  const excluded = buildBedtimeSchedule(pool, { pins: {}, exclude: ["bravo"] }, "2026-10-09", "2026-10-07");
+  if (excluded.nights.some((night) => night.story.slug === "bravo")) throw new Error("An excluded story should not be read at bedtime.");
+  const repeat = buildBedtimeSchedule(pool, { pins: { "2026-10-07": "bravo", "2026-10-10": "bravo" }, exclude: [] }, "2026-10-10", "2026-10-07");
+  if (!repeat.errors.some((error) => error.includes(`${BEDTIME_GAP_DAYS}`))) {
+    throw new Error("A pin should not repeat a story inside 60 nights.");
+  }
+  if (repeat.nights.filter((night) => night.story.slug === "bravo").length > 1) {
+    throw new Error("A repeated pin should not be used twice inside the gap.");
+  }
+
+  const many = Array.from({ length: 120 }, (_, index) => gentle(`story-${index}`, index % 3 === 0 ? "animals" : index % 3 === 1 ? "community" : "heroes"));
+  const long = buildBedtimeSchedule(many, { pins: {}, exclude: [] }, "2026-12-20", "2026-10-07");
+  if (long.errors.length) throw new Error(`A large gentle pool should fill every night. ${long.errors[0]}`);
+  const seen = new Map<string, string>();
+  for (const night of long.nights) {
+    const previous = seen.get(night.story.slug);
+    if (previous) {
+      const gap = (Date.parse(`${night.date}T00:00:00Z`) - Date.parse(`${previous}T00:00:00Z`)) / 86_400_000;
+      if (gap < BEDTIME_GAP_DAYS) throw new Error(`${night.story.slug} repeated after ${gap} nights.`);
+    }
+    seen.set(night.story.slug, night.date);
+  }
+
+  if (!isBedtimeIndexable("2026-12-12", "2026-12-12") || !isBedtimeIndexable("2026-11-13", "2026-12-12")) {
+    throw new Error("Tonight and the previous 29 nights should be indexable.");
+  }
+  if (isBedtimeIndexable("2026-11-12", "2026-12-12") || isBedtimeIndexable("2026-12-13", "2026-12-12")) {
+    throw new Error("Nights older than 30 days, and future nights, should be noindex.");
+  }
+
+  const editor = loadBedtimeEditor();
+  if (!editor.pins || !Array.isArray(editor.exclude)) throw new Error("data/bedtime-pins.json should have pins and an exclude list.");
+  const published = getPublishedStories();
+  const schedule = getBedtimeSchedule(published);
+  if (schedule.errors.length) throw new Error(`Bedtime schedule: ${schedule.errors.slice(0, 4).join("; ")}`);
+  const gentleCount = published.filter((story) => !bedtimeBlockReason(story)).length;
+  if (gentleCount < BEDTIME_GAP_DAYS + 1) throw new Error(`Bedtime needs more than ${BEDTIME_GAP_DAYS} gentle stories, found ${gentleCount}.`);
+  const upcoming = upcomingBedtime(7, published);
+  if (upcoming.length !== 7) throw new Error(`Expected 7 upcoming bedtime nights, got ${upcoming.length}.`);
+  for (const night of upcoming) {
+    if (bedtimeBlockReason(night.story)) throw new Error(`${night.date} picked a blocked story, ${night.story.slug}.`);
+    if (!night.readAloud || night.question.length < 12) throw new Error(`${night.date} is missing its read-aloud or pillow question.`);
+  }
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  if (!urls.has(absoluteUrl(BEDTIME_PATH))) throw new Error("The sitemap should include /bedtime.");
+  for (const night of indexableBedtimeNights(published)) {
+    if (!urls.has(absoluteUrl(night.path))) throw new Error(`The sitemap should include ${night.path}.`);
+  }
+  for (const night of bedtimePages(published)) {
+    if (!isBedtimeIndexable(night.date, upcoming[0]?.date ?? night.date) && urls.has(absoluteUrl(night.path))) {
+      throw new Error(`${night.path} is older than 30 days and should stay out of the sitemap.`);
+    }
+  }
+
+  const view = fs.readFileSync(path.join(process.cwd(), "components/bedtime-story.tsx"), "utf8");
+  const landing = fs.readFileSync(path.join(process.cwd(), "app/(site)/bedtime/page.tsx"), "utf8");
+  const dated = fs.readFileSync(path.join(process.cwd(), "app/(site)/bedtime/[date]/page.tsx"), "utf8");
+  const filter = fs.readFileSync(path.join(process.cwd(), "lib/bedtime.ts"), "utf8");
+  for (const needle of ["EmailSignup", "Read it to me", "BEDTIME_GOODNIGHT", "The full story, for grown-ups", "bedtime-email", "Print this story"]) {
+    if (!view.includes(needle)) throw new Error(`The bedtime page is missing ${needle}.`);
+  }
+  if (!landing.includes("JsonLd") || !dated.includes("JsonLd")) throw new Error("Bedtime pages should render Article schema.");
+  if (!dated.includes("isBedtimeIndexable") || !filter.includes("index: false")) {
+    throw new Error("Older bedtime nights should be noindex.");
+  }
+  const copy = [view, landing, dated].join("\n");
+  if (copy.includes("Jane ") || copy.includes("By John")) throw new Error("Bedtime copy should use the public masthead, not a personal name.");
+  for (const file of ["components/footer.tsx", "components/header.tsx", "app/(site)/kids/browse.tsx"]) {
+    const text = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (!text.includes("BEDTIME_PATH")) throw new Error(`${file} should link Tonight's Good News.`);
+  }
+  console.log(`Bedtime: ${gentleCount} gentle stories, ${schedule.nights.length} nights, tonight ${upcoming[0]?.story.slug}.`);
+}
+
 function assertLargePrint() {
   const ranked = selectLargePrintStories(
     [
@@ -8613,6 +8774,7 @@ async function main() {
   assertBriefing();
   assertLargePrint();
   assertTop5Card();
+  assertBedtime();
   assertWeeks();
   assertGoodNewsIndex();
   assertClassroomPacks();

@@ -20,6 +20,7 @@ import { HELP_KIND_LABEL } from "./help";
 import { FEED_CACHE_CONTROL } from "./http-cache";
 import { getKindnessChallenges, KINDNESS_INDEX_PATH } from "./kindness";
 import { GOOD_NEWS_MAP_PATH } from "./map-path";
+import { BEDTIME_PATH } from "./bedtime";
 import { MORNING_ANNOUNCEMENTS_PATH } from "./morning-announcements";
 import { placeLabel } from "./present";
 import { quizzesToPrerender } from "./quiz";
@@ -175,6 +176,11 @@ function classroomLines(): string[] {
       "Story of the day",
       "/kids/print",
       "A printable good-news story for teachers, with a short summary and discussion questions.",
+    ),
+    item(
+      "Tonight's Good News",
+      BEDTIME_PATH,
+      "One gentle bedtime story, with a short read-aloud and a pillow question, for a grown-up to read with a young child.",
     ),
     item(
       "Good News Morning Announcements",
