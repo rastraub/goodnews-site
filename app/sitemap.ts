@@ -53,6 +53,7 @@ import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
 import { calendarSitemapEntries } from "@/lib/good-news-calendar";
 import { getVeteransDayHub, VETERANS_DAY_PATH } from "@/lib/veterans-day";
 import { getWorldKindnessDayHub, WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
+import { getSolstice, SOLSTICE_PATH } from "@/lib/solstice";
 import { loadSpanishEditions } from "@/lib/spanish-editions";
 import { LIBRARIES_PATH } from "@/lib/libraries";
 import { digestsToPrerender, WORKPLACE_PATH } from "@/lib/workplace";
@@ -168,6 +169,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }, undefined);
   const veterans = getVeteransDayHub();
   const kindnessDay = getWorldKindnessDayHub();
+  const solstice = getSolstice();
   const responders = getFirstRespondersDayHub();
   const neighborMonths = ballotMonths();
   const neighborCurrent = editionMonth();
@@ -233,6 +235,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: absoluteUrl(WORLD_KINDNESS_PATH),
       lastModified: kindnessDay.latest ?? siteLatest,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    },
+    {
+      url: absoluteUrl(SOLSTICE_PATH),
+      lastModified: solstice.latest ?? siteLatest,
       changeFrequency: "weekly" as const,
       priority: 0.7,
     },
