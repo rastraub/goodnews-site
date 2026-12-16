@@ -25,7 +25,6 @@ howToHelp:
     url: "https://twycrosszoo.org/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "BBC News reported that Twycross Zoo in England announced its first silvery gibbon baby. The mother and father came to the zoo in 2024 as part of a plan shared by zoos in Europe. Curator Matt Ford said the baby is doing well and is holding on to the mother's chest. Silvery gibbons are born pink. Their silver fur starts to grow after about two weeks. Fewer than 2,500 of these gibbons are left in the wild, and they live only on the island of Java. The zoo said this birth does not fix the dangers those wild gibbons face. It is one baby in a breeding programme."
 kidQuestions:
