@@ -21,6 +21,7 @@ import { ComingUp } from "@/components/coming-up";
 import { WorldKindnessDayBanner } from "@/components/world-kindness-day-banner";
 import { ReadersChoiceStrip } from "@/components/readers-choice-strip";
 import { YearInReviewBanner } from "@/components/year-in-review-banner";
+import { NewYearBanner } from "@/components/new-year-banner";
 import { WeekPromo } from "@/components/week-promo";
 import { WorldSpotlight } from "@/components/world-spotlight";
 import { StoryImage } from "@/components/story-image";
@@ -87,6 +88,7 @@ export default function HomePage() {
       <SolsticeBanner />
       <AdventBanner />
       <YearInReviewBanner />
+      <NewYearBanner />
       {hero ? (
         <Hero story={hero} fridayHref={fridayHref} fridayLabel={fridayLabel} />
       ) : (
