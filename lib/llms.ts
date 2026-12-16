@@ -30,7 +30,7 @@ import { TABLE_TALK_PATH, tableTalkDeck } from "./table-talk";
 import { addDays, mountainDay, weeksToPrerender } from "./weeks";
 import { FIRST_RESPONDERS_DAY_PATH, firstRespondersDescription, getFirstRespondersDayHub } from "./first-responders-day";
 import { WORLD_KINDNESS_DESCRIPTION, WORLD_KINDNESS_PATH } from "./world-kindness-day";
-import { siteConfig } from "@/site.config";
+import { ownerPlace, siteConfig } from "@/site.config";
 
 export const LLMS_PATH = "/llms.txt";
 export const LLMS_FULL_PATH = "/llms-full.txt";
@@ -40,7 +40,15 @@ export const CLASSROOM_THIS_WEEK_PATH = "/classroom/this-week";
 /** Stay under this so a crawler can fetch the full file in one response. */
 export const LLMS_FULL_BYTE_CAP = 300 * 1024;
 
-const SUMMARY = `${siteConfig.name} publishes daily verified positive news from all 50 states, Washington, D.C., and the world. Each story is checked, linked to its sources, and includes a How to help. Kid-safe classroom packs are free for teachers and families.`;
+const RECENT_STORY_COUNT = 20;
+
+function ownerPlacePhrase(): string {
+  const place = ownerPlace();
+  if (!place) return "";
+  return `, in ${place.city}, ${place.state}`;
+}
+
+const SUMMARY = `${siteConfig.name} is a daily, nationwide and worldwide good-news site. It is owned by ${siteConfig.owner.name}${ownerPlacePhrase()}. Contact ${siteConfig.contactEmail}. Bylines are ${siteConfig.editor.name}. Each story is checked, linked to its sources, and includes a How to help. Kid-safe classroom packs are free for teachers and families.`;
 
 function oneLine(value: string): string {
   return value.replace(/\s+/g, " ").trim();
@@ -214,6 +222,12 @@ function aboutLines(): string[] {
   ];
 }
 
+function recentStoryLines(): string[] {
+  return getPublishedStories()
+    .slice(0, RECENT_STORY_COUNT)
+    .map((story) => item(story.title, `/story/${story.slug}`, story.dek));
+}
+
 function feedLines(): string[] {
   return [
     item("RSS", "/rss.xml", "The main RSS feed."),
@@ -234,6 +248,7 @@ export function renderLlmsTxt(): string {
     `> ${oneLine(SUMMARY)}`,
     `The last 7 days of stories and the current classroom pack are in [plain text](${absoluteUrl(LLMS_FULL_PATH)}).`,
     section("Latest", latestLines()),
+    section("Recent stories", recentStoryLines()),
     section("Classroom & families", classroomLines()),
     section("About & standards", aboutLines()),
     section("Feeds", feedLines()),

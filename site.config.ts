@@ -113,13 +113,12 @@ export const alexaBriefing = {
 } as const;
 
 /**
- * TODO: Set the city and state where SBBnet, Inc. operates.
- * Do not invent a location. Leave both empty until they are known.
- * About copy and NewsMediaOrganization JSON-LD omit the place until both are non-empty.
+ * Public place of business. About copy and NewsMediaOrganization JSON-LD
+ * include it when both fields are set. This is a city, not a person's name.
  */
 export const OWNER_LOCATION: { city: string; state: string } = {
-  city: "",
-  state: "",
+  city: "Evergreen",
+  state: "Colorado",
 };
 
 /** City and state for the owner, or undefined while OWNER_LOCATION is unset. */
