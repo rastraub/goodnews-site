@@ -37,6 +37,8 @@ import {
   observanceJsonLd,
 } from "./good-news-calendar";
 import { indexJsonLd, indexesToPrerender } from "./good-news-index";
+import { getYearNumbersSheet, YEAR_NUMBERS_YEAR, yearNumbersCsvPath, yearNumbersJsonLd, yearNumbersPath } from "./year-numbers";
+import { yearInReviewIndexable } from "./year-in-review";
 import { countryIsIndexable, getHubIndex, hubPageParams, hubPathsForStory, MIN_CITY_INDEX_STORIES, MIN_HUB_STORIES, storiesForHub } from "./hubs";
 import { storyThumbPath } from "./images";
 import { getKidStories, kidPlaces, kidStoriesInCountry, kidStoriesInState } from "./kids";
@@ -798,6 +800,16 @@ function buildRoutes(): RouteSpec[] {
       sourceFile: "components/good-news-edition.tsx",
     });
   }
+  const numbersIndexable = yearInReviewIndexable(YEAR_NUMBERS_YEAR);
+  add({
+    path: yearNumbersPath(YEAR_NUMBERS_YEAR),
+    kind: "year-numbers",
+    expect: numbersIndexable ? "index" : "noindex",
+    file: "app/(site)/year-in-review/[year]/numbers/page.tsx",
+    params: { year: String(YEAR_NUMBERS_YEAR) },
+    schema: "entity",
+    sourceFile: "app/(site)/year-in-review/[year]/numbers/page.tsx",
+  });
   for (const outlet of getOutlets()) {
     if (!outlet.pagePath) continue;
     add({
@@ -968,6 +980,7 @@ function resourcePaths(): Set<string> {
   paths.add("/embed/latest");
   for (const country of COUNTRIES) paths.add(`/country/${country.slug}/rss.xml`);
   for (const edition of indexesToPrerender()) paths.add(edition.csvPath);
+  paths.add(yearNumbersCsvPath(YEAR_NUMBERS_YEAR));
   return paths;
 }
 
@@ -1074,6 +1087,11 @@ function checkEntityJsonLd(collector: Collector) {
   for (const edition of indexesToPrerender()) {
     const problems = jsonLdProblems(indexJsonLd(edition), ["Dataset", "BreadcrumbList"]);
     if (problems.length) collector.group("error", "jsonld-invalid", edition.path, `Good News Index JSON-LD: ${problems.join("; ")}`);
+  }
+  const yearNumbers = getYearNumbersSheet(YEAR_NUMBERS_YEAR);
+  const yearNumberProblems = jsonLdProblems(yearNumbersJsonLd(yearNumbers), ["Dataset", "Article", "BreadcrumbList"]);
+  if (yearNumberProblems.length) {
+    collector.group("error", "jsonld-invalid", yearNumbers.path, `Year numbers JSON-LD: ${yearNumberProblems.join("; ")}`);
   }
   for (const month of shoutoutMonthsToPrerender()) {
     const classes = classesForMonth(month);

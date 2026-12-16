@@ -504,6 +504,13 @@ import {
 } from "../lib/year-in-review";
 import { editionLanguageAlternates, weekIndexLanguageAlternates } from "../lib/i18n";
 import {
+  getYearNumbersSheet,
+  numberAppears,
+  yearNumberErrors,
+  yearNumbersPath,
+  YEAR_NUMBERS_YEAR,
+} from "../lib/year-numbers";
+import {
   SPANISH_TRANSLATION_NOTE,
   formatSpanishWeekRange,
   loadSpanishEditions,
@@ -7718,6 +7725,115 @@ function assertYearInReview() {
   console.log(formatYearInReviewGapReport(live));
 }
 
+function assertYearNumbers() {
+  const stories = getPublishedStories();
+  const missingSlug = yearNumberErrors(
+    [{ slug: "not-a-real-story", unit: "meals", number: 4, phrase: "served 4 meals" }],
+    stories,
+  );
+  if (!missingSlug.some((error) => error.includes("not a published story"))) {
+    throw new Error("A numbers row should fail when the slug is not a published story.");
+  }
+  const sample = stories.find((story) => story.date.startsWith("2026") && !yearInReviewBlockReason(story));
+  if (!sample) throw new Error("The archive should have a 2026 story the numbers filter can test.");
+  const wrongNumber = yearNumberErrors(
+    [{ slug: sample.slug, unit: "meals", number: 999999, phrase: sample.title }],
+    stories,
+  );
+  if (!wrongNumber.some((error) => error.includes("does not appear"))) {
+    throw new Error("A numbers row should fail when the number is not in the phrase.");
+  }
+  if (wrongNumber.some((error) => error.includes("not in the story"))) {
+    throw new Error("A phrase copied from the story title should be found.");
+  }
+  const missingPhrase = yearNumberErrors(
+    [{ slug: sample.slug, unit: "meals", number: 9, phrase: "served 9 meals on a made-up Tuesday" }],
+    stories,
+  );
+  if (!missingPhrase.some((error) => error.includes("not in the story"))) {
+    throw new Error("A numbers row should fail when the phrase is not copied from the story.");
+  }
+  if (missingPhrase.some((error) => error.includes("does not appear"))) {
+    throw new Error("A digit in the phrase should satisfy the number check.");
+  }
+  if (numberAppears("rescued six people", 6)) {
+    throw new Error("A number written as a word should not count as digits in the phrase.");
+  }
+  if (!numberAppears("packed more than 1,200 meals", 1200) || !numberAppears("raised $1,027,397.53", 1027397.53)) {
+    throw new Error("Commas and cents in a phrase should still match the number.");
+  }
+  const estimated = yearNumberErrors(
+    [{ slug: sample.slug, unit: "meals", number: 12, phrase: "about 12 meals" }],
+    stories,
+  );
+  if (!estimated.some((error) => error.includes("estimate"))) {
+    throw new Error("An approximate phrase should fail the numbers check.");
+  }
+
+  const sheet = getYearNumbersSheet(YEAR_NUMBERS_YEAR, stories);
+  if (sheet.entries.length < 40 || sheet.entries.length > 80) {
+    throw new Error(`The numbers sheet should hold 40 to 80 sourced figures. It has ${sheet.entries.length}.`);
+  }
+  if (sheet.groups.length < 10) {
+    throw new Error(`The numbers sheet should keep at least 10 units. It has ${sheet.groups.length}.`);
+  }
+  const citation = `${siteConfig.name}, ${YEAR_NUMBERS_YEAR} Good News by the Numbers, ${siteConfig.domain}${yearNumbersPath(YEAR_NUMBERS_YEAR)}`;
+  if (sheet.citation !== citation) {
+    throw new Error(`Citation should be the press line. Got: ${sheet.citation}`);
+  }
+  for (const group of sheet.groups) {
+    if (!group.total) throw new Error(`${group.unit} is missing its total.`);
+    if (group.facts.some((fact) => fact.unit !== group.unit)) {
+      throw new Error(`${group.unit} mixed a different unit into the total.`);
+    }
+    const storyCount = new Set(group.facts.map((fact) => fact.slug)).size;
+    if (group.total.stories !== storyCount) {
+      throw new Error(`${group.unit} should count stories, not rows.`);
+    }
+    if (!group.total.label.startsWith("at least ") || !group.total.label.includes(`across ${storyCount} `)) {
+      throw new Error(`${group.unit} total should read at least N across X stories. Got: ${group.total.label}`);
+    }
+  }
+  const urls = sitemap().map((entry) => entry.url);
+  const listed = urls.some((url) => url.endsWith(yearNumbersPath(YEAR_NUMBERS_YEAR)));
+  if (listed !== yearInReviewIndexable(YEAR_NUMBERS_YEAR)) {
+    throw new Error("The sitemap should include the numbers sheet only when the year in review is indexable.");
+  }
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/year-in-review/[year]/numbers/page.tsx"), "utf8");
+  for (const needle of [
+    "yearInReviewRobots",
+    "yearNumbersJsonLd",
+    "Methodology",
+    "Cite this",
+    "siteConfig.editor.name",
+    "/year-in-review/2026/numbers.csv",
+    "at least N across X stories",
+  ]) {
+    if (!page.includes(needle)) throw new Error(`The numbers page is missing ${needle}.`);
+  }
+  if (page.includes("Jane ") || page.includes("By John")) {
+    throw new Error("The numbers page should use the public masthead, not a personal name.");
+  }
+  const yearPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/year-in-review/[year]/page.tsx"), "utf8");
+  if (!yearPage.includes('href="/year-in-review/2026/numbers"')) {
+    throw new Error("The 2026 roundup should link the numbers sheet.");
+  }
+  const press = fs.readFileSync(path.join(process.cwd(), "lib/press.ts"), "utf8");
+  if (!press.includes("/year-in-review/2026/numbers")) {
+    throw new Error("The press kit should link the numbers sheet.");
+  }
+  const docs = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!docs.includes("data/numbers-2026.json") || !docs.includes("/year-in-review/2026/numbers")) {
+    throw new Error("ADDING_STORIES.md should explain the numbers sheet.");
+  }
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("yearNumbersPath")) {
+    throw new Error("IndexNow should add the numbers sheet only when the year in review is indexable.");
+  }
+  console.log(`Year numbers: ${sheet.entries.length} figures in ${sheet.groups.length} units.`);
+  for (const group of sheet.groups) console.log(`  ${group.unit}: ${group.total?.label}`);
+}
+
 function assertBriefing() {
   const cleaned = speakable("Read https://example.com/story today.");
   if (cleaned !== "Read today.") throw new Error(`Spoken briefing text should drop URLs. Got: ${cleaned}`);
@@ -8526,6 +8642,7 @@ async function main() {
   assertYearInReview();
   assertSolstice();
   assertClassroomCountdown();
+  assertYearNumbers();
   assertKindnessChallenges();
   assertStarterHelpers();
   assertKindnessAmbassadors();

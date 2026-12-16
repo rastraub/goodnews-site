@@ -234,6 +234,12 @@ export default async function YearInReviewPage({
               </div>
             ))}
           </dl>
+          {year === 2026 ? (
+            <p className="lede">
+              Meals, rescues, adoptions, and other impact figures quoted from the stories are on{" "}
+              <Link href="/year-in-review/2026/numbers">2026 Good News by the Numbers</Link>.
+            </p>
+          ) : null}
         </div>
 
         <div className="wrap yir-screen" id="months">

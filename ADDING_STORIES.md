@@ -677,6 +677,14 @@ A bad pin, a duplicate slug, an unknown slug, or a pin on a month below the mini
 
 The printable classroom sheet is the kids section. Printing hides the rest of the page. The newsletter block is the usual signup component.
 
+### Good News by the Numbers
+
+`/year-in-review/2026/numbers` is the press sheet of impact figures. The rows live in `data/numbers-2026.json`. Each row is a published 2026 story slug, one unit, the number, and a short phrase copied from that story's headline, deck, body, or classroom summary. The phrase has to appear verbatim, and the number has to appear in the phrase as digits. A phrase that says about, nearly, almost, roughly, or up to fails `npm run validate-stories`. A missing slug, a story outside 2026, or a story the year-in-review content filter rejects fails the same way.
+
+The page groups rows by unit. A total is the sum of that unit only, labeled "at least N across X stories." X counts stories, so two figures from one story are one story. Different units are not added. The sheet is not a census. The CSV is `/year-in-review/2026/numbers.csv`.
+
+The page uses the same December 15, 2026 America/Denver gate as the roundup. Until then it is readable, sends noindex, and stays out of the sitemap. The roundup and the press kit link it. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
 ## Weekly Kindness Challenge
 
 One page per Monday, at `/kindness-challenge` and `/kindness-challenge/YYYY-MM-DD`. The date is the Monday of that week, from the same helper as `/week`: `weekStart()` in `lib/weeks.ts`. The first page is the Monday of the launch week.
