@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the CBS Minnesota story"
     url: "https://www.cbsnews.com/minnesota/news/sixth-annual-3000-acts-of-kindness/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

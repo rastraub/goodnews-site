@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the WVLT story"
     url: "https://www.wvlt.tv/2026/12/15/tennessee-fan-delivers-21000-gifts-iowa-childrens-hospital-ahead-playoff-game/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

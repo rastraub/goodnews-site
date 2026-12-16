@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the University of Maryland report"
     url: "https://www.medschool.umaryland.edu/news/2026/regular-red-blood-cell-exchange-transfusions-improve-health-outcomes-in-high-risk-adults-with-sickle-cell-disease.html"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

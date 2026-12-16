@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the WLKY story"
     url: "https://www.wlky.com/article/louisville-family-reunited-dog-stolen/74701733"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

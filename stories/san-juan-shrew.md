@@ -25,8 +25,6 @@ howToHelp:
   - label: "Read the CU Boulder Today story"
     url: "https://www.colorado.edu/today/2026/12/14/cu-scientists-discover-first-new-land-mammal-us-eight-decades"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true
