@@ -55,6 +55,7 @@ export function habitSurface(pathname: string): boolean {
   if (pathname === "/widgets" || pathname.startsWith("/widgets/")) return false;
   if (pathname === "/embed" || pathname.startsWith("/embed/") || pathname === "/embed.js") return false;
   if (pathname.includes("/print")) return false;
+  if (pathname === "/classroom/countdown" || pathname.startsWith("/classroom/countdown/")) return false;
   if (/^\/web-stories\/\d{4}-\d{2}-\d{2}(?:\/|$)/.test(pathname)) return false;
   return true;
 }
