@@ -25,7 +25,6 @@ howToHelp:
     url: "https://colombia.wcs.org/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "El Espectador reported that 19 Orinoco crocodiles were flown from Villavicencio to a national park in Vichada, Colombia, and let go in the Tomo River. Before the flight, people at a university station helped them practice catching food and get used to life away from people. The crocodiles are old enough to have young. The newspaper did not report any eggs from this release. Orinoco crocodiles live only in one river system shared by Colombia and Venezuela. Colombia lists them as critically endangered. Each animal will be watched after going back to the river."
 kidQuestions:
