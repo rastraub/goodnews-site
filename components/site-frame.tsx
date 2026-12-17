@@ -21,6 +21,7 @@ export function SiteFrame({
   edition,
   quizHref,
   yearInReviewHref,
+  seasonalNav,
   children,
 }: {
   lang: "en" | "es";
@@ -29,9 +30,10 @@ export function SiteFrame({
   edition: string;
   quizHref?: string;
   yearInReviewHref?: string;
+  seasonalNav?: { href: string; label: string }[];
   children: ReactNode;
 }) {
-  const header = <Header edition={edition} quizHref={quizHref} yearInReviewHref={yearInReviewHref} />;
+  const header = <Header edition={edition} quizHref={quizHref} yearInReviewHref={yearInReviewHref} seasonalNav={seasonalNav} />;
   const footer = <Footer />;
   const gaId = gaMeasurementId();
   return (

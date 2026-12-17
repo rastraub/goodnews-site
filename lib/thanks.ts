@@ -1,21 +1,25 @@
 import { z } from "zod";
 import rawOverrides from "@/data/thanks-overrides.json";
+import { requireSeasonalHub } from "@/data/seasonal-hubs";
 import { getPublishedStories, type Story } from "./stories";
 import { getStateByCode, STATES, type StateInfo } from "./states";
 import { mountainDay } from "./weeks";
 
 export const THANKS_PATH = "/50-states-of-thanks";
 
+const thanksCallout = requireSeasonalHub("thanks").callout;
+if (!thanksCallout) throw new Error("The thanks hub is missing its callout window.");
+
 /**
  * Homepage banner for the Thanksgiving hub.
  * Set `banner` to false to hide it immediately. The date window is inclusive
  * and uses the America/Denver day, the same clock as the morning edition.
- * The page itself stays up either way.
+ * The page itself stays up either way. The dates live in the seasonal hub registry.
  */
 export const thanksSeason = {
   banner: true,
-  start: "2026-11-01",
-  end: "2026-11-30",
+  start: thanksCallout.start,
+  end: thanksCallout.end,
 } as const;
 
 export const THANKS_TITLE = "50 States of Thanks: stories of gratitude 2026";

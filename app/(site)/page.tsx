@@ -18,6 +18,7 @@ import { ThanksBanner } from "@/components/thanks-banner";
 import { VeteransDayBanner } from "@/components/veterans-day-banner";
 import { ComingUp } from "@/components/coming-up";
 import { WorldKindnessDayBanner } from "@/components/world-kindness-day-banner";
+import { SeasonalCallouts } from "@/components/seasonal-callouts";
 import { YearInReviewBanner } from "@/components/year-in-review-banner";
 import { WeekPromo } from "@/components/week-promo";
 import { WorldSpotlight } from "@/components/world-spotlight";
@@ -84,6 +85,7 @@ export default function HomePage() {
       <FirstRespondersDayBanner />
       <AdventBanner />
       <YearInReviewBanner />
+      <SeasonalCallouts surface="home" />
       {hero ? (
         <Hero story={hero} fridayHref={fridayHref} fridayLabel={fridayLabel} />
       ) : (

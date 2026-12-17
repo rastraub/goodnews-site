@@ -1,6 +1,8 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { seasonalHubIndexPaths } from "../data/seasonal-hubs";
+import { assertSeasonalHubs } from "./validate-hubs";
 import {
   CLASSROOM_QUESTIONS,
   EXCLUSION_RULES,
@@ -2479,7 +2481,9 @@ function assertVeteransDayHub() {
   const urls = sitemap().map((entry) => entry.url);
   if (!urls.some((url) => url.endsWith(VETERANS_DAY_PATH))) throw new Error("The sitemap should include the Veterans Day hub.");
   const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
-  if (!indexNow.includes("VETERANS_DAY_PATH")) throw new Error("IndexNow should ping the Veterans Day hub.");
+  if (!indexNow.includes("seasonalHubIndexPaths") || !seasonalHubIndexPaths().includes(VETERANS_DAY_PATH)) {
+    throw new Error("IndexNow should ping the Veterans Day hub.");
+  }
   const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
   if (!home.includes("VeteransDayBanner")) throw new Error("The homepage should mount the Veterans Day banner.");
   const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
@@ -2713,7 +2717,9 @@ function assertFirstRespondersDay() {
     throw new Error("The sitemap should include the First Responders Day hub.");
   }
   const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
-  if (!indexNow.includes("FIRST_RESPONDERS_DAY_PATH")) throw new Error("IndexNow should ping the First Responders Day hub.");
+  if (!indexNow.includes("seasonalHubIndexPaths") || !seasonalHubIndexPaths().includes(FIRST_RESPONDERS_DAY_PATH)) {
+    throw new Error("IndexNow should ping the First Responders Day hub.");
+  }
   const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
   if (!home.includes("FirstRespondersDayBanner")) throw new Error("The homepage should mount the First Responders Day banner.");
   const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
@@ -3080,7 +3086,9 @@ function assertWorldKindnessDay() {
     throw new Error("The sitemap should include the World Kindness Day hub.");
   }
   const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
-  if (!indexNow.includes("WORLD_KINDNESS_PATH")) throw new Error("IndexNow should ping the World Kindness Day hub.");
+  if (!indexNow.includes("seasonalHubIndexPaths") || !seasonalHubIndexPaths().includes(WORLD_KINDNESS_PATH)) {
+    throw new Error("IndexNow should ping the World Kindness Day hub.");
+  }
   const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
   if (!home.includes("WorldKindnessDayBanner")) throw new Error("The homepage should mount the World Kindness Day banner.");
   const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
@@ -7972,6 +7980,7 @@ function assertLargePrint() {
 const stories = loadAllStories();
 
 async function main() {
+  assertSeasonalHubs();
   assertImageVariants();
   assertListenText();
   assertVeteransDayHub();
