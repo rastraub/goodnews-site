@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the CBS Atlanta story"
     url: "https://www.cbsnews.com/atlanta/news/off-duty-cherokee-county-firefighter-stops-neighbors-kitchen-fire-rescues-family-dog/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

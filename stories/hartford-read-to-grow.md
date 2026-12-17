@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read the CT News Junkie story"
     url: "https://ctnewsjunkie.com/2026/12/15/every-baby-in-ct-to-go-home-with-new-original-book/"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

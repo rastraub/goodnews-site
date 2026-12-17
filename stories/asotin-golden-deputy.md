@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the KIRO 7 story"
     url: "https://www.kiro7.com/news/local/golden-retriever-found-injured-ditch-now-has-forever-home-with-asotin-deputy-who-rescued-him/3QRAG4HX4ZBF5AJOOICWZHVL4U/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

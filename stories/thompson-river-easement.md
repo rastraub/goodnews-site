@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the Flathead Beacon story"
     url: "https://flatheadbeacon.com/2026/12/15/commission-approves-final-phase-of-upper-thompson-conservation-easement/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the FDA announcement"
     url: "https://www.fda.gov/news-events/press-announcements/first-fda-approval-multi-cancer-detection-blood-test-adults-aged-50-and-older"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true
