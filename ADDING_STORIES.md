@@ -642,6 +642,40 @@ A bad pin, a duplicate slug, an unknown slug, or a pin on a month below the mini
 
 The printable classroom sheet is the kids section. Printing hides the rest of the page. The newsletter block is the usual signup component.
 
+## New Year: Midnight Around the World
+
+`/new-year` redirects to `/new-year/2027`. The page follows local midnight west into January 1, 2027, from Kiritimati in the Line Islands (Pacific/Kiritimati, UTC+14) through New Zealand, Australia, Asia, Africa, Europe, South America, and North America, and on to Hawaii and American Samoa. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+Each time is computed from that stop's IANA time zone for January 1, 2027. Do not hardcode an offset. New Zealand is on NZDT in January, so Auckland is UTC+13, not UTC+12. The Mountain Time line uses America/Denver, which is MST that week.
+
+Every story is already in the archive. Nothing is invented, and no new story file is required. A stop with no qualifying story is left off the page. The gap script names it. Drafts stay off. Russia and other conflict-zone countries stay off. The news-break heavy-news filter reads the title, deck, body, and classroom fields. A match rejects the story. It catches violence, use of force, shootings, and politics. A pin cannot put a blocked story back.
+
+The timeline prefers a 2026 story, then a classroom story, then a clear people or moment photo. A story is not used twice on the page. US stops are limited to the state on that clock: New York, California, and Hawaii.
+
+### The first good news of 2027
+
+Below the timeline, the page lists published stories dated January 1, 2027, and January 2 as overflow. They are grouped by country, newest first. Before January 1 on the America/Denver calendar, that section says "Check back as midnight moves around the world."
+
+The page is static, the same way the other archive hubs are. This site publishes on deploy and does not set a time-based ISR interval. The note is in `lib/http-cache.ts`. January 1 and January 2 stories are read from the archive at build time, so the daily publishing commit shows them on the next production deploy. No change to this page is required when those files land.
+
+### Pins
+
+Editor controls live in `data/new-year-2027.json`. The committed file is empty:
+
+```json
+{
+  "exclude": [],
+  "order": [],
+  "pins": {}
+}
+```
+
+`exclude` drops a slug even when it would qualify. `pins` maps a stop id to one story slug. The story has to be published, clear the content filter, and belong to that stop. `order` is empty for the computed westbound order. When it is set, it lists every stop id once, in the order the page should use. A bad pin, a duplicate, or an unknown slug fails `npm run validate-stories` and the build. The card says "Pinned" when a pin is in use. Leave the lists empty to keep the automatic pick.
+
+`npm run new-year-gaps` prints every stop, the Mountain Time and UTC midnight, and the story it picked. A stop with no candidate is marked and listed under dropped stops. The same note is logged by `npm run validate-stories`. A dropped stop does not fail the build. Stories are never backdated to fill one.
+
+The page is in the sitemap at `/new-year/2027`. `/new-year` is only a redirect, so it stays out of the sitemap. A production deploy pings `/new-year/2027` through IndexNow. `/world` links here all year. The homepage banner and the same callout on `/world` show from December 30, 2026 through January 2, 2027, America/Denver, and only after a build during that window. The window does not overlap the December 18–23 solstice banner. The Year in Review line can sit with it. It does not take this slot.
+
 ## Weekly Kindness Challenge
 
 One page per Monday, at `/kindness-challenge` and `/kindness-challenge/YYYY-MM-DD`. The date is the Monday of that week, from the same helper as `/week`: `weekStart()` in `lib/weeks.ts`. The first page is the Monday of the launch week.

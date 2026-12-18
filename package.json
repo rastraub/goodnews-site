@@ -23,6 +23,7 @@
     "first-responders-gaps": "tsx scripts/first-responders-day-gaps.ts",
     "caregivers-gaps": "tsx scripts/caregivers-gaps.ts",
     "year-in-review-gaps": "tsx scripts/year-in-review-gaps.ts",
+    "new-year-gaps": "tsx scripts/new-year-gaps.ts",
     "next-kindness-challenge": "tsx scripts/next-kindness-challenge.ts",
     "advent-gaps": "tsx scripts/advent-gaps.ts",
     "missing-spanish": "tsx scripts/missing-spanish-editions.ts",

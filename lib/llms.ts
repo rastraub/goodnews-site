@@ -4,6 +4,7 @@
  * They are static at deploy time, the same cadence as the RSS feeds.
  */
 import { AMBASSADOR_DESCRIPTION, AMBASSADORS_PATH } from "./ambassador-tip";
+import { NEW_YEAR_DESCRIPTION, NEW_YEAR_PATH, NEW_YEAR_TITLE } from "./new-year";
 import { countryName } from "./countries";
 import {
   CLASSROOM_INDEX_DESCRIPTION,
@@ -129,6 +130,7 @@ function latestLines(): string[] {
       "/topics",
       "Browse verified good news by topic, from animal rescue and libraries to schools, veterans, and wildlife.",
     ),
+    item(NEW_YEAR_TITLE, NEW_YEAR_PATH, NEW_YEAR_DESCRIPTION),
   );
   const explainers = getPublishedExplainers();
   if (explainers.length) {

@@ -18,6 +18,7 @@ npm run credited-outlets-report   # CSV of newsrooms credited in published stori
 npm run photo-reuse-report   # groups of stories that share a photo
 npm run giving-tuesday-coverage   # states still missing a Giving Tuesday pick
 npm run year-in-review-gaps   # 2026 months below the daily-publishing minimum, and states still open
+npm run new-year-gaps   # each New Year stop, the story it picked, and stops with no candidate
 npm run calendar-coverage   # observances in the next 60 days with fewer than 2 stories
 npm run lint
 npm run build
