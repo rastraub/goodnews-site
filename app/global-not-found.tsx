@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SiteFrame } from "@/components/site-frame";
 import { fontClassName } from "./fonts";
 import { editionLabel } from "@/lib/format";
+import { feedAlternateTypes } from "@/lib/seo";
 import { siteConfig } from "@/site.config";
 import "./globals.css";
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: "Page not found",
   robots: { index: false, follow: false },
+  alternates: { canonical: null, types: feedAlternateTypes() },
 };
 
 export default function GlobalNotFound() {

@@ -7,6 +7,7 @@ import { KindnessLinks } from "@/components/kindness-links";
 import { JsonLd } from "@/components/json-ld";
 import { ListenControls } from "@/components/listen-controls";
 import { StoryGrid } from "@/components/story-grid";
+import { countdownLinked, COUNTDOWN_INDEX_PATH } from "@/lib/classroom-countdown";
 import { getKidStories, kidPlaces } from "@/lib/kids";
 import { kidListSegments } from "@/lib/listen-text";
 import { latestQuiz } from "@/lib/quiz";
@@ -23,6 +24,7 @@ import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
 
 import { ADVENT_PATH } from "@/lib/advent";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
+import { BEDTIME_PATH } from "@/lib/bedtime";
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
 
@@ -83,8 +85,10 @@ export function KidsBrowse({ page }: { page: number }) {
         </p>
         <p className="link-pills">
           <Link href="/kids/print">Print the story of the day</Link>
+          <Link href={BEDTIME_PATH}>Tonight&apos;s Good News</Link>
           <Link href={LARGE_PRINT_PATH}>Large-print edition</Link>
           <Link href="/classroom">Good News Friday packs</Link>
+          {countdownLinked() ? <Link href={COUNTDOWN_INDEX_PATH}>Winter break countdown</Link> : null}
           <Link href="/teens">Good News for Teens</Link>
 
           <Link href={COACHES_INDEX_PATH}>For coaches</Link>

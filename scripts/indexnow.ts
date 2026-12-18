@@ -1,4 +1,5 @@
 import { getCategory } from "../lib/categories";
+import { NEW_YEAR_PATH } from "../lib/new-year";
 import { goodNeighborPath } from "../lib/good-neighbor";
 import { ballotMonths } from "../lib/good-neighbor-data";
 import { getCountry } from "../lib/countries";
@@ -7,6 +8,7 @@ import { kidPlaceForStory } from "../lib/kids";
 import { explainerPaths } from "../lib/explainers";
 import { BRIEFING_PATH, loadBriefings } from "../lib/briefing";
 import { loadAnnouncementDays, MORNING_ANNOUNCEMENTS_PATH } from "../lib/morning-announcements";
+import { BEDTIME_PATH, bedtimePages, isBedtimeIndexable } from "../lib/bedtime";
 import { LARGE_PRINT_ABOUT_PATH, LARGE_PRINT_PATH, indexableLargePrintEditions, listLargePrintEditions } from "../lib/large-print";
 import { indexNowKey, indexNowKeyLocation } from "../lib/indexnow";
 import { getOutletForStory } from "../lib/outlets";
@@ -45,16 +47,19 @@ import { CALENDAR_PATH } from "../lib/calendar-path";
 import { indexableCalendarPaths } from "../lib/good-news-calendar";
 import { VETERANS_DAY_PATH } from "../lib/veterans-day";
 import { WORLD_KINDNESS_PATH } from "../lib/world-kindness-day";
+import { SOLSTICE_PATH } from "../lib/solstice";
 import { LIBRARIES_PATH } from "../lib/libraries";
 import { digestsToPrerender, WORKPLACE_PATH, WORKPLACE_RSS_PATH } from "../lib/workplace";
 import { mountainDay, weeksToPrerender } from "../lib/weeks";
 import { listWebStories } from "../lib/web-stories";
 import { PRESS_PATH } from "../lib/press";
 import { newsBreakBanner, siteConfig } from "../site.config";
+import { yearNumbersPath } from "../lib/year-numbers";
 import { YEAR_IN_REVIEW_EDITIONS, YEAR_IN_REVIEW_INDEX_PATH, yearInReviewIndexable, yearInReviewIndexPublic, yearInReviewPath } from "../lib/year-in-review";
 import { GOOD_NEWS_MAP_PATH } from "../lib/map-path";
+import { TOP5_CARD_PATH } from "../lib/top5-card";
 
-const STATIC_PATHS = ["/", newsBreakBanner.path, "/sitemap.xml", "/news-sitemap.xml", "/llms.txt", "/llms-full.txt", "/rss.xml", "/smartnews.xml", "/atom.xml", "/feeds", "/about", "/editorial-standards", "/corrections", "/contact", "/local", "/world", "/world/rss.xml", "/week", "/week/this-week", "/week/rss.xml", "/follow-ups", "/follow-ups/rss.xml", "/quiz", "/kids", "/kids/rss.xml", "/kids/print", CLASSROOM_INDEX_PATH, "/classroom/this-week", "/kindness-challenge", AMBASSADORS_PATH, AMBASSADOR_CERTIFICATE_PATH, MORNING_ANNOUNCEMENTS_PATH, BRIEFING_PATH, LARGE_PRINT_PATH, LARGE_PRINT_ABOUT_PATH, "/topics", "/featured", "/widgets", "/good-news-index", GOOD_NEWS_MAP_PATH, THANKS_PATH, TABLE_TALK_PATH, "/sources", "/web-stories", ON_THIS_DAY_INDEX_PATH, "/giving-tuesday", VETERANS_DAY_PATH, WORLD_KINDNESS_PATH, FIRST_RESPONDERS_DAY_PATH, CALENDAR_PATH, "/good-neighbor", "/good-neighbor/winners", "/heroes", "/es", "/es/buenas-noticias", "/es/rss.xml", "/wire", "/wire/feed.xml", "/wire/feed.json", "/wire/kids/feed.xml", "/wire/kids/feed.json", WORKPLACE_PATH, WORKPLACE_RSS_PATH, LIBRARIES_PATH, PRESS_PATH, CAREGIVERS_PATH, HOMESCHOOL_INDEX_PATH, WORD_SEARCH_INDEX_PATH, FAITH_INDEX_PATH, FAITH_FEED_PATH, GIFT_PATH, COACHES_INDEX_PATH, KUDOS_PATH, STARTERS_INDEX_PATH, STARTERS_FEED_PATH, TEENS_INDEX_PATH, SERVICE_HOURS_PATH, BREAK_INDEX_PATH, BINGO_PATH];
+const STATIC_PATHS = ["/", TOP5_CARD_PATH, newsBreakBanner.path, "/sitemap.xml", "/news-sitemap.xml", "/llms.txt", "/llms-full.txt", "/rss.xml", "/smartnews.xml", "/atom.xml", "/feeds", "/about", "/editorial-standards", "/corrections", "/contact", "/local", "/world", "/world/rss.xml", "/week", "/week/this-week", "/week/rss.xml", "/follow-ups", "/follow-ups/rss.xml", "/quiz", "/kids", "/kids/rss.xml", "/kids/print", BEDTIME_PATH, CLASSROOM_INDEX_PATH, "/classroom/this-week", "/kindness-challenge", AMBASSADORS_PATH, AMBASSADOR_CERTIFICATE_PATH, MORNING_ANNOUNCEMENTS_PATH, BRIEFING_PATH, LARGE_PRINT_PATH, LARGE_PRINT_ABOUT_PATH, "/topics", "/featured", "/widgets", "/good-news-index", GOOD_NEWS_MAP_PATH, THANKS_PATH, TABLE_TALK_PATH, "/sources", "/web-stories", ON_THIS_DAY_INDEX_PATH, "/giving-tuesday", VETERANS_DAY_PATH, WORLD_KINDNESS_PATH, SOLSTICE_PATH, FIRST_RESPONDERS_DAY_PATH, CALENDAR_PATH, "/good-neighbor", "/good-neighbor/winners", "/heroes", "/es", "/es/buenas-noticias", "/es/rss.xml", "/wire", "/wire/feed.xml", "/wire/feed.json", "/wire/kids/feed.xml", "/wire/kids/feed.json", WORKPLACE_PATH, WORKPLACE_RSS_PATH, LIBRARIES_PATH, PRESS_PATH, CAREGIVERS_PATH, HOMESCHOOL_INDEX_PATH, WORD_SEARCH_INDEX_PATH, FAITH_INDEX_PATH, FAITH_FEED_PATH, GIFT_PATH, COACHES_INDEX_PATH, KUDOS_PATH, STARTERS_INDEX_PATH, STARTERS_FEED_PATH, TEENS_INDEX_PATH, SERVICE_HOURS_PATH, BREAK_INDEX_PATH, BINGO_PATH];
 
 async function main() {
   if (process.env.VERCEL_ENV !== "production") {
@@ -66,9 +71,13 @@ async function main() {
   if (yearInReviewIndexPublic()) {
     urls.add(`${siteConfig.url}${YEAR_IN_REVIEW_INDEX_PATH}`);
     for (const edition of YEAR_IN_REVIEW_EDITIONS) {
-      if (yearInReviewIndexable(edition.year)) urls.add(`${siteConfig.url}${yearInReviewPath(edition.year)}`);
+      if (yearInReviewIndexable(edition.year)) {
+        urls.add(`${siteConfig.url}${yearInReviewPath(edition.year)}`);
+        urls.add(`${siteConfig.url}${yearNumbersPath(edition.year)}`);
+      }
     }
   }
+  urls.add(`${siteConfig.url}${NEW_YEAR_PATH}`);
   for (const path of explainerPaths()) urls.add(`${siteConfig.url}${path}`);
   for (const week of weeksToPrerender()) urls.add(`${siteConfig.url}${week.path}`);
   for (const digest of digestsToPrerender()) urls.add(`${siteConfig.url}${digest.path}`);
@@ -103,6 +112,11 @@ async function main() {
   }
   for (const edition of indexableLargePrintEditions(listLargePrintEditions())) {
     if (isWithinHours(edition.date, 48)) urls.add(`${siteConfig.url}${edition.path}`);
+  }
+  for (const night of bedtimePages()) {
+    if (isBedtimeIndexable(night.date, mountainDay()) && isWithinHours(night.date, 48)) {
+      urls.add(`${siteConfig.url}${night.path}`);
+    }
   }
   for (const story of recent) {
     urls.add(`${siteConfig.url}/story/${story.slug}`);

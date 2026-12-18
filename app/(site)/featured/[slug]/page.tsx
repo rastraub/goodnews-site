@@ -7,7 +7,7 @@ import { ShareLines } from "@/components/share-lines";
 import { openGraphImage } from "@/lib/feed-image";
 import { placeLabel } from "@/lib/present";
 import { storyPermalink, storyShareLines } from "@/lib/partner-kit";
-import { absoluteUrl } from "@/lib/seo";
+import { absoluteUrl, feedAlternateTypes } from "@/lib/seo";
 import { getStory } from "@/lib/stories";
 import { getStateByCode } from "@/lib/states";
 import { siteConfig } from "@/site.config";
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `Featured kit: ${story.shortTitle ?? story.title}`,
     description: `Badge, embed code, and share text for this ${siteConfig.name} story.`,
     robots: { index: false, follow: true },
-    alternates: { canonical: "/featured" },
+    alternates: { canonical: "/featured", types: feedAlternateTypes() },
   };
 }
 

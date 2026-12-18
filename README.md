@@ -18,7 +18,9 @@ npm run credited-outlets-report   # CSV of newsrooms credited in published stori
 npm run photo-reuse-report   # groups of stories that share a photo
 npm run giving-tuesday-coverage   # states still missing a Giving Tuesday pick
 npm run year-in-review-gaps   # 2026 months below the daily-publishing minimum, and states still open
+npm run new-year-gaps   # each New Year stop, the story it picked, and stops with no candidate
 npm run calendar-coverage   # observances in the next 60 days with fewer than 2 stories
+npm run solstice-gaps   # solstice sections with fewer than 6 stories
 npm run lint
 npm run build
 npm start
@@ -73,7 +75,7 @@ Story pages and classroom pages can read aloud in the browser, using the device'
 
 ## Good News Year in Review
 
-`/year-in-review/2026` is the year-end roundup. It can be read now and stays out of search until December 15, 2026 (America/Denver). Editor pins live in `data/year-in-review-2026.json`. See [ADDING_STORIES.md](ADDING_STORIES.md).
+`/year-in-review/2026` is the year-end roundup. It can be read now and stays out of search until December 15, 2026 (America/Denver). Editor pins live in `data/year-in-review-2026.json`. `/year-in-review/2026/numbers` is the sourced impact sheet, on the same gate. See [ADDING_STORIES.md](ADDING_STORIES.md).
 
 ## Good news on this day
 
