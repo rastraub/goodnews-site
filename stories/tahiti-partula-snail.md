@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.zsl.org/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "London Zoo said a team working in French Polynesia found a living Partula cytherea on Mount Marau in Tahiti. People had feared this kind of tree snail was gone. The same trip put 3,763 zoo-bred snails, from 11 kinds, back into island forests. On the island of Moorea, the team also found snails that had been born in the wild after earlier releases. The snails eat old leaves and fungi, which helps a forest use its nutrients. One animal on a mountain is not a full recovery. It is a reason to keep looking."
 kidQuestions:
