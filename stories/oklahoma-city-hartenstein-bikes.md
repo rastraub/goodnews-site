@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the KOCO story"
     url: "https://www.koco.com/article/oklahoma-city-hartenstein-holiday-bike-giveaway/74722165"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the MD Anderson summary"
     url: "https://www.mdanderson.org/newsroom/targeted-therapy-provides-durable-benefit-for-patients-with-her2.h00-159860868.html"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

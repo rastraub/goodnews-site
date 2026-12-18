@@ -25,8 +25,6 @@ howToHelp:
   - label: "Read the 9&10 News story"
     url: "https://www.9and10news.com/2026/12/16/students-surprise-longtime-bus-greeter-neita-blackmer-with-christmas-gifts/"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

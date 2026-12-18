@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WLOS story"
     url: "https://wlos.com/news/local/blind-henderson-county-man-greg-capps-spreads-holiday-cheer-handmade-scarves-sugarloaf-elementary-school-christmas-kindness-feel-good-story"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

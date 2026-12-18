@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read The Trek story"
     url: "https://thetrek.co/mountains-to-sea-trail-fully-reopens-2-years-and-tens-of-thousands-of-volunteer-hours-after-hurricane-helene/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true
