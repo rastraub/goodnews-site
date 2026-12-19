@@ -14,6 +14,7 @@ import { ON_THIS_DAY_TODAY_PATH } from "@/lib/on-this-day";
 import { latestQuiz } from "@/lib/quiz";
 import { TABLE_TALK_PATH } from "@/lib/table-talk";
 import { THANKS_PATH } from "@/lib/thanks";
+import { HUNDRED_GOOD_THINGS_PATH } from "@/lib/hundred-good-things";
 import { VETERANS_DAY_PATH } from "@/lib/veterans-day";
 import { WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
 import { newsBreakBanner, siteConfig, socialLinks } from "@/site.config";
@@ -86,6 +87,7 @@ export function Footer() {
 
               <li><Link href={CAREGIVERS_PATH}>For caregivers</Link></li>
               <li><Link href="/classroom">Good News Friday</Link></li>
+              <li><Link href={HUNDRED_GOOD_THINGS_PATH}>100 good things</Link></li>
               <li><Link href={COACHES_INDEX_PATH}>For coaches</Link></li>
 
               <li><Link href={FAITH_INDEX_PATH}>Faith community bulletins</Link></li>
