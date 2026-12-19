@@ -66,6 +66,7 @@ import { VETERANS_DAY_PATH } from "./veterans-day";
 import { listWebStories, renderWebStoryDocument } from "./web-stories";
 import { weeksToPrerender } from "./weeks";
 import { WORLD_KINDNESS_PATH } from "./world-kindness-day";
+import { SOLSTICE_PATH, SOLSTICE_YEAR } from "./solstice";
 import { newsBreakBanner, siteConfig } from "@/site.config";
 
 const NEWS_WINDOW_HOURS = 48;
@@ -417,6 +418,15 @@ function buildRoutes(): RouteSpec[] {
     { path: "/search", kind: "search", expect: "noindex", file: "app/(site)/search/page.tsx" },
     { path: "/local", kind: "local", expect: "index", file: "app/(site)/local/page.tsx", schema: "listing", sourceFile: "app/(site)/local/page.tsx" },
     { path: "/world", kind: "world", expect: "index", file: "app/(site)/world/page.tsx", schema: "listing", sourceFile: "app/(site)/world/page.tsx" },
+    {
+      path: SOLSTICE_PATH,
+      kind: "solstice",
+      expect: "index",
+      file: "app/(site)/solstice/[year]/page.tsx",
+      params: { year: String(SOLSTICE_YEAR) },
+      schema: "listing",
+      sourceFile: "app/(site)/solstice/[year]/page.tsx",
+    },
     { path: "/topics", kind: "topics", expect: "index", file: "app/(site)/topics/page.tsx", schema: "listing", sourceFile: "app/(site)/topics/page.tsx" },
     { path: "/stories", kind: "stories", expect: "index", file: "app/(site)/stories/page.tsx", schema: "listing", sourceFile: "app/(site)/stories/browse.tsx" },
     { path: "/heroes", kind: "heroes", expect: "index", file: "app/(site)/heroes/page.tsx", searchParams: {}, schema: "listing", sourceFile: "app/(site)/heroes/page.tsx" },
@@ -957,6 +967,7 @@ function redirectSources(): Map<string, string> {
     const target = `/country/${country.slug}`;
     if (source !== target) redirects.set(source, target);
   }
+  redirects.set("/solstice", SOLSTICE_PATH);
   return redirects;
 }
 
