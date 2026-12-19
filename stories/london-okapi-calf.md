@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.zsl.org/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "London Zoo said a baby okapi named Tai was born on December 11, 2026. His mother is Oni. Okapis are pregnant for more than 14 months, longer than a person. Tai stood up within minutes and took a few wobbly steps. He is the first okapi born at the zoo since 2020. Okapis live in the forests of the Democratic Republic of Congo and are listed as endangered, which means they are at a high risk of disappearing in the wild. Zoos keep a breeding programme so the animals in human care stay healthy and varied. One calf is not a count of wild okapis."
 kidQuestions:
