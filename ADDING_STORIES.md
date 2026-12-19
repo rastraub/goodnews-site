@@ -589,6 +589,28 @@ On a local dev server, add `?asOf=2026-12-10` to preview that Denver date. Produ
 
 The page is in the sitemap. A production deploy pings the open doors through IndexNow. `/kids`, the Kindness Challenge, and the Good News Calendar link here. Giving Tuesday and International Volunteer Day on the calendar link here too. The homepage line shows from November 30 through December 24, 2026, and then comes down. The doors stay up after that.
 
+## Black History Month 2027
+
+`/black-history-month/2027` is titled "Building Up Communities: Good News for Black History Month 2027." Black History Month runs February 1 through February 28, 2027. The page can be read any day. Before February 1, if fewer than eight places have a story, the introduction says a fuller page is coming February 1. The homepage callout shows from January 25 through February 28, 2027, America/Denver, and it sits beside any other seasonal banner. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+Stories come from the archive and must be dated 2026 or later. A story is included only when its own title, deck, body, or classroom text names a Black community, a Black-led group, or Black history. A surname, a place such as Black Hills, or a color does not qualify. When the wording is not clear, leave the story off. The page does not guess anyone's race, and it does not add claims the linked story does not make.
+
+The state section shows at most two stories for a state, grouped by state, and it counts how many places are covered. Washington, D.C. counts as one place. Empty states stay off the page. `npm run black-history-month-gaps` lists them for the daily run. History Made Here is a short list of landmarks, museums, preservation, and anniversaries. It is hidden when the archive has none. The classroom block uses the existing kid filter and prints one page for grades 3 to 8, with one discussion question from each story. It does not collect a student's name or email.
+
+Editor overrides live in `data/black-history-month-2027-pins.json`.
+
+```json
+{
+  "exclude": [],
+  "pins": { "NC": "gastonia-turkey-giveaway" },
+  "history": []
+}
+```
+
+`exclude` drops a slug. `pins` replaces the automatic stories for that USPS code, including `DC`, with one or two slugs. `history` pins stories to the front of History Made Here. A pin has to be published, dated 2026 or later, and has to clear the same wording rule. A bad pin fails `npm run validate-stories` and the build. The card says "Pinned" when a pin is in use.
+
+The page is in the sitemap. A production deploy pings it through IndexNow. `/kids`, `/classroom`, and the Good News Calendar link here.
+
 ## Good News Year in Review
 
 `/year-in-review` lists editions. `/year-in-review/2026` is the 2026 roundup. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.

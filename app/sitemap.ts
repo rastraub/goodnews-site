@@ -50,6 +50,7 @@ import { TABLE_TALK_PATH, tableTalkDeck } from "@/lib/table-talk";
 import { THANKS_PATH, thanksBoard } from "@/lib/thanks";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
 import { calendarSitemapEntries } from "@/lib/good-news-calendar";
+import { BLACK_HISTORY_MONTH_PATH, getBlackHistoryMonthHub } from "@/lib/black-history-month";
 import { getVeteransDayHub, VETERANS_DAY_PATH } from "@/lib/veterans-day";
 import { getWorldKindnessDayHub, WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
 import { loadSpanishEditions } from "@/lib/spanish-editions";
@@ -165,6 +166,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return latest;
   }, undefined);
   const veterans = getVeteransDayHub();
+  const blackHistoryMonth = getBlackHistoryMonthHub();
   const kindnessDay = getWorldKindnessDayHub();
   const responders = getFirstRespondersDayHub();
   const neighborMonths = ballotMonths();
@@ -237,6 +239,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: absoluteUrl(FIRST_RESPONDERS_DAY_PATH),
       lastModified: responders.latest ?? siteLatest,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    },
+    {
+      url: absoluteUrl(BLACK_HISTORY_MONTH_PATH),
+      lastModified: blackHistoryMonth.latest ?? siteLatest,
       changeFrequency: "weekly" as const,
       priority: 0.7,
     },
