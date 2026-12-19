@@ -14,6 +14,7 @@ import {
   whereInTheWorld,
   type ClassroomPack,
 } from "./classroom-pack";
+import { PEN_PALS_DESCRIPTION, PEN_PALS_PATH } from "./pen-pals";
 import { EXPLAINER_INDEX_DESCRIPTION, EXPLAINER_INDEX_PATH, explainerPath, getPublishedExplainers } from "./explainers";
 import { currentHelp } from "./follow-ups";
 import { HELP_KIND_LABEL } from "./help";
@@ -158,6 +159,7 @@ function classroomLines(): string[] {
       "/kids/print",
       "A printable good-news story for teachers, with a short summary and discussion questions.",
     ),
+    item("Good News Pen Pals", PEN_PALS_PATH, PEN_PALS_DESCRIPTION),
     item(
       "Good News Morning Announcements",
       MORNING_ANNOUNCEMENTS_PATH,
