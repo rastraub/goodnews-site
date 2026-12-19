@@ -8026,6 +8026,8 @@ async function main() {
   assertTeenHub();
   assertBreakPack();
   await assertGoodNeighbor();
+  const { assertReadersChoice } = await import("../lib/readers-choice-check");
+  await assertReadersChoice();
   const published = stories.filter((story) => !story.draft);
   const images = feedImageReport(published.map((story) => story.image));
   console.log(`Validated ${published.length} stories. Feed images: ${images.large} large JPEGs, ${images.fallback} WebP fallbacks.`);

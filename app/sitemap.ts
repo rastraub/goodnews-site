@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { CATEGORIES } from "@/lib/categories";
 import { ballotMonths, getBallot } from "@/lib/good-neighbor-data";
 import { editionMonth } from "@/lib/good-neighbor";
+import { READERS_CHOICE_PATH, readersChoicePhaseOn } from "@/lib/readers-choice";
 import { kidPlaces } from "@/lib/kids";
 import { ADVENT_PATH, adventIndexablePaths, getAdventCalendar } from "@/lib/advent";
 import { GIVING_TUESDAY_PATH, getGivingGuide } from "@/lib/giving-tuesday";
@@ -285,6 +286,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "monthly" as const,
         priority: 0.5,
       })),
+    ...(readersChoicePhaseOn() === "hidden"
+      ? []
+      : [
+          {
+            url: absoluteUrl(READERS_CHOICE_PATH),
+            lastModified: siteLatest,
+            changeFrequency: "daily" as const,
+            priority: 0.7,
+          },
+        ]),
     {
       url: absoluteUrl("/week"),
       lastModified: newestWeek?.latest ?? siteLatest,
