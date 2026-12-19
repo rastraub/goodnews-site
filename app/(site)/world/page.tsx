@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
+import { LunarNewYearBanner } from "@/components/lunar-new-year-banner";
 import { StoryGrid } from "@/components/story-grid";
 import { COUNTRIES, REGIONS, countriesInRegion } from "@/lib/countries";
 import { STORY_PAGE_SIZE } from "@/lib/paging";
@@ -23,7 +24,9 @@ export default function WorldPage() {
   const counts = new Map(countryCounts().map((item) => [item.code, item.count]));
 
   return (
-    <div className="page-block">
+    <>
+      <LunarNewYearBanner />
+      <div className="page-block">
       <JsonLd
         data={listingJsonLd({
           name: TITLE,
@@ -51,6 +54,7 @@ export default function WorldPage() {
         </p>
         <p className="link-pills">
           <Link href="/world/rss.xml">World RSS</Link>
+          <Link href="/lunar-new-year/2027">Year of the Goat</Link>
           <Link href="/local">Good news from the states</Link>
           <Link href="/stories">All stories</Link>
         </p>
@@ -106,5 +110,6 @@ export default function WorldPage() {
         ))}
       </div>
     </div>
+    </>
   );
 }
