@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Hematology Advisor report"
     url: "https://www.hematologyadvisor.com/news/fda-approves-talquetamab-tgvs-combinations-relapsed-refractory-multiple-myeloma/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Los Alamos Reporter story"
     url: "https://losalamosreporter.com/2026/12/17/state-grant-of-37-million-secures-armendaris-ranch-as-new-mexicos-largest-wildlife-management-area/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

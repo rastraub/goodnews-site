@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read the Good News Network story"
     url: "https://www.goodnewsnetwork.org/105-year-old-winter-wonderland-prom-germantown/"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

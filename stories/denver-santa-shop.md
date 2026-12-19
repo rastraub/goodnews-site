@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Fox News story"
     url: "https://www.foxnews.com/family/denver-santa-claus-shop-christmas-toy-demand"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

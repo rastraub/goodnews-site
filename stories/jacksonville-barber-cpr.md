@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the News4JAX story"
     url: "https://www.news4jax.com/news/local/2026/12/17/i-was-out-barbers-cpr-saves-firefighters-life-mid-haircut-at-north-jacksonville-barbershop/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true
