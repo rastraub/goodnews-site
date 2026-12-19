@@ -13,6 +13,7 @@
 import fs from "fs";
 import path from "path";
 import { z } from "zod";
+import { requireSeasonalHub } from "@/data/seasonal-hubs";
 import { getCountry } from "./countries";
 import { placeLabel } from "./present";
 import { getPublishedStories, type Story } from "./stories";
@@ -26,8 +27,15 @@ export const TABLE_TALK_MIN = 20;
 
 export const TABLE_TALK_MAX = 30;
 
-/** Eligible every year, America/Denver. Giving Tuesday still leads on overlap. */
-export const TABLE_TALK_BANNER_WINDOW = { start: "11-16", end: "11-27", timeZone: "America/Denver" } as const;
+/** Eligible every year, America/Denver. Giving Tuesday still leads on overlap. Dates live in the seasonal hub registry. */
+const tableTalkCallout = requireSeasonalHub("table-talk").callout;
+if (!tableTalkCallout) throw new Error("The Table Talk hub is missing its callout window.");
+
+export const TABLE_TALK_BANNER_WINDOW = {
+  start: tableTalkCallout.start,
+  end: tableTalkCallout.end,
+  timeZone: tableTalkCallout.timeZone ?? "America/Denver",
+} as const;
 
 export const TABLE_TALK_SHARE =
   "Good News Table Talk: printable cards from real good-news stories, for a Thanksgiving table or a classroom. Pass one card and ask the question.";
