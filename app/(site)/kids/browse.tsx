@@ -23,6 +23,7 @@ import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
 
 import { ADVENT_PATH } from "@/lib/advent";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
+import { BEDTIME_PATH } from "@/lib/bedtime";
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
 
@@ -83,6 +84,7 @@ export function KidsBrowse({ page }: { page: number }) {
         </p>
         <p className="link-pills">
           <Link href="/kids/print">Print the story of the day</Link>
+          <Link href={BEDTIME_PATH}>Tonight&apos;s Good News</Link>
           <Link href={LARGE_PRINT_PATH}>Large-print edition</Link>
           <Link href="/classroom">Good News Friday packs</Link>
           <Link href="/teens">Good News for Teens</Link>

@@ -55,6 +55,7 @@ import { getWorldKindnessDayHub, WORLD_KINDNESS_PATH } from "@/lib/world-kindnes
 import { loadSpanishEditions } from "@/lib/spanish-editions";
 import { LIBRARIES_PATH } from "@/lib/libraries";
 import { digestsToPrerender, WORKPLACE_PATH } from "@/lib/workplace";
+import { BEDTIME_PATH, indexableBedtimeNights } from "@/lib/bedtime";
 import { mountainDay, weeksToPrerender } from "@/lib/weeks";
 import { listWebStories } from "@/lib/web-stories";
 import { PRESS_PATH } from "@/lib/press";
@@ -577,6 +578,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: briefing.date === mountainDay() ? 0.6 : 0.5,
     })),
     ...largePrintSitemapEntries(stories, siteLatest),
+    ...bedtimeSitemapEntries(),
     ...indexableHubs(hubs).map((hub) => ({
       url: absoluteUrl(hub.path),
       lastModified: hub.latest,
@@ -655,6 +657,24 @@ function starterSitemapEntries(siteLatest: string | undefined): MetadataRoute.Si
         changeFrequency: (week.inProgress ? "daily" : "weekly") as "daily" | "weekly",
         priority: week.inProgress ? 0.7 : 0.6,
       })),
+  ];
+}
+
+function bedtimeSitemapEntries(): MetadataRoute.Sitemap {
+  const today = mountainDay();
+  return [
+    {
+      url: absoluteUrl(BEDTIME_PATH),
+      lastModified: today,
+      changeFrequency: "daily",
+      priority: 0.6,
+    },
+    ...indexableBedtimeNights().map((night) => ({
+      url: absoluteUrl(night.path),
+      lastModified: night.date,
+      changeFrequency: (night.date === today ? "daily" : "weekly") as "daily" | "weekly",
+      priority: night.date === today ? 0.6 : 0.5,
+    })),
   ];
 }
 
