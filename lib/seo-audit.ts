@@ -65,6 +65,7 @@ import { THANKS_PATH } from "./thanks";
 import { VETERANS_DAY_PATH } from "./veterans-day";
 import { listWebStories, renderWebStoryDocument } from "./web-stories";
 import { weeksToPrerender } from "./weeks";
+import { VALENTINES_PATH, VALENTINES_PRINT_PATH } from "./valentines-2027";
 import { WORLD_KINDNESS_PATH } from "./world-kindness-day";
 import { newsBreakBanner, siteConfig } from "@/site.config";
 
@@ -443,6 +444,8 @@ function buildRoutes(): RouteSpec[] {
     { path: GIVING_TUESDAY_PATH, kind: "giving-tuesday", expect: "index", file: "app/(site)/giving-tuesday/page.tsx", schema: "listing", sourceFile: "app/(site)/giving-tuesday/page.tsx" },
     { path: VETERANS_DAY_PATH, kind: "veterans", expect: "index", file: "app/(site)/veterans-day/page.tsx", schema: "listing", sourceFile: "app/(site)/veterans-day/page.tsx" },
     { path: WORLD_KINDNESS_PATH, kind: "world-kindness", expect: "index", file: "app/(site)/world-kindness-day/page.tsx", schema: "entity", sourceFile: "app/(site)/world-kindness-day/page.tsx" },
+    { path: VALENTINES_PATH, kind: "valentines", expect: "index", file: "app/(site)/valentines/2027/page.tsx", schema: "entity", sourceFile: "app/(site)/valentines/2027/page.tsx" },
+    { path: VALENTINES_PRINT_PATH, kind: "valentines-print", expect: "index", file: "app/(site)/valentines/2027/print/page.tsx", schema: "entity", sourceFile: "app/(site)/valentines/2027/print/page.tsx" },
     { path: FIRST_RESPONDERS_DAY_PATH, kind: "responders", expect: "index", file: "app/(site)/first-responders-day/page.tsx", schema: "listing", sourceFile: "app/(site)/first-responders-day/page.tsx" },
     { path: THANKS_PATH, kind: "thanks", expect: "index", file: "app/(site)/50-states-of-thanks/page.tsx", schema: "listing", sourceFile: "app/(site)/50-states-of-thanks/page.tsx" },
     { path: TABLE_TALK_PATH, kind: "table-talk", expect: "index", file: "app/(site)/table-talk/page.tsx", schema: "listing", sourceFile: "app/(site)/table-talk/page.tsx" },
@@ -1264,6 +1267,8 @@ function contentEdges(link: (from: string, href: string) => void) {
     CLASSROOM_INDEX_PATH,
     AMBASSADORS_PATH,
     WORLD_KINDNESS_PATH,
+    VALENTINES_PATH,
+    VALENTINES_PRINT_PATH,
     VETERANS_DAY_PATH,
     FIRST_RESPONDERS_DAY_PATH,
     "/rss.xml",
