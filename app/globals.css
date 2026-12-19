@@ -1555,3 +1555,24 @@ img.signature-badge{width:180px;height:40px;object-fit:contain;background:transp
   .yir-class-story{break-inside:avoid;page-break-inside:avoid}
   .yir-class-story h3,.yir-print h2{color:#000}
 }
+.card[id^="rak-"]{scroll-margin-top:24px}
+.kindness-checklist{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-top:28px;max-width:720px}
+.kindness-checklist h2{font-family:var(--font-serif);font-size:32px;margin:0 0 8px;font-weight:600}
+.kindness-checklist p,.kindness-checklist li{line-height:1.55}
+.kindness-checklist .plan-choices{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:8px}
+.kindness-checklist .plan-box{display:inline-block;width:0.9em;height:0.9em;border:1.5px solid var(--ink);margin-right:8px;vertical-align:-0.1em}
+.gn-kid ol{margin:8px 0 0 18px;display:grid;gap:6px}
+.gn-kid li{line-height:1.45}
+@media print {
+  body.print-kindness-checklist *{visibility:hidden}
+  body.print-kindness-checklist .kindness-checklist,
+  body.print-kindness-checklist .kindness-checklist *{visibility:visible}
+  body.print-kindness-checklist .kindness-checklist{position:absolute;left:0;top:0;width:100%;max-width:none;border:0;margin:0;padding:0;background:#fff;color:#000}
+  body.print-kindness-checklist .kindness-checklist .no-print,
+  body.print-kindness-checklist .kindness-checklist .no-print *{visibility:hidden !important;display:none !important}
+  .kindness-checklist,.kindness-checklist p,.kindness-checklist li,.kindness-checklist h2{color:#000 !important}
+  .kindness-checklist h2{font-size:18pt}
+  .kindness-checklist p,.kindness-checklist li{font-size:11pt;line-height:1.35}
+  .kindness-checklist .plan-box{border:1pt solid #000}
+  .kindness-checklist{break-inside:avoid;page-break-inside:avoid}
+}

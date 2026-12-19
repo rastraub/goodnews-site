@@ -15,6 +15,7 @@ import { KindnessPromo } from "@/components/kindness-promo";
 import { OnThisDayPromo } from "@/components/on-this-day-promo";
 import { TableTalkBanner } from "@/components/table-talk-banner";
 import { ThanksBanner } from "@/components/thanks-banner";
+import { RakDayBanner } from "@/components/rak-day-banner";
 import { VeteransDayBanner } from "@/components/veterans-day-banner";
 import { ComingUp } from "@/components/coming-up";
 import { WorldKindnessDayBanner } from "@/components/world-kindness-day-banner";
@@ -80,6 +81,7 @@ export default function HomePage() {
       <TableTalkBanner />
       <GivingTuesdayBanner />
       <VeteransDayBanner />
+      <RakDayBanner />
       <WorldKindnessDayBanner />
       <FirstRespondersDayBanner />
       <AdventBanner />

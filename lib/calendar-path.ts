@@ -14,6 +14,7 @@ export const CALENDAR_HUBS = {
   thanks: { path: "/50-states-of-thanks", label: "50 States of Thanks" },
   "table-talk": { path: "/table-talk", label: "Good News Table Talk" },
   kindness: { path: "/kindness-challenge", label: "Kindness Challenge" },
+  rak: { path: "/kindness", label: "Random Acts of Kindness Day" },
   "world-kindness": { path: "/world-kindness-day", label: "World Kindness Day stories" },
   responders: { path: "/first-responders-day", label: "First Responders Day stories" },
   neighbor: { path: "/good-neighbor", label: "Good Neighbor vote" },
