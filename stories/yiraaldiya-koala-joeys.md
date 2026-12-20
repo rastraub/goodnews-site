@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.koalaconservationaustralia.org.au/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "Discover Wildlife reported on December 19, 2026, that five young koalas were released into Yiraaldiya National Park in western Sydney, Australia. They were born in a breeding program run by Koala Conservation Australia and raised at Guulabaa, Place of Koala, in a state forest in New South Wales. The park was chosen because it is free of feral predators and of a disease called chlamydia. One of the five is Hope, the first joey born in the program. Koalas in eastern Australia are listed as endangered. This release is five animals in one park, not a count of koalas across the country."
 kidQuestions:
