@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WANE story"
     url: "https://www.wane.com/news/lost-dog-makes-it-home-just-in-time-for-christmas/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

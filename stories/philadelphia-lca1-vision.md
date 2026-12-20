@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read the Penn Medicine report"
     url: "https://www.pennmedicine.org/news/vision-remains-100x-better-three-years-after-gene-therapy"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

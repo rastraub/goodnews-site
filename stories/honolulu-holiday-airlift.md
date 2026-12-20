@@ -26,7 +26,6 @@ howToHelp:
   - label: "Read the Hawaii News Now story"
     url: "https://www.hawaiinewsnow.com/2026/12/17/holiday-airlift-brings-gifts-meals-animal-supplies-kauai-neighbor-islands/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

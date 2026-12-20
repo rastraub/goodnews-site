@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the WOWT story"
     url: "https://www.wowt.com/2026/12/18/omaha-area-volunteers-help-chicago-man-find-lost-dog/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

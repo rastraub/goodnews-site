@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WNYT story"
     url: "https://wnyt.com/top-stories/glenville-rescuers-honored-for-pulling-driver-from-burning-car/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true
