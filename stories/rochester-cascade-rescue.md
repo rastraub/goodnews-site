@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the KTTC story"
     url: "https://www.kttc.com/2026/12/20/rochester-firefighters-pull-person-freezing-water-cascade-lake/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

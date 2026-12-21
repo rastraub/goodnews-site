@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Virginian-Pilot story"
     url: "https://www.pilotonline.com/2026/12/19/raccoon-rescued-obx-bridge/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

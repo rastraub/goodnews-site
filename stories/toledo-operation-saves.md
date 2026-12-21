@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the 13abc story"
     url: "https://www.13abc.com/2026/12/19/nearly-200-animals-safe-after-electrical-fire-operation-saves/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

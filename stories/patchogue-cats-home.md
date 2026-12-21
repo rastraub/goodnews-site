@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the ABC7 story"
     url: "https://abc7ny.com/post/long-island-veteran-reunited-beloved-cats-new-home-christmas/20176048/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true
