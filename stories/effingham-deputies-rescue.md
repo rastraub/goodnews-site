@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WPDE story"
     url: "https://wpde.com/news/local/florence-county-deputies-honored-for-rescuing-woman-from-burning-home"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

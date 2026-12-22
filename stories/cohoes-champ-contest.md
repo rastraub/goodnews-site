@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Hoodline story"
     url: "https://hoodline.com/2026/12/three-legged-cohoes-rescue-dog-champ-crowned-world-s-cutest-wins-1-000-donation-for-pet-rescue/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

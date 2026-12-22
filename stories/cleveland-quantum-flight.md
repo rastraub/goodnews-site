@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Defense Post story"
     url: "https://thedefensepost.com/2026/12/19/nasa-links-plane-and-ground-with-single-light-particles-in-us-quantum-first/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

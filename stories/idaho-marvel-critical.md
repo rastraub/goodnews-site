@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Department of Energy article"
     url: "https://www.energy.gov/ne/articles/does-marvel-microreactor-achieves-criticality-idaho-national-laboratory"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

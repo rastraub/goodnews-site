@@ -23,8 +23,6 @@ howToHelp:
   - label: "Read the MedicalXpress report"
     url: "https://medicalxpress.com/news/2026-12-phase-trial-unrelated-donor-transplants.html"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true
