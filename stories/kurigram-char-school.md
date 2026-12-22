@@ -26,7 +26,6 @@ howToHelp:
     url: "https://www.unicef.org/bangladesh/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "Daily Sun reported on December 20, 2026, that children on Kalir Alga, a remote island in the Brahmaputra River in Kurigram, Bangladesh, now have a school of their own. More than 300 children in the area had no formal school. The new Kalir Alga Bashundhara Shuvosangho School has enrolled 40 children in pre-primary and Class One. Two teachers went door to door to find eligible children. Reaching the char from Kurigram town takes a road trip, a walk or cart ride, and about an hour by boat. Class One student Taiba Sultana said she was happy because she could not study before."
 kidQuestions:
