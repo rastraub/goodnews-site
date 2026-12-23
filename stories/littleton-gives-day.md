@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the Littleton Independent story"
     url: "https://www.littletonindependent.net/news/colorado-gives-day-raises-funding-for-nonprofits-across-the-state/article_417e5744-01ac-4ce4-aa50-009bac81970c.html"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

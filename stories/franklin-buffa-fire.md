@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the WSMV story"
     url: "https://www.wsmv.com/2026/12/21/off-duty-police-sergeant-saves-tennessee-home-that-was-minutes-away-going-up-flames/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

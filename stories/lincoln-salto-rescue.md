@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Arkansas Democrat-Gazette story"
     url: "https://www.arkansasonline.com/news/2026/dec/20/lincoln-family-recognized-rescue-trapped-driver/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

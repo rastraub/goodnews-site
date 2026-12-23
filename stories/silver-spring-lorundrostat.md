@@ -23,8 +23,6 @@ howToHelp:
   - label: "Read the MedPage Today report"
     url: "https://www.medpagetoday.com/cardiology/hypertension/124374"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the ClickOnDetroit story"
     url: "https://www.clickondetroit.com/news/local/2026/12/21/watch-4-rescued-bald-eagles-return-to-the-wild-near-michigan-power-plant/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true
