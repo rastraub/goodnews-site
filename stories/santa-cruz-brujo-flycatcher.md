@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.darwinfoundation.org/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "Mongabay reported on December 21, 2026, that a small bird called the brujo flycatcher had its best breeding season on Santa Cruz Island in the Galápagos. Scientists counted 57 fledglings in 2026. In 2016, experts estimated about 30 of these birds on the whole island. Now there are nearly 100. The birds live in a small patch of restored forest, about 19 hectares. An invasive fly can kill chicks, so researchers leave treated nesting material that the birds carry into their nests. The news is this season's count. The birds still need that forest to stay protected."
 kidQuestions:
