@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the News4JAX story"
     url: "https://www.news4jax.com/news/local/2026/12/23/the-adrenaline-took-over-four-co-workers-pull-man-from-sinking-car-near-i-95/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

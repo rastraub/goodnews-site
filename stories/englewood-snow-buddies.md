@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the CBS Colorado story"
     url: "https://www.cbsnews.com/colorado/news/colorado-volunteer-group-helps-neighbors-snow-buddies-program/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

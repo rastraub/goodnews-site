@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the JPL announcement"
     url: "https://www.jpl.nasa.gov/news/nasas-roman-coronagraph-achieves-key-goal/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

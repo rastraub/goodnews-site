@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the FDA announcement"
     url: "https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-anitocabtagene-autoleucel-relapsed-or-refractory-multiple-myeloma"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

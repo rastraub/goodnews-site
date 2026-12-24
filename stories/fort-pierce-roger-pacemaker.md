@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read the CBS Miami report"
     url: "https://www.cbsnews.com/miami/news/florida-chimpanzee-becomes-the-first-to-receive-a-lifesaving-pacemaker/"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true
