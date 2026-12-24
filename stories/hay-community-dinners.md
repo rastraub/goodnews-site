@@ -26,7 +26,6 @@ howToHelp:
     url: "https://www.abc.net.au/riverina"
     kind: learn
 featured: false
-worldPick: true
 cheers: 0
 draft: false
 editorApproved: true
