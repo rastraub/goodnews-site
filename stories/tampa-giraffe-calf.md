@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Axios Tampa Bay story"
     url: "https://www.axios.com/local/tampa-bay/2026/12/22/zoo-tampa-lowry-park-baby-giraffe"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

@@ -23,8 +23,7 @@ howToHelp:
   - label: "Read about the Curiosity mission"
     url: "https://www.jpl.nasa.gov/news/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/"
     kind: learn
-featured: true
-top5: 1
+featured: false
 cheers: 0
 draft: false
 editorApproved: true

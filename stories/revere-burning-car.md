@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Mass Daily News report"
     url: "https://www.massdailynews.com/2026/12/22/revere-police-officers-rescue-driver-burning-car-crash"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

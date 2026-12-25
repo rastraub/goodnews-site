@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the Wyo4News report"
     url: "https://wyo4news.com/news/mission-accomplished-book-drive-delivers-21000-in-christmas-books-to-every-wyoming-foster-child/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

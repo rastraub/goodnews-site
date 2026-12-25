@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Fierce Pharma report"
     url: "https://www.fiercepharma.com/pharma/viatris-pacira-buyout-delivers-fda-nod-non-opioid-pain-med-tipped-500m-peak"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true
