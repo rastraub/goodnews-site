@@ -1,4 +1,5 @@
 import { getCategory } from "../lib/categories";
+import { NEW_YEAR_PATH } from "../lib/new-year";
 import { goodNeighborPath } from "../lib/good-neighbor";
 import { ballotMonths } from "../lib/good-neighbor-data";
 import { getCountry } from "../lib/countries";
@@ -69,6 +70,7 @@ async function main() {
       if (yearInReviewIndexable(edition.year)) urls.add(`${siteConfig.url}${yearInReviewPath(edition.year)}`);
     }
   }
+  urls.add(`${siteConfig.url}${NEW_YEAR_PATH}`);
   for (const path of explainerPaths()) urls.add(`${siteConfig.url}${path}`);
   for (const week of weeksToPrerender()) urls.add(`${siteConfig.url}${week.path}`);
   for (const digest of digestsToPrerender()) urls.add(`${siteConfig.url}${digest.path}`);
