@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the CBS Colorado report"
     url: "https://www.cbsnews.com/colorado/news/veterans-volunteers-holiday-free-rides-active-duty-denver-international-airport/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

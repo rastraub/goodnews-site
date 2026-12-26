@@ -25,8 +25,6 @@ howToHelp:
   - label: "Read the KDVR report"
     url: "https://kdvr.com/news/local/colorado-parks-and-wildlife-relocate-dozens-of-cutthroat-trout-from-streams/"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

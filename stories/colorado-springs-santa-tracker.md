@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the KRDO report"
     url: "https://krdo.com/news/top-stories/2026/12/24/santa-tracker-operation-underway-for-71st-year-at-peterson-sfb-in-colorado-springs/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

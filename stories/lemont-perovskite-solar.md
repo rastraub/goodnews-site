@@ -23,7 +23,6 @@ howToHelp:
   - label: "Read the Argonne report"
     url: "https://www.anl.gov/cnm/article/a-new-path-to-defectfree-perovskite-solar-cells"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

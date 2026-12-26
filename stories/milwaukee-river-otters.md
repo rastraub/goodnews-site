@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the WISN report"
     url: "https://www.wisn.com/article/the-river-otter-had-a-remarkable-2026-a-comeback-tale-of-american-conservation/74746522"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true
