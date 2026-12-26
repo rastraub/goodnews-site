@@ -75,6 +75,10 @@ Story pages and classroom pages can read aloud in the browser, using the device'
 
 `/year-in-review/2026` is the year-end roundup. It can be read now and stays out of search until December 15, 2026 (America/Denver). Editor pins live in `data/year-in-review-2026.json`. See [ADDING_STORIES.md](ADDING_STORIES.md).
 
+## Black History Month 2027
+
+`/black-history-month/2027` collects archive stories for February 1 through February 28, 2027. A story is included only when its own text names a Black community, a Black-led group, or Black history. Editor pins live in `data/black-history-month-2027-pins.json`. The homepage callout runs January 25 through February 28, 2027, America/Denver. See [ADDING_STORIES.md](ADDING_STORIES.md).
+
 ## Good news on this day
 
 `/on-this-day` is a calendar of evergreen pages, one for every month and day, including February 29. `/on-this-day/october-25` pairs verified historical milestones with archive stories published on that date. `/on-this-day/today` opens the page for the current date in America/Denver. Milestones live in `data/on-this-day.json`. See [ADDING_STORIES.md](ADDING_STORIES.md) for the citation rule. A day with no milestone still renders.

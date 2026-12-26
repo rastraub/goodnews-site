@@ -23,6 +23,7 @@ import { HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
 import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
 
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
+import { BLACK_HISTORY_MONTH_PATH } from "@/lib/black-history-month";
 import { siteConfig } from "@/site.config";
 
 export const dynamic = "force-static";
@@ -83,6 +84,7 @@ export default function ClassroomIndexPage() {
 
           <Link href={COACHES_INDEX_PATH}>For coaches</Link>
           <Link href="/kids/print">Story of the day</Link>
+          <Link href={BLACK_HISTORY_MONTH_PATH}>Black History Month</Link>
           <Link href={KUDOS_PATH}>Good News Kudos cards</Link>
 
           <Link href={FAITH_INDEX_PATH}>Faith community bulletins</Link>

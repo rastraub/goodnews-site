@@ -22,6 +22,7 @@ import { HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
 import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
 
 import { ADVENT_PATH } from "@/lib/advent";
+import { BLACK_HISTORY_MONTH_PATH } from "@/lib/black-history-month";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
@@ -101,6 +102,7 @@ export function KidsBrowse({ page }: { page: number }) {
           <Link href="/on-this-day/today">Good news on this day</Link>
           <Link href={CALENDAR_PATH}>Good News Calendar</Link>
           <Link href={ADVENT_PATH}>Advent of Good News</Link>
+          <Link href={BLACK_HISTORY_MONTH_PATH}>Black History Month</Link>
           <Link href="/morning-announcements">Morning announcements</Link>
           <a href="#teachers">Teacher email</a>
         </p>
