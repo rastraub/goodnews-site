@@ -21,6 +21,7 @@ import { AMBASSADOR_CERTIFICATE_PATH, AMBASSADORS_PATH, shoutoutsPath } from "./
 import { CATEGORIES } from "./categories";
 import { CALENDAR_ICS_PATH, CALENDAR_PATH } from "./calendar-path";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "./classroom-pack";
+import { PEN_PALS_PATH, PEN_PALS_TEMPLATE_PATH, sharedPenPalStories } from "./pen-pals";
 import { COUNTRIES } from "./countries";
 import { EXPLAINER_INDEX_PATH, explainerJsonLd, explainerPath, explainersForStory, getPublishedExplainers, storiesForExplainer } from "./explainers";
 import { storyFeedImage } from "./feed-image";
@@ -426,6 +427,8 @@ function buildRoutes(): RouteSpec[] {
     { path: "/week", kind: "week-index", expect: "index", file: "app/(site)/week/page.tsx", schema: "listing", sourceFile: "app/(site)/week/page.tsx" },
     { path: "/quiz", kind: "quiz-index", expect: "index", file: "app/(site)/quiz/page.tsx", schema: "entity", sourceFile: "app/(site)/quiz/page.tsx" },
     { path: CLASSROOM_INDEX_PATH, kind: "classroom-index", expect: "index", file: "app/(site)/classroom/page.tsx", schema: "entity", sourceFile: "app/(site)/classroom/page.tsx" },
+    { path: PEN_PALS_PATH, kind: "pen-pals", expect: "index", file: "app/(site)/classroom/pen-pals/page.tsx", schema: "entity", sourceFile: "app/(site)/classroom/pen-pals/page.tsx" },
+    { path: PEN_PALS_TEMPLATE_PATH, kind: "pen-pals-template", expect: "index", file: "app/(site)/classroom/pen-pals/template/page.tsx", schema: "entity", sourceFile: "app/(site)/classroom/pen-pals/template/page.tsx" },
     { path: EXPLAINER_INDEX_PATH, kind: "explainer-index", expect: "index", file: "app/(site)/explainers/page.tsx", schema: "entity", sourceFile: "app/(site)/explainers/page.tsx" },
     { path: ON_THIS_DAY_INDEX_PATH, kind: "on-this-day-index", expect: "index", file: "app/(site)/on-this-day/page.tsx", schema: "entity", sourceFile: "app/(site)/on-this-day/page.tsx" },
     { path: ON_THIS_DAY_TODAY_PATH, kind: "on-this-day-today", expect: "noindex", file: "app/(site)/on-this-day/today/page.tsx" },
@@ -1294,6 +1297,9 @@ function contentEdges(link: (from: string, href: string) => void) {
   for (const week of weeksToPrerender()) link("/week", week.path);
   for (const item of quizzesToPrerender()) link("/quiz", item.path);
   for (const pack of packsToPrerender()) link(CLASSROOM_INDEX_PATH, pack.path);
+  link(CLASSROOM_INDEX_PATH, PEN_PALS_PATH);
+  link(PEN_PALS_PATH, PEN_PALS_TEMPLATE_PATH);
+  for (const story of sharedPenPalStories().stories) link(PEN_PALS_PATH, `/story/${story.slug}`);
   link("/es", "/es/buenas-noticias");
   for (const edition of loadSpanishEditions()) link("/es/buenas-noticias", edition.path);
   for (const explainer of getPublishedExplainers()) link(EXPLAINER_INDEX_PATH, explainerPath(explainer.slug));
