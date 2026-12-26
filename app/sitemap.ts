@@ -27,6 +27,7 @@ import { BINGO_PATH, BREAK_INDEX_PATH, getBreakPack, listBreakEditions } from "@
 
 import { CAREGIVERS_PATH, editionsToPrerender } from "@/lib/caregivers";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "@/lib/classroom-pack";
+import { getHundredGoodThings, HUNDRED_GOOD_THINGS_PATH } from "@/lib/hundred-good-things";
 import { SERVICE_HOURS_PATH, TEENS_INDEX_PATH, teensToPrerender } from "@/lib/teens";
 
 import { COACHES_INDEX_PATH, coachPacksToPrerender } from "@/lib/coaches-pack";
@@ -379,6 +380,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: absoluteUrl(CLASSROOM_INDEX_PATH),
       lastModified: newestPack?.latest ?? siteLatest,
       changeFrequency: "daily" as const,
+      priority: 0.6,
+    },
+    {
+      url: absoluteUrl(HUNDRED_GOOD_THINGS_PATH),
+      lastModified: getHundredGoodThings().latest ?? siteLatest,
+      changeFrequency: "weekly" as const,
       priority: 0.6,
     },
     ...packs
