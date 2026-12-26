@@ -26,7 +26,6 @@ howToHelp:
     url: "https://omacha.org/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "Caracol Radio reported that a baby manatee named Mati was found alone in a shallow channel near Calamar, Colombia. Neighbors kept her in a canoe with water and followed advice from a wildlife group until help arrived. The navy and environmental teams then moved her to a care station in Lorica. She was 93 centimeters long and weighed 10.2 kilograms, and she was thirsty and thin. Manatee calves usually stay with their mothers for about two years. The next days of care matter most. This is one rescue, not a count of every manatee in the river."
 kidQuestions:
