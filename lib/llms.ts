@@ -30,6 +30,7 @@ import { TABLE_TALK_PATH, tableTalkDeck } from "./table-talk";
 import { addDays, mountainDay, weeksToPrerender } from "./weeks";
 import { FIRST_RESPONDERS_DAY_PATH, firstRespondersDescription, getFirstRespondersDayHub } from "./first-responders-day";
 import { WORLD_KINDNESS_DESCRIPTION, WORLD_KINDNESS_PATH } from "./world-kindness-day";
+import { TOP5_CARD_PATH } from "./top5-card";
 import { siteConfig } from "@/site.config";
 
 export const LLMS_PATH = "/llms.txt";
@@ -76,7 +77,14 @@ function markdownParagraphs(value: string): string {
 }
 
 function latestLines(): string[] {
-  const lines = [item("Today", "/", siteConfig.description)];
+  const lines = [
+    item("Today", "/", siteConfig.description),
+    item(
+      "Today's Top 5 in one image",
+      TOP5_CARD_PATH,
+      "A portrait image of today's five headlines, made to save or share in a group chat.",
+    ),
+  ];
   const week = weeksToPrerender().at(-1);
   if (week) {
     lines.push(
