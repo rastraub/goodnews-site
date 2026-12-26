@@ -461,6 +461,40 @@ The pinned story has to be published, has to qualify, and has to be filed in tha
 
 The page is in the sitemap. A production deploy pings it through IndexNow with the other static pages. The homepage banner is eligible from November 1 through November 12, using the same New York date as the edition line, and only after a build during that window. When another November banner is also eligible, the homepage shows one banner. The handoff is in the World Kindness Day section. The hub URL itself does not change.
 
+## MLK Day of Service hub
+
+`/mlk-day/2027` is the hub for Monday, January 18, 2027. `/mlk-day` redirects to the edition for the upcoming holiday. After that Monday, if the next year is not published yet, the redirect stays on the latest edition in the repo. The page can be read immediately. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+The state section is headed “2026 volunteers who showed up, by state.” A story qualifies when it is a published United States story dated in 2026, and it carries a service tag or the title and deck name the work. The tags are `volunteers`, `cleanups`, `food-banks`, `food-rescue`, `community-meals`, `school-lunch`, `community-garden`, `home-repairs`, and `neighbors`. The title and deck also qualify a story that names volunteering, a service project, a day of service, a cleanup, a food drive, mentoring, or neighbors helping neighbors. A mention only in the body does not count. Drafts stay off. A story that matches the news-break heavy-news filter stays off, and a pin cannot put it back.
+
+The state cards use the shared one-story picker in `lib/state-story-hub.ts`. Home state wins, then the service score, then the newest date. A state with no match shows an open card linking to `/submit`. The page also lists those states in a sentence above the map. One story can fill a state it lists in `alsoStates` when that state has nothing of its own. The card says where the story was filed.
+
+Editor lists live in `data/mlk-day-2027-pins.json`:
+
+```json
+{
+  "exclude": [],
+  "states": {},
+  "kids": []
+}
+```
+
+`exclude` drops a slug even when it would qualify. `states` replaces one card. Keys are USPS codes, including `DC`. Values are story slugs from 2026 that qualify and are filed in that state. `kids` pins classroom stories, at most 8. A classroom pin has to be kid-friendly, with a read-aloud summary and discussion questions, and it has to qualify. Leave a list empty to keep the automatic pick. A bad pin fails `npm run validate-stories` and the build.
+
+The classroom section shows 6 to 8 kid-friendly stories when the archive has them, using the same kid filter as `/kids`. Each card uses that story’s first discussion question. It does not add a new question. “How to help” and “Do this where you live” show on a card only when that story already has them.
+
+“Find a service project near you” links out to AmeriCorps, JustServe, Points of Light, and the United Way finder. Those URLs were checked. VolunteerMatch (`volunteermatch.org`) did not answer, so it is not linked. Add it only after its URL returns a page. Do not embed a widget.
+
+“Our Day of Service” is a one-page sheet people fill in on paper. It does not collect a name, an email, or a form post.
+
+```bash
+npm run mlk-day-gaps
+```
+
+The script prints covered states, open states, and whether the classroom shelf is still under 6 stories. Open states do not fail the build. The homepage banner and the kids-page callout run January 4 through January 18, 2027, America/Denver, after a build in that window. The Good News Calendar links the hub from Martin Luther King Jr. Day of Service.
+
+The year page is in the sitemap. A production deploy pings `/mlk-day` and `/mlk-day/2027` through IndexNow.
+
 ## First Responders Day hub
 
 `/first-responders-day` stays up all year. The page shows October 28 of the current edition year, so the URL does not change. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.

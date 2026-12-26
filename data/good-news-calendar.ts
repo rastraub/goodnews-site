@@ -240,6 +240,26 @@ export const OBSERVANCES: ObservanceRecord[] = [
     infoLabel: UN_LABEL,
   },
   {
+    slug: "mlk-day",
+    name: "Martin Luther King Jr. Day of Service",
+    description:
+      "Martin Luther King Jr. Day is the third Monday of January in the United States, observed as a national day of service.",
+    rule: { type: "nthWeekday", month: 1, weekday: "monday", n: 3 },
+    tags: ["volunteers", "cleanups", "food-banks", "neighbors"],
+    keywords: ["day of service", "food drive", "volunteer", "cleanup", "mentor"],
+    kidFriendly: true,
+    classroom:
+      "Read one archive story about people who volunteered, then pick one free job the class can do at school with a teacher, such as a thank-you note or a litter pickup on school grounds. Do not collect a student's full name, age, or email.",
+    takePart: [
+      "Look up a local project on a free directory linked from the MLK Day hub. The search stays on that site.",
+      "Read a volunteer story and notice what people actually did.",
+      "Print the one-page day-of-service plan and fill it in on paper.",
+    ],
+    infoUrl: "https://www.americorps.gov/serve/volunteer/mlk-day",
+    infoLabel: "AmeriCorps",
+    hubs: ["mlk"],
+  },
+  {
     slug: "international-day-of-education",
     name: "International Day of Education",
     description: "January 24 is the United Nations International Day of Education.",
