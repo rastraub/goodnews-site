@@ -25,6 +25,8 @@ type Props = {
   kidSegments?: ListenSegment[];
   groupLabel?: string;
   className?: string;
+  /** When set, this control speaks at that rate and hides the speed menu. */
+  fixedRate?: number;
 };
 
 const prefListeners = new Set<() => void>();
@@ -125,7 +127,7 @@ export function ListenControls(props: Props) {
   return <ListenBar key={pathname} {...props} />;
 }
 
-function ListenBar({ label, segments, kidSegments, groupLabel, className }: Props) {
+function ListenBar({ label, segments, kidSegments, groupLabel, className, fixedRate }: Props) {
   const rate = useSyncExternalStore(subscribePrefs, rateSnapshot, () => 1 as ListenRate);
   const savedVoice = useSyncExternalStore(subscribePrefs, voiceSnapshot, () => "");
   const [phase, setPhase] = useState<Phase>("idle");
@@ -183,7 +185,7 @@ function ListenBar({ label, segments, kidSegments, groupLabel, className }: Prop
     const synth = window.speechSynthesis;
     const utterance = new SpeechSynthesisUtterance(chunk.text);
     const chosen = preferredVoice(synth.getVoices(), voiceRef.current || null);
-    utterance.rate = rateRef.current;
+    utterance.rate = fixedRate ?? rateRef.current;
     utterance.lang = chosen?.lang || "en-US";
     if (chosen) utterance.voice = chosen;
     holdUtterance(utterance);
@@ -368,13 +370,15 @@ function ListenBar({ label, segments, kidSegments, groupLabel, className }: Prop
       <button type="button" className="listen-stop" onClick={onStop} disabled={phase === "idle"} aria-label="Stop reading">
         Stop
       </button>
-      <select aria-label="Reading speed" value={String(rate)} onChange={(event) => onRate(parseListenRate(event.target.value))}>
-        {LISTEN_RATES.map((option) => (
-          <option key={option} value={option}>
-            {option}x
-          </option>
-        ))}
-      </select>
+      {fixedRate == null ? (
+        <select aria-label="Reading speed" value={String(rate)} onChange={(event) => onRate(parseListenRate(event.target.value))}>
+          {LISTEN_RATES.map((option) => (
+            <option key={option} value={option}>
+              {option}x
+            </option>
+          ))}
+        </select>
+      ) : null}
       <select aria-label="Reading voice" value={voiceValue} onChange={(event) => onVoice(event.target.value)}>
         <option value="">Auto (English)</option>
         {options.map((voice) => (

@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { COUNTRIES } from "./lib/countries";
-import { FEED_CACHE_CONTROL, IMAGE_CACHE_CONTROL, NEWS_SITEMAP_CACHE_CONTROL } from "./lib/http-cache";
+import { FEED_CACHE_CONTROL, IMAGE_CACHE_CONTROL, NEWS_SITEMAP_CACHE_CONTROL, TOP5_CARD_CACHE_CONTROL } from "./lib/http-cache";
 import { STATES } from "./lib/states";
 
 const documentSecurity = [
@@ -64,7 +64,9 @@ const nextConfig: NextConfig = {
         destination: `/country/${country.slug}`,
         permanent: true,
       })),
+      { source: "/new-year", destination: "/new-year/2027", permanent: false },
       { source: "/advent", destination: "/advent/2026", permanent: false },
+      { source: "/solstice", destination: "/solstice/2026", permanent: false },
     ];
   },
   // No middleware.ts. A middleware function runs on every request, including static
@@ -114,6 +116,8 @@ const nextConfig: NextConfig = {
       cached("/icon", IMAGE_CACHE_CONTROL),
       cached("/apple-icon", IMAGE_CACHE_CONTROL),
       cached("/opengraph-image", IMAGE_CACHE_CONTROL),
+      cached("/today/card.png", TOP5_CARD_CACHE_CONTROL),
+      cached("/today/card/og.png", TOP5_CARD_CACHE_CONTROL),
       {
         // Paths whose first segment starts with "embed" are framed widgets, not site pages.
         source: "/((?!embed).*)",

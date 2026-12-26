@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EmailSignup } from "@/components/email-signup";
 import { JsonLd } from "@/components/json-ld";
 import { StoryImage } from "@/components/story-image";
+import { countdownLinked, COUNTDOWN_INDEX_PATH } from "@/lib/classroom-countdown";
 import {
   CLASSROOM_INDEX_DESCRIPTION,
   CLASSROOM_INDEX_PATH,
@@ -79,6 +80,7 @@ export default function ClassroomIndexPage() {
         </p>
         <p className="link-pills">
           <Link href="/kids">Classroom stories</Link>
+          {countdownLinked() ? <Link href={COUNTDOWN_INDEX_PATH}>Winter break countdown</Link> : null}
           <Link href="/teens">Good News for Teens</Link>
 
           <Link href={COACHES_INDEX_PATH}>For coaches</Link>

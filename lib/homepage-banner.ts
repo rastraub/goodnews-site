@@ -1,7 +1,7 @@
 import { calendarDay, isNewsBreakBannerActive } from "./news-break-banner";
 
 /**
- * One homepage banner at a time.
+ * One seasonal homepage banner at a time.
  *
  * Each hub keeps its own eligible window. When two or more are eligible,
  * the homepage shows a single banner so the story of the day stays in view.
@@ -14,12 +14,20 @@ import { calendarDay, isNewsBreakBannerActive } from "./news-break-banner";
  * - Nov 15: 50 States of Thanks
  * - Nov 16–23: Good News Table Talk
  * - Nov 24–Dec 2: Giving Tuesday (Table Talk stays eligible through Nov 27 and does not stack)
+ * - Dec 18–23, 2026: winter solstice roundup (America/Denver)
+ * - Dec 30, 2026–Jan 2, 2027: New Year roundup (America/Denver)
+ *
+ * The solstice and New Year windows do not overlap, so each one shows on
+ * its own days. If both flags were true, New Year wins, then solstice.
  * A banner that is the only one in season still shows, including Veterans Day
  * on a year when the others are off.
  *
- * The December Advent line is not in this list. From November 30 through
- * December 24, 2026 it can sit under whichever banner this function picks,
- * including Giving Tuesday on December 1 and 2.
+ * These lines are not in this list, and they can sit with the seasonal banner:
+ * - Advent, November 30 through December 24, 2026, including under solstice
+ * - Year in Review, through January 10, 2027, including beside solstice and New Year
+ * Readers' Choice is a separate line under the Story of the Day, only while
+ * voting is open (through December 29). It shows with the solstice banner and
+ * is down before the New Year banner.
  */
 export const HOMEPAGE_BANNER_IDS = [
   "news-break",
@@ -27,8 +35,10 @@ export const HOMEPAGE_BANNER_IDS = [
   "world-kindness",
   "giving-tuesday",
   "table-talk",
+  "new-year",
   "thanks",
   "first-responders",
+  "solstice",
 ] as const;
 
 export type HomepageBannerId = (typeof HOMEPAGE_BANNER_IDS)[number];
@@ -53,6 +63,13 @@ export const THANKS_BANNER_WINDOW = {
   timeZone: "America/Denver",
 } as const;
 
+/** December 30, 2026 through January 2, 2027, America/Denver. One edition. */
+export const NEW_YEAR_BANNER_WINDOW = {
+  start: "2026-12-30",
+  end: "2027-01-02",
+  timeZone: "America/Denver",
+} as const;
+
 export const GIVING_TUESDAY_BANNER_WINDOW = {
   start: "2026-11-24",
   end: "2026-12-02",
@@ -61,6 +78,13 @@ export const GIVING_TUESDAY_BANNER_WINDOW = {
 
 /** Kept in step with `TABLE_TALK_BANNER_WINDOW` in lib/table-talk.ts. */
 export const TABLE_TALK_BANNER_WINDOW = { start: "11-16", end: "11-27", timeZone: "America/Denver" } as const;
+
+/** December 18 through December 23, 2026, America/Denver. One edition, not every year. */
+export const SOLSTICE_BANNER_WINDOW = {
+  start: "2026-12-18",
+  end: "2026-12-23",
+  timeZone: "America/Denver",
+} as const;
 
 const NEW_YORK = "America/New_York";
 
@@ -74,6 +98,12 @@ export function dateInRange(day: string, start: string, end: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= start && day <= end;
 }
 
+/** True from December 30, 2026 through January 2, 2027, on the America/Denver calendar. */
+export function newYearBannerVisible(now = new Date()): boolean {
+  const day = calendarDay(NEW_YEAR_BANNER_WINDOW.timeZone, now);
+  return dateInRange(day, NEW_YEAR_BANNER_WINDOW.start, NEW_YEAR_BANNER_WINDOW.end);
+}
+
 export function emptyBannerFlags(): HomepageBannerFlags {
   return {
     "news-break": false,
@@ -82,7 +112,9 @@ export function emptyBannerFlags(): HomepageBannerFlags {
     thanks: false,
     "giving-tuesday": false,
     "table-talk": false,
+    "new-year": false,
     "first-responders": false,
+    solstice: false,
   };
 }
 
@@ -91,7 +123,9 @@ export function emptyBannerFlags(): HomepageBannerFlags {
  * November 11 yields to Veterans Day when that banner is eligible.
  * Otherwise World Kindness Day wins inside its window, then the news break,
  * then any leftover Veterans Day days, then Giving Tuesday, then Table Talk,
- * then Thanksgiving.
+ * then Thanksgiving, then New Year, then solstice. Solstice (December 18–23)
+ * and New Year (December 30–January 2) do not overlap. New Year wins only
+ * if both flags are set.
  */
 export function pickHomepageBanner(flags: HomepageBannerFlags, nyDay: string): HomepageBannerId | null {
   const active = HOMEPAGE_BANNER_IDS.filter((id) => flags[id]);
@@ -104,7 +138,9 @@ export function pickHomepageBanner(flags: HomepageBannerFlags, nyDay: string): H
   if (flags["giving-tuesday"]) return "giving-tuesday";
   if (flags["table-talk"]) return "table-talk";
   if (flags.thanks) return "thanks";
+  if (flags["new-year"]) return "new-year";
   if (flags["first-responders"]) return "first-responders";
+  if (flags.solstice) return "solstice";
   return active[0] ?? null;
 }
 
@@ -118,8 +154,16 @@ export function homepageBannerFlags(now = new Date()): HomepageBannerFlags {
     thanks: THANKS_BANNER_WINDOW.enabled && dateInRange(denver, THANKS_BANNER_WINDOW.start, THANKS_BANNER_WINDOW.end),
     "giving-tuesday": dateInRange(ny, GIVING_TUESDAY_BANNER_WINDOW.start, GIVING_TUESDAY_BANNER_WINDOW.end),
     "table-talk": monthDayInRange(denver, TABLE_TALK_BANNER_WINDOW.start, TABLE_TALK_BANNER_WINDOW.end),
+    "new-year": newYearBannerVisible(now),
     "first-responders": monthDayInRange(ny, FIRST_RESPONDERS_BANNER_WINDOW.start, FIRST_RESPONDERS_BANNER_WINDOW.end),
+    solstice: solsticeBannerVisible(now),
   };
+}
+
+/** True from December 18 through December 23, 2026, on the America/Denver calendar. */
+export function solsticeBannerVisible(now = new Date()): boolean {
+  const day = calendarDay(SOLSTICE_BANNER_WINDOW.timeZone, now);
+  return dateInRange(day, SOLSTICE_BANNER_WINDOW.start, SOLSTICE_BANNER_WINDOW.end);
 }
 
 /** The one banner the homepage should render, or null when none are in season. */
