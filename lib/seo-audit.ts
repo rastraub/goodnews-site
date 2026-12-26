@@ -28,6 +28,7 @@ import { FOLLOW_UPS_PATH } from "./follow-ups";
 import { GIVING_TUESDAY_PATH } from "./giving-tuesday";
 import { ballotJsonLd, ballotMonths, getBallot } from "./good-neighbor-data";
 import { editionMonth } from "./good-neighbor";
+import { READERS_CHOICE_PATH, readersChoicePhaseOn } from "./readers-choice";
 import {
   getCalendarView,
   getObservancePage,
@@ -451,6 +452,16 @@ function buildRoutes(): RouteSpec[] {
     { path: "/es/buenas-noticias", kind: "spanish-index", expect: "index", file: "app/es/buenas-noticias/page.tsx", schema: "listing", sourceFile: "app/es/buenas-noticias/page.tsx" },
   ];
   for (const page of pages) add({ kind: page.kind ?? "page", ...page });
+
+  const readersChoicePublic = readersChoicePhaseOn() !== "hidden";
+  add({
+    path: READERS_CHOICE_PATH,
+    kind: "readers-choice",
+    expect: readersChoicePublic ? "index" : "noindex",
+    file: "app/(site)/readers-choice/2026/page.tsx",
+    schema: readersChoicePublic ? "entity" : undefined,
+    sourceFile: readersChoicePublic ? "app/(site)/readers-choice/2026/page.tsx" : undefined,
+  });
 
   for (const story of getPublishedStories()) {
     add({
@@ -928,6 +939,7 @@ function resourcePaths(): Set<string> {
     "/api/submit",
     "/api/cheer",
     "/api/good-neighbor",
+    "/api/readers-choice",
     "/api/search",
     "/publisher-logo.png",
     "/icon",
