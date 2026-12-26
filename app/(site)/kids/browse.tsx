@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { BreakPromo } from "@/components/break-promo";
+import { SeasonalCallouts } from "@/components/seasonal-callouts";
 import { EmailSignup } from "@/components/email-signup";
 import { KindnessLinks } from "@/components/kindness-links";
 import { JsonLd } from "@/components/json-ld";
@@ -76,6 +77,7 @@ export function KidsBrowse({ page }: { page: number }) {
         </p>
         <p className="kicker">For teachers</p>
         <h1>Good news for kids.</h1>
+        <SeasonalCallouts surface="kids" />
         <p className="lede">
           {stories.length
             ? `${stories.length} verified ${stories.length === 1 ? "story" : "stories"} a teacher can read with a class. Each one has a short summary and discussion questions. This page is for adults.`
