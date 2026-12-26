@@ -1555,3 +1555,33 @@ img.signature-badge{width:180px;height:40px;object-fit:contain;background:transp
   .yir-class-story{break-inside:avoid;page-break-inside:avoid}
   .yir-class-story h3,.yir-print h2{color:#000}
 }
+
+.vday-count{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 18px}
+.vday-count div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;min-width:140px}
+.vday-count dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d);font-weight:700}
+.vday-count dd{font-family:var(--font-serif);font-size:32px;font-weight:600;margin:4px 0 0}
+.vday-question{margin:8px 0 0;font-size:15px}
+.vday-question span{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
+.vday-kit{max-width:860px}
+.vday-howto{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:8px 0 22px}
+.vday-howto h2{font-family:var(--font-serif);font-size:28px;margin:0 0 8px}
+.vday-note{background:#fff;border:1px dashed #E4D8C4;border-radius:16px;padding:12px 14px;margin:12px 0 0}
+.vday-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.vday-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;min-height:320px;display:flex;flex-direction:column;gap:8px;break-inside:avoid}
+.vday-card h2{font-family:var(--font-serif);font-size:22px;line-height:1.25;margin:0;font-weight:600}
+.vday-lines{display:grid;gap:16px;margin:8px 0}
+.vday-lines span{display:block;border-bottom:1.5px solid var(--ink);min-height:1.35em}
+.vday-card .vday-blurb{font-size:14.5px;line-height:1.45;margin:0}
+.vday-card a{color:var(--blue-d);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.vday-sign{margin-top:auto;font-size:14px}
+.vday-url{display:none}
+@media (max-width:700px){
+  .vday-cards{grid-template-columns:1fr}
+}
+@media print{
+  .vday-howto{break-after:page;page-break-after:always;border:none;border-radius:0;padding:0;margin:0}
+  .vday-cards{display:block}
+  .vday-card{border:1.5pt solid #000;border-radius:0;margin:0 0 0.28in;min-height:3.3in;break-inside:avoid;page-break-inside:avoid}
+  .vday-card h2,.vday-card p,.vday-blurb,.vday-sign,.vday-url{color:#000 !important}
+  .vday-url{display:block;font-size:9pt;word-break:break-all}
+}
