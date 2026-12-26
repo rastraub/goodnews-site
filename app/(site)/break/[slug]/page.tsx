@@ -13,6 +13,7 @@ import {
   getBreakPack,
   listBreakEditions,
 } from "@/lib/break-pack";
+import { applyPinMeta, breakPinBySlug } from "@/lib/pins";
 import { listingMeta } from "@/lib/seo";
 import { mountainDay } from "@/lib/weeks";
 
@@ -28,14 +29,18 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const edition = BREAK_EDITIONS.find((item) => item.slug === slug);
-  if (!edition) return {};
-  return listingMeta({
-    title: edition.seoTitle,
-    description: edition.description,
-    base: `/break/${edition.slug}`,
-    page: 1,
-    total: 1,
-  });
+  const pin = breakPinBySlug(slug);
+  if (!edition || !pin) return {};
+  return applyPinMeta(
+    listingMeta({
+      title: edition.seoTitle,
+      description: edition.description,
+      base: `/break/${edition.slug}`,
+      page: 1,
+      total: 1,
+    }),
+    pin,
+  );
 }
 
 export default async function BreakEditionPage({ params }: Props) {

@@ -5,7 +5,9 @@ import { JsonLd } from "@/components/json-ld";
 import { WordGrid, answerKeyList } from "@/components/word-grid";
 import { PrintButton } from "@/app/(site)/kids/print-button";
 import { CLASSROOM_INDEX_PATH } from "@/lib/classroom-pack";
+import { PinterestSave } from "@/components/pinterest-save";
 import { openGraphImage } from "@/lib/feed-image";
+import { applyPinMeta, pinterestSaveHref, wordSearchPinByStart } from "@/lib/pins";
 import { homeschoolByStart, HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
 import { classroomJsonLd, listingMeta } from "@/lib/seo";
 import { answerCells, WORD_SEARCH_INDEX_PATH, wordSearchesToPrerender, type WordSearchPuzzle } from "@/lib/word-search";
@@ -24,15 +26,21 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { start } = await params;
   const puzzle = wordSearchesToPrerender().find((item) => item.start === start);
-  if (!puzzle) return {};
-  return listingMeta({
-    title: puzzle.title,
-    description: puzzle.description,
-    base: puzzle.path,
-    page: 1,
-    total: 1,
-    image: puzzle.image ? openGraphImage(puzzle) : undefined,
-  });
+  const pin = wordSearchPinByStart(start);
+  if (!puzzle || !pin) return {};
+  const image = puzzle.image ? openGraphImage(puzzle) : undefined;
+  return applyPinMeta(
+    listingMeta({
+      title: puzzle.title,
+      description: puzzle.description,
+      base: puzzle.path,
+      page: 1,
+      total: 1,
+      image,
+    }),
+    pin,
+    image ? [image] : [],
+  );
 }
 
 function PuzzleNav({ previous, next }: { previous?: WordSearchPuzzle<Story>; next?: WordSearchPuzzle<Story> }) {
@@ -71,6 +79,7 @@ export default async function WordSearchPage({ params }: Props) {
   if (index < 0) notFound();
   const puzzle = puzzles[index];
   if (!puzzle) notFound();
+  const pin = wordSearchPinByStart(puzzle.start);
   const previous = index > 0 ? puzzles[index - 1] : undefined;
   const next = index < puzzles.length - 1 ? puzzles[index + 1] : undefined;
   const home = homeschoolByStart(puzzle.start);
@@ -119,6 +128,7 @@ export default async function WordSearchPage({ params }: Props) {
         </p>
         <div className="pack-actions no-print">
           <PrintButton label="Print this puzzle" pdfLabel="Download PDF" />
+          {pin ? <PinterestSave href={pinterestSaveHref(pin)} /> : null}
           <p className="hint" id="pdf-hint">
             Download PDF opens the print dialog. Choose Save as PDF. The answer key prints on the next page. Nothing is sent to a print service.
           </p>

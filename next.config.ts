@@ -40,7 +40,8 @@ const nextConfig: NextConfig = {
     globalNotFound: true,
   },
   // nodemailer talks to SMTP from the submit route. Leave it unbundled.
-  serverExternalPackages: ["nodemailer"],
+  // sharp paints story photos onto pin images. Leave the native binary unbundled.
+  serverExternalPackages: ["nodemailer", "sharp"],
   images: {
     // Story photos are already sized WebP files in /public (about 840px, plus a 360px card file).
     // Cards use a plain <img> and srcSet. Leave this on: the image optimizer is a separate
