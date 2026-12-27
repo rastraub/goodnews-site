@@ -26,7 +26,6 @@ howToHelp:
     url: "https://www.cbc.ca/news/canada/british-columbia/kindness-community-british-columbia-village-christmas-holidays-9.7462691"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "CBC News reported that Martin and Elaine Fromme help cook Christmas dinner for people in Midway, a village of more than 650 residents in British Columbia. Anyone who wants a meal can sign up. There is no income test. Volunteers start preparing food on December 23. On Christmas Eve they deliver turkey or ham, potatoes, gravy, vegetables, stuffing, and a small bag of sweets. The number of people signing up grew from about 70 in 2021 to 117 last year. The meal is for the whole village, not only for people who ask for help."
 kidQuestions:
