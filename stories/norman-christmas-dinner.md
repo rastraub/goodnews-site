@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the KOCO report"
     url: "https://www.koco.com/article/norman-christmas-day-community-dinner-2026/74793980"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

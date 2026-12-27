@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the Live 5 News report"
     url: "https://www.live5news.com/2026/12/25/luckiest-girl-ever-home-holidays-brings-christmas-joy-families-135-pets-find-homes/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

@@ -26,7 +26,6 @@ howToHelp:
   - label: "Read the Atlanta News First report"
     url: "https://www.atlantanewsfirst.com/2026/12/26/jewish-volunteers-pinch-hit-christmas-shifts-metro-atlanta-senior-living-facilities/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

@@ -26,7 +26,6 @@ howToHelp:
   - label: "Read the KIRO 7 report"
     url: "https://www.kiro7.com/news/local/thai-siam-hosts-annual-christmas-dinner-hundreds-seattle-marking-39-years-giving-back/NZCWM5CZ4NBO3E5Y46I324ZHHY/"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

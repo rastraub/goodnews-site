@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read the Local 10 report"
     url: "https://www.local10.com/news/local/2026/12/25/three-angels-appeared-us-servicemembers-rescue-father-son-who-plunged-into-biscayne-bay/"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true
