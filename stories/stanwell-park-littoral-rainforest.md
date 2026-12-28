@@ -26,7 +26,6 @@ howToHelp:
     url: "https://www.abc.net.au/news/2026-12-26/rare-littoral-rainforest-restored-at-stanwell-park/106812742"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "ABC News reported on December 26, 2026, that a rare coastal rainforest has grown back at Stanwell Park, between Sydney and Wollongong. Kieran Tapsell moved there more than 50 years ago and found the land around his house covered in weeds. He started pulling the weeds out. Then he planted trees, and he has kept planting for 54 years. He said 53 kinds of native plants came up by themselves once the weeds were gone. He also planted about 80 Illawarra trees. Other volunteers in the Banksia Bushcare group help look after the land. A littoral rainforest is a rare kind of forest that grows near the sea."
 kidQuestions:
