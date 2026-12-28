@@ -496,6 +496,7 @@ import { newsBreakJsonLd } from "../lib/seo";
 import { alexaBriefing, newsBreakBanner, siteConfig, socialLinks } from "../site.config";
 import { selectWebStoryStories } from "../lib/web-stories";
 import { LLMS_FULL_BYTE_CAP, renderLlmsFullTxt, renderLlmsTxt } from "../lib/llms";
+import { checkSubscribeRedirects } from "./check-subscribe-redirects";
 
 const REQUIRED_SOURCES = [
   "https://www.ideastream.org/health/2026-10-06/mane-attraction-therapy-pony-brings-smiles-and-healing-to-local-hospitals",
@@ -8026,6 +8027,7 @@ async function main() {
   assertTeenHub();
   assertBreakPack();
   await assertGoodNeighbor();
+  await checkSubscribeRedirects();
   const published = stories.filter((story) => !story.draft);
   const images = feedImageReport(published.map((story) => story.image));
   console.log(`Validated ${published.length} stories. Feed images: ${images.large} large JPEGs, ${images.fallback} WebP fallbacks.`);
