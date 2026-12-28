@@ -25,7 +25,6 @@ howToHelp:
   - label: "Read the Providence Journal report"
     url: "https://www.providencejournal.com/story/news/local/rhode-island/2026/12/26/rare-arctic-bird-rescued-in-rhode-island-after-christmas-eve-storm/93382124007/"
     kind: learn
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

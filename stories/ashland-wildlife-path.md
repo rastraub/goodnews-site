@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the Rogue Valley Times report"
     url: "https://rv-times.com/2026/12/26/new-wildlife-path-beneath-i-5-near-ashland-aims-to-protect-animals-motorists/"
     kind: learn
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

@@ -24,8 +24,6 @@ howToHelp:
   - label: "Read the Longmont Times-Call report"
     url: "https://www.timescall.com/2026/12/26/greenwood-pelican-rescue/"
     kind: learn
-featured: true
-top5: 1
 cheers: 0
 draft: false
 editorApproved: true

@@ -27,7 +27,6 @@ howToHelp:
   - label: "Read the Nature Medicine paper"
     url: "https://www.nature.com/articles/s41591-026-04802-y"
     kind: learn
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

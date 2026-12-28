@@ -24,7 +24,6 @@ howToHelp:
   - label: "Read the CBS Minnesota report"
     url: "https://www.cbsnews.com/minnesota/news/good-samaritans-rescue-people-from-car-in-frozen-lake/"
     kind: learn
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true
