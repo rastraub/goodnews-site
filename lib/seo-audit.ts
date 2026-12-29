@@ -50,6 +50,7 @@ import {
   MORNING_ANNOUNCEMENTS_PATH,
   previousSchoolDay,
 } from "./morning-announcements";
+import { FIRST_BABIES_2027_PATH, getFirstBabies2027Hub } from "./first-babies-2027";
 import { FIRST_RESPONDERS_DAY_PATH } from "./first-responders-day";
 import { allOnThisDayPaths, onThisDayJsonLd, ON_THIS_DAY_INDEX_PATH, ON_THIS_DAY_TODAY_PATH, storiesForMonthDay } from "./on-this-day";
 import { parseMonthDaySlug } from "./calendar-day";
@@ -444,6 +445,14 @@ function buildRoutes(): RouteSpec[] {
     { path: VETERANS_DAY_PATH, kind: "veterans", expect: "index", file: "app/(site)/veterans-day/page.tsx", schema: "listing", sourceFile: "app/(site)/veterans-day/page.tsx" },
     { path: WORLD_KINDNESS_PATH, kind: "world-kindness", expect: "index", file: "app/(site)/world-kindness-day/page.tsx", schema: "entity", sourceFile: "app/(site)/world-kindness-day/page.tsx" },
     { path: FIRST_RESPONDERS_DAY_PATH, kind: "responders", expect: "index", file: "app/(site)/first-responders-day/page.tsx", schema: "listing", sourceFile: "app/(site)/first-responders-day/page.tsx" },
+    {
+      path: FIRST_BABIES_2027_PATH,
+      kind: "first-babies",
+      expect: getFirstBabies2027Hub().indexable ? "index" : "noindex",
+      file: "app/(site)/first-babies-2027/page.tsx",
+      schema: getFirstBabies2027Hub().indexable ? "listing" : undefined,
+      sourceFile: "app/(site)/first-babies-2027/page.tsx",
+    },
     { path: THANKS_PATH, kind: "thanks", expect: "index", file: "app/(site)/50-states-of-thanks/page.tsx", schema: "listing", sourceFile: "app/(site)/50-states-of-thanks/page.tsx" },
     { path: TABLE_TALK_PATH, kind: "table-talk", expect: "index", file: "app/(site)/table-talk/page.tsx", schema: "listing", sourceFile: "app/(site)/table-talk/page.tsx" },
     { path: GOOD_NEWS_MAP_PATH, kind: "map", expect: "index", file: "app/(site)/map/page.tsx", schema: "listing", sourceFile: "app/(site)/map/page.tsx" },

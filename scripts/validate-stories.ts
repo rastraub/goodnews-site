@@ -19,6 +19,18 @@ import {
   readsAsPositive,
   storyQualifies,
 } from "../lib/first-responders-day";
+import {
+  FIRST_BABIES_2027_PATH,
+  FIRST_BABIES_2027_TAG,
+  buildFirstBabies2027Hub,
+  emptyFirstBabiesEditorConfig,
+  firstBabyStreetAddress,
+  getFirstBabies2027Hub,
+  isFirstBaby2027Story,
+  loadFirstBabiesEditorConfig,
+  parseFirstBabiesEditorConfig,
+  statesCoveredLabel,
+} from "../lib/first-babies-2027";
 import { CALENDAR_HUBS, CALENDAR_PATH } from "../lib/calendar-path";
 import { GIVING_TUESDAY_PATH } from "../lib/giving-tuesday";
 import {
@@ -2490,6 +2502,210 @@ function assertVeteransDayHub() {
     missing.length
       ? `Veterans Day: ${live.covered.length} of ${live.slots.length} places covered. Still open: ${missing.join(", ")}`
       : `Veterans Day: all ${live.slots.length} places covered.`,
+  );
+}
+
+function assertFirstBabies2027() {
+  const published = getPublishedStories();
+  const base = published.find((story) => story.country === "US" && story.state);
+  const worldBase = published.find((story) => story.country !== "US");
+  if (!base) throw new Error("Expected a US story to clone for the First Babies of 2027 checks.");
+  if (!worldBase) throw new Error("Expected a world story to clone for the First Babies of 2027 checks.");
+
+  function fixture(extra: Partial<Story> & Pick<Story, "slug" | "title" | "dek">): Story {
+    return {
+      ...base,
+      draft: false,
+      editorApproved: true,
+      country: "US",
+      state: "CO",
+      alsoStates: [],
+      category: "community",
+      tags: [FIRST_BABIES_2027_TAG, "neighbors"],
+      body: "The hospital shared the first baby of the year after the family agreed to the announcement. The local station named the hospital.",
+      kidFriendly: false,
+      kidSummary: undefined,
+      kidQuestions: undefined,
+      featured: false,
+      top5: undefined,
+      date: "2027-01-01",
+      ...extra,
+    } as Story;
+  }
+
+  const live = getFirstBabies2027Hub();
+  if (live.pinErrors.length) throw new Error(`First Babies of 2027 config: ${live.pinErrors.join("; ")}`);
+  if (live.stories.length < 5 && live.indexable) {
+    throw new Error("The First Babies hub should stay noindex until five qualifying stories exist.");
+  }
+  if (live.stories.length >= 5 && !live.indexable) {
+    throw new Error("The First Babies hub should be indexable once five qualifying stories exist.");
+  }
+  if (statesCoveredLabel(12) !== "12 of 50 states") {
+    throw new Error("The states-covered counter should read like 12 of 50 states.");
+  }
+
+  const tooEarly = fixture({
+    slug: "co-early-baby",
+    title: "A Colorado hospital welcomed a baby on New Year's Eve",
+    dek: "The hospital posted the birth after the family agreed.",
+    date: "2026-12-31",
+  });
+  if (isFirstBaby2027Story(tooEarly)) throw new Error("A story dated before January 1 should not qualify.");
+
+  const untagged = fixture({
+    slug: "co-untagged-baby",
+    title: "A Colorado hospital welcomed its first baby of 2027",
+    dek: "The hospital posted the birth after the family agreed.",
+    tags: ["neighbors"],
+  });
+  if (isFirstBaby2027Story(untagged)) throw new Error("A first-baby story without the tag should not qualify.");
+
+  const draft = fixture({
+    slug: "co-draft-baby",
+    title: "A Colorado hospital welcomed its first baby of 2027",
+    dek: "The hospital posted the birth after the family agreed.",
+    draft: true,
+  });
+  if (isFirstBaby2027Story(draft)) throw new Error("A draft first-baby story should not qualify.");
+
+  const filledStories: Story[] = [
+    fixture({
+      slug: "co-first-baby",
+      title: "A Colorado hospital welcomed its first baby of 2027",
+      dek: "The hospital posted the birth after the family agreed.",
+      state: "CO",
+    }),
+    fixture({
+      slug: "oh-first-baby",
+      title: "An Ohio hospital welcomed its first baby of 2027",
+      dek: "The hospital posted the birth after the family agreed.",
+      state: "OH",
+    }),
+    fixture({
+      slug: "tx-first-baby",
+      title: "A Texas hospital welcomed its first baby of 2027",
+      dek: "The hospital posted the birth after the family agreed.",
+      state: "TX",
+    }),
+    fixture({
+      slug: "ny-first-baby",
+      title: "A New York hospital welcomed its first baby of 2027",
+      dek: "The hospital posted the birth after the family agreed.",
+      state: "NY",
+    }),
+    {
+      ...fixture({
+        slug: "ie-first-baby",
+        title: "A Dublin hospital welcomed its first baby of 2027",
+        dek: "The hospital posted the birth after the family agreed.",
+      }),
+      ...worldBase,
+      slug: "ie-first-baby",
+      title: "A Dublin hospital welcomed its first baby of 2027",
+      dek: "The hospital posted the birth after the family agreed.",
+      draft: false,
+      editorApproved: true,
+      country: worldBase.country,
+      state: undefined,
+      alsoStates: [],
+      tags: [FIRST_BABIES_2027_TAG, "neighbors"],
+      date: "2027-01-02",
+      body: "The hospital shared the first baby of the year after the family agreed to the announcement. The local station named the hospital.",
+    },
+  ];
+  const filled = buildFirstBabies2027Hub(filledStories, emptyFirstBabiesEditorConfig());
+  if (filled.empty) throw new Error("Five fixture stories should fill the First Babies hub.");
+  if (!filled.indexable) throw new Error("Five fixture stories should make the First Babies hub indexable.");
+  if (filled.statesCovered !== 4) throw new Error(`The fixture should cover 4 of 50 states, got ${filled.statesCovered}.`);
+  if (filled.world.length !== 1 || filled.world[0]?.story.slug !== "ie-first-baby") {
+    throw new Error("A non-US fixture story should land in Around the world.");
+  }
+  if (!filled.slots.find((slot) => slot.state.code === "CO")?.story) {
+    throw new Error("The Colorado fixture story should fill that state card.");
+  }
+  if (filled.slots.length < 51) throw new Error("The state grid should include every state and Washington, D.C.");
+
+  const pinned = buildFirstBabies2027Hub(filledStories, {
+    exclude: [],
+    states: { OH: "oh-first-baby" },
+    world: ["ie-first-baby"],
+  });
+  if (pinned.pinErrors.length) throw new Error(`A valid first-baby pin should pass: ${pinned.pinErrors.join("; ")}`);
+  if (!pinned.slots.find((slot) => slot.state.code === "OH")?.pinned) {
+    throw new Error("A state pin should mark the Ohio card as pinned.");
+  }
+
+  const empty = buildFirstBabies2027Hub([], emptyFirstBabiesEditorConfig());
+  if (!empty.empty || empty.indexable || empty.statesCovered !== 0) {
+    throw new Error("An empty First Babies hub should stay empty, noindex, and at 0 of 50 states.");
+  }
+
+  parseFirstBabiesEditorConfig({ exclude: [], states: {}, world: [] });
+  const config = loadFirstBabiesEditorConfig();
+  if (!Array.isArray(config.exclude) || !config.states || !Array.isArray(config.world)) {
+    throw new Error("data/first-babies-2027.json should have exclude, states, and world.");
+  }
+
+  const street = fixture({
+    slug: "co-street-baby",
+    title: "A Colorado hospital welcomed its first baby of 2027",
+    dek: "The family lives at 123 Main Street in Denver.",
+  });
+  if (!firstBabyStreetAddress(street)) throw new Error("A street address on a first-baby story should be caught.");
+  const clean = fixture({
+    slug: "co-clean-baby",
+    title: "A Colorado hospital welcomed its first baby of 2027",
+    dek: "The hospital posted the birth after the family agreed.",
+  });
+  if (firstBabyStreetAddress(clean)) throw new Error("A hospital name and city should not look like a street address.");
+
+  for (const story of published) {
+    if (!story.tags.includes(FIRST_BABIES_2027_TAG)) continue;
+    const hit = firstBabyStreetAddress(story);
+    if (hit) throw new Error(`${story.slug}: first-baby-2027 stories must not include a street address (${hit}).`);
+  }
+
+  const urls = sitemap().map((entry) => entry.url);
+  const inSitemap = urls.some((url) => url.endsWith(FIRST_BABIES_2027_PATH));
+  if (live.indexable && !inSitemap) throw new Error("The sitemap should include the First Babies hub once it is indexable.");
+  if (!live.indexable && inSitemap) throw new Error("The sitemap should leave the First Babies hub out while it is noindex.");
+
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/first-babies-2027/page.tsx"), "utf8");
+  for (const needle of [
+    "Check back on January 1",
+    "/subscribe",
+    "FIRST_BABIES_2027_HEADING",
+    "listingJsonLd",
+    "EmailSignup",
+    "siteConfig.editor.name",
+    "statesCoveredLabel",
+    "Around the world",
+  ]) {
+    if (!page.includes(needle)) throw new Error(`The First Babies page is missing ${needle}.`);
+  }
+  if (page.includes("Jane ") || page.includes("By John")) {
+    throw new Error("The First Babies byline should not use a personal name.");
+  }
+  const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
+  if (!footer.includes("FIRST_BABIES_2027_PATH")) throw new Error("The footer should link to the First Babies hub.");
+  const topic = fs.readFileSync(path.join(process.cwd(), "components/hub-browse.tsx"), "utf8");
+  if (!topic.includes("FIRST_BABIES_2027_PATH")) throw new Error("The first-baby topic page should link to the hub.");
+  if (CALENDAR_HUBS["first-babies"].path !== FIRST_BABIES_2027_PATH) {
+    throw new Error("Calendar first-babies hub drifted.");
+  }
+  const guide = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!guide.includes("## First Babies of 2027 hub") || !guide.includes("`first-baby-2027`")) {
+    throw new Error("ADDING_STORIES.md should explain the First Babies hub and the first-baby-2027 tag.");
+  }
+  if (!guide.includes("First name only for the baby") || !guide.includes("home street or address")) {
+    throw new Error("ADDING_STORIES.md should include the first-baby privacy rules.");
+  }
+
+  console.log(
+    live.empty
+      ? "First Babies of 2027: empty, waiting for January 1. Fixture filled 4 of 50 states plus one world story."
+      : `First Babies of 2027: ${live.stories.length} stories, ${statesCoveredLabel(live.statesCovered)}${live.indexable ? ", indexable" : ", noindex"}.`,
   );
 }
 
@@ -8009,6 +8225,7 @@ async function main() {
   assertExplainers();
   assertGivingTuesday(stories);
   assertFirstRespondersDay();
+  assertFirstBabies2027();
   assertWorldKindnessDay();
   assertAdvent();
   assertYearInReview();

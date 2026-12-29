@@ -17,6 +17,7 @@ import {
 } from "@/lib/large-print";
 import { absoluteUrl } from "@/lib/seo";
 import { explainerModifiedDate, explainerPath, EXPLAINER_INDEX_PATH, getPublishedExplainers } from "@/lib/explainers";
+import { FIRST_BABIES_2027_PATH, getFirstBabies2027Hub } from "@/lib/first-babies-2027";
 import { FIRST_RESPONDERS_DAY_PATH, getFirstRespondersDayHub } from "@/lib/first-responders-day";
 import { getOutlets } from "@/lib/outlets";
 import { FOLLOW_UPS_PATH, followUpEntries, storyContentDate } from "@/lib/follow-ups";
@@ -167,6 +168,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const veterans = getVeteransDayHub();
   const kindnessDay = getWorldKindnessDayHub();
   const responders = getFirstRespondersDayHub();
+  const firstBabies = getFirstBabies2027Hub();
   const neighborMonths = ballotMonths();
   const neighborCurrent = editionMonth();
   const neighborLatest = getBallot(neighborCurrent)?.nominees[0]?.date ?? siteLatest;
@@ -240,6 +242,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     },
+    ...(firstBabies.indexable
+      ? [
+          {
+            url: absoluteUrl(FIRST_BABIES_2027_PATH),
+            lastModified: firstBabies.latest ?? siteLatest,
+            changeFrequency: "daily" as const,
+            priority: 0.7,
+          },
+        ]
+      : []),
     ...(yearInReviewIndexPublic()
       ? [
           {

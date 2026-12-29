@@ -515,6 +515,38 @@ The pinned story has to be published, filed in that state (`state` or `alsoState
 
 The page is in the sitemap. A production deploy pings it through IndexNow with the other static pages. The homepage shows a banner from October 21 through October 29, using the same New York date as the edition line, every year, and only after a build during that window. `/topic/first-responders` links here all year. The hub URL itself does not change.
 
+## First Babies of 2027 hub
+
+`/first-babies-2027` gathers the first-baby stories hospitals and local newsrooms publish around New Year's Day. The page title on the hub is Welcome to the World: First Babies of 2027. Until stories exist, the page still builds and shows Check back on January 1, with a Daily Top 5 signup that links to `/subscribe`. The page stays noindex, and out of the sitemap, until at least five qualifying stories exist. After that it is indexable.
+
+A story qualifies when it has the tag `first-baby-2027`, a date from 2027-01-01 through 2027-01-10 inclusive, `draft: false`, and `editorApproved: true`. US stories (`country: US`, or a story that carries a state) fill the state grid through the shared one-story picker in `lib/state-story-hub.ts`. Stories outside the United States fill Around the world. The daily batch should add `first-baby-2027` only to a real first-baby report from that window. Keep the other tags to the usual two to five from `lib/tags.ts`.
+
+### Writing a first-baby story
+
+These stories are about a newborn. Use only details the hospital or the outlet already published with the family's consent.
+
+- First name only for the baby. Do not add a surname.
+- Do not add parent surnames unless the outlet quoted the parents by name.
+- Do not include a home street or address.
+- Credit the hospital and the outlet. The outlet is `sourceName`. Name the hospital in the dek or the body.
+- The image must be the hospital's or outlet's licensed photo, or an illustrative non-identifying image under the photo rules above. Do not use a photo of a different real baby and present it as this baby. Do not use a photo with an identifiable child's face unless that licensed photo is the one the hospital or outlet published for this story.
+
+`npm run validate-stories` fails a `first-baby-2027` story whose title, dek, place, or body includes a street-address pattern such as a house number plus Street or Avenue.
+
+### Pins
+
+Editor pins live in `data/first-babies-2027.json`. Leave the lists empty to keep the automatic picks.
+
+```json
+{
+  "exclude": [],
+  "states": { "OH": "columbus-first-baby" },
+  "world": ["dublin-first-baby"]
+}
+```
+
+A state pin has to be a published qualifying US story filed in that state. A world pin has to be a published qualifying story from outside the United States. A bad pin fails the build. The card says Pinned when a pin is in use.
+
 ## World Kindness Day hub
 
 `/world-kindness-day` stays up all year. World Kindness Day is November 13. The URL does not change. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.

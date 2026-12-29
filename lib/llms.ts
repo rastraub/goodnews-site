@@ -28,6 +28,11 @@ import { getPublishedStories, type Story } from "./stories";
 import { stateName } from "./states";
 import { TABLE_TALK_PATH, tableTalkDeck } from "./table-talk";
 import { addDays, mountainDay, weeksToPrerender } from "./weeks";
+import {
+  FIRST_BABIES_2027_DESCRIPTION,
+  FIRST_BABIES_2027_PATH,
+  getFirstBabies2027Hub,
+} from "./first-babies-2027";
 import { FIRST_RESPONDERS_DAY_PATH, firstRespondersDescription, getFirstRespondersDayHub } from "./first-responders-day";
 import { WORLD_KINDNESS_DESCRIPTION, WORLD_KINDNESS_PATH } from "./world-kindness-day";
 import { siteConfig } from "@/site.config";
@@ -113,6 +118,9 @@ function latestLines(): string[] {
       FIRST_RESPONDERS_DAY_PATH,
       firstRespondersDescription(getFirstRespondersDayHub().year),
     ),
+    ...(getFirstBabies2027Hub().indexable
+      ? [item("First babies of 2027", FIRST_BABIES_2027_PATH, FIRST_BABIES_2027_DESCRIPTION)]
+      : []),
     item(
       "Good news around the world",
       "/world",

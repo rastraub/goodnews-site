@@ -18,6 +18,7 @@ export const CALENDAR_HUBS = {
   responders: { path: "/first-responders-day", label: "First Responders Day stories" },
   neighbor: { path: "/good-neighbor", label: "Good Neighbor vote" },
   advent: { path: "/advent/2026", label: "Advent of Good News" },
+  "first-babies": { path: "/first-babies-2027", label: "First Babies of 2027" },
 } as const;
 
 export type CalendarHubId = keyof typeof CALENDAR_HUBS;
