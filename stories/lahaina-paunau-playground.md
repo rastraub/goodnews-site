@@ -26,7 +26,6 @@ howToHelp:
     url: "https://www.mauinews.com/news/volunteers-assemble-create-playground-shaped-maui-keiki"
     kind: learn
 featured: false
-top5: 3
 kidFriendly: true
 kidSummary: "Children in Lahaina, Hawaii, drew pictures of the playground they wanted. The Maui News reported that in September they shared those drawings, and many asked for shade and a place for kids of different ages to play. In December, nearly 100 volunteers spent three days at Paunau Park putting the playground together. The project is a partnership of Maui County, the Boys and Girls Clubs of Maui, United Airlines, and a nonprofit called KABOOM. The finished park is expected to have a walking loop, shade, swings, slides, and climbing bars. It is expected to open early next year."
 kidQuestions:

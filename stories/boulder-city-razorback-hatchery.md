@@ -24,7 +24,6 @@ howToHelp:
     url: "https://www.reviewjournal.com/news/environment/lake-meads-low-levels-nearly-doomed-this-fish-hatchery-now-its-back-fighting-extinction-3931573/"
     kind: learn
 featured: false
-top5: 5
 kidFriendly: true
 kidSummary: "A fish hatchery near Boulder City, Nevada, is raising native Colorado River fish again. The Las Vegas Review-Journal reported that the Lake Mead Fish Hatchery nearly ran dry when the lake dropped too low for its old water pipe. Staff moved the fish and watched the tanks empty. A project to reach water even at low lake levels brought the hatchery back. The fish raised there include razorback sucker and bonytail, two native species that struggled after dams changed the river. Biologist Amos Rehm said the goal, at full operation, is to release thousands of young fish."
 kidQuestions:

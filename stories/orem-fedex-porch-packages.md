@@ -24,7 +24,6 @@ howToHelp:
     url: "https://www.fox13now.com/news/local-news/utah-county/orem-delivery-drivers-good-deed-goes-viral-after-being-caught-on-camera"
     kind: learn
 featured: false
-top5: 4
 kidFriendly: true
 kidSummary: "A delivery driver in Orem, Utah, stopped to tidy packages that were scattered across a family's front porch. FOX 13 reported that the family's doorbell camera caught the moment. Tia Stokes said the driver could have dropped his own package and left. Instead he organized the boxes and hid them so they would be safer. Stokes said about four million people saw the video. She asked viewers to help her find the driver so she could thank him, and she did locate him. She said kindness is a choice people can make even when no camera is watching."
 kidQuestions:

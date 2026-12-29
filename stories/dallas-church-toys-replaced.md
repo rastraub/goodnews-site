@@ -25,8 +25,7 @@ howToHelp:
   - label: "Read the CBS News Texas report"
     url: "https://www.cbsnews.com/texas/news/community-donates-toys-stolen-dallas-church-12-24-26/"
     kind: learn
-featured: true
-top5: 1
+featured: false
 cheers: 0
 draft: false
 editorApproved: true

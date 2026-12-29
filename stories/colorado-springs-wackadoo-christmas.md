@@ -26,7 +26,6 @@ howToHelp:
     url: "https://www.koaa.com/news/local-news/colorado-springs-veteran-owned-wackadoo-brewing-serves-free-christmas-meal-to-those-in-need"
     kind: learn
 featured: false
-top5: 2
 kidFriendly: true
 kidSummary: "A veteran in Colorado Springs opened a brewery so neighbors would have a place to gather. KOAA reported that on Christmas the brewery, Wackadoo Brewing, served a free holiday meal. The owner, Steven Fuller, served in the Army infantry and wanted the business to be a community center. People who did not have family nearby were welcome to eat. Fuller said the goal is a place where people can hang out, be social, and meet friends. The brewery stays open through the year, not only on the holiday. The news is a free Christmas dinner in a room meant for company."
 kidQuestions:
