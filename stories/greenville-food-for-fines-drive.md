@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.wyff4.com/article/parking-ticket-drive-food-pantry/74804934"
     kind: learn
 featured: false
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

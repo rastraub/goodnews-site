@@ -24,7 +24,6 @@ howToHelp:
     url: "https://www.ksl.com/article/51655127/blue-lights-and-christmas-blessings-alabama-officer-gives-gift-cards-instead-of-tickets"
     kind: learn
 featured: false
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

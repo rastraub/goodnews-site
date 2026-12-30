@@ -29,8 +29,7 @@ howToHelp:
   - label: "Learn about Fauna & Flora pygmy hippo work"
     url: "https://www.fauna-flora.org"
     kind: donate
-featured: true
-top5: 1
+featured: false
 cheers: 0
 draft: false
 editorApproved: true
