@@ -19,6 +19,7 @@ import {
   READERS_CHOICE_PATH,
   READERS_CHOICE_RESULTS,
   READERS_CHOICE_SHARE_CAMPAIGN,
+  READERS_CHOICE_ENABLED,
   READERS_CHOICE_SHARE_TEXT,
   READERS_CHOICE_THANKS,
   READERS_CHOICE_TIME_ZONE,
@@ -27,6 +28,7 @@ import {
   readersChoiceChosenLine,
   readersChoiceDay,
   readersChoicePhase,
+  readersChoicePhaseOn,
   readersChoicePreviewDay,
   readersChoiceShareLinks,
   readersChoiceShareUrl,
@@ -80,6 +82,12 @@ export async function assertReadersChoice() {
   if (readersChoiceChosenLine("Example") !== "Chosen by Example readers") throw new Error("The winner line should name the readers.");
   if (READERS_CHOICE_BADGE !== "Readers' Choice: Good News Story of 2026") throw new Error("The story badge drifted.");
   if (READERS_CHOICE_PATH !== "/readers-choice/2026") throw new Error("The ballot path drifted.");
+  if (READERS_CHOICE_ENABLED) {
+    throw new Error("Readers' Choice stays gated off until a real vote has run.");
+  }
+  if (readersChoicePhaseOn() !== "hidden") {
+    throw new Error("A gated Readers' Choice ballot should stay hidden.");
+  }
   if (/^\d{4}-\d{2}$/.test(READERS_CHOICE_BALLOT_KEY)) {
     throw new Error("The year ballot id would collide with a Good Neighbor month.");
   }
@@ -196,7 +204,7 @@ export async function assertReadersChoice() {
 
   const urls = sitemap().map((entry) => entry.url);
   const listed = urls.some((url) => url.endsWith(READERS_CHOICE_PATH));
-  const realPhase = readersChoicePhase(mountainDay());
+  const realPhase = readersChoicePhaseOn();
   if (realPhase === "hidden" ? listed : !listed) {
     throw new Error("The sitemap should include Readers' Choice only once the page is public.");
   }
@@ -269,6 +277,20 @@ export async function assertReadersChoice() {
 
     const slug = live.finalists[0]?.slug;
     if (!slug) throw new Error("Readers' Choice needs a finalist to vote for.");
+    if (!READERS_CHOICE_ENABLED) {
+      const gated = await GET(
+        new Request("http://localhost:3000/api/readers-choice?asOf=2026-12-20", { headers: { "x-forwarded-for": "203.0.113.80" } }),
+      );
+      if (gated.status !== 404) throw new Error("A gated Readers' Choice API should stay unpublished.");
+      const gatedVote = await POST(
+        new Request("http://localhost:3000/api/readers-choice", {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: "http://localhost:3000", "x-forwarded-for": "203.0.113.81" },
+          body: JSON.stringify({ slug, voterId: other, previewDay: "2026-12-20" }),
+        }),
+      );
+      if (gatedVote.status !== 404) throw new Error("A gated Readers' Choice ballot should not accept votes.");
+    } else {
     const openGet = await GET(
       new Request("http://localhost:3000/api/readers-choice?asOf=2026-12-20", { headers: { "x-forwarded-for": "203.0.113.80" } }),
     );
@@ -341,6 +363,7 @@ export async function assertReadersChoice() {
       throw new Error("Results day should name the story with the vote.");
     }
     if (resultsText.includes("counts") || resultsText.includes(other)) throw new Error("Results should not publish a tally or a voter id.");
+    }
 
     setNodeEnv("production");
     const ignored = await GET(

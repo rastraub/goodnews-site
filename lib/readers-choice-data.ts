@@ -16,7 +16,7 @@ import {
   oneLineSummary,
   rankReadersChoice,
   readersChoiceDay,
-  readersChoicePhase,
+  readersChoicePublicPhase,
   selectReadersChoiceFinalists,
   type ReadersChoiceEditorConfig,
   type ReadersChoicePhase,
@@ -134,7 +134,7 @@ export function readersChoiceStandings(day: string): {
   votesEnabled: boolean;
 } {
   const { finalists, editorWinner } = getReadersChoiceFinalists();
-  const phase = readersChoicePhase(day);
+  const phase = readersChoicePublicPhase(day);
   const counts = phase === "results" ? readersChoiceFileCounts(finalists) : {};
   const ranked = rankReadersChoice(finalists, counts, { phase, editorWinner });
   return {
@@ -156,7 +156,7 @@ export function readersChoiceStandings(day: string): {
 export function readersChoiceMarkFor(slug: string, now = new Date()): ReadersChoiceMark | undefined {
   const { finalists, editorWinner } = getReadersChoiceFinalists();
   if (!finalists.some((item) => item.slug === slug)) return undefined;
-  const phase = readersChoicePhase(readersChoiceDay(now));
+  const phase = readersChoicePublicPhase(readersChoiceDay(now));
   const mark = { href: READERS_CHOICE_PATH, label: READERS_CHOICE_BADGE };
   if (phase !== "results") return { ...mark, live: true };
   const ranked = rankReadersChoice(finalists, readersChoiceFileCounts(finalists), { phase, editorWinner });

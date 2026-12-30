@@ -30,10 +30,10 @@ export const SOLSTICE_PATH = `/solstice/${SOLSTICE_YEAR}`;
 export const SOLSTICE_TITLE = "Longest Night, Brightest Stories";
 
 export const SOLSTICE_DESCRIPTION =
-  "The December 21, 2026 solstice is the longest night in the north and the longest day in the south. Verified stories from the archive.";
+  "The December 21, 2026 solstice was the longest night in the north and the longest day in the south. Verified stories from the archive.";
 
 export const SOLSTICE_SHARE =
-  "December 21, 2026 is the solstice. Verified stories from long nights, southern summer, and winter light.";
+  "December 21, 2026 was the solstice. Verified stories from long nights, southern summer, and winter light.";
 
 /** How many stories a section should hold. The gap report flags anything under the minimum. */
 export const SOLSTICE_SECTION_MIN = 6;
@@ -132,7 +132,7 @@ export const SOLSTICE_SECTIONS = [
     anchor: "summer",
     title: "Where it's summer",
     intro:
-      "Stories from south of the equator, where December 21 is the long day: southern Africa, South America, Australia, New Zealand, and Pacific islands. Indonesia is left off.",
+      "Stories from south of the equator, where December 21 was the long day: southern Africa, South America, Australia, New Zealand, and Pacific islands. Indonesia is left off.",
   },
   {
     id: "lights",
@@ -582,5 +582,5 @@ export function solsticeJsonLd(page: SolsticePage<Pick<Story, "slug" | "title">>
 }
 
 export function solsticeIntro(): string {
-  return `December 21, ${SOLSTICE_YEAR} is the solstice. At 20:50 UTC (1:50 p.m. Mountain Time) the sun reaches its southernmost point for the year. In the Northern Hemisphere that is the longest night. In the Southern Hemisphere it is the longest day. The stories below were already in the archive. Each one is checked and linked to the original report.`;
+  return `December 21, ${SOLSTICE_YEAR} was the solstice. At 20:50 UTC (1:50 p.m. Mountain Time) the sun reached its southernmost point for the year. In the Northern Hemisphere that was the longest night. In the Southern Hemisphere it was the longest day. The stories below were already in the archive. Each one is checked and linked to the original report.`;
 }

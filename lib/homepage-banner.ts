@@ -25,9 +25,8 @@ import { calendarDay, isNewsBreakBannerActive } from "./news-break-banner";
  * These lines are not in this list, and they can sit with the seasonal banner:
  * - Advent, November 30 through December 24, 2026, including under solstice
  * - Year in Review, through January 10, 2027, including beside solstice and New Year
- * Readers' Choice is a separate line under the Story of the Day, only while
- * voting is open (through December 29). It shows with the solstice banner and
- * is down before the New Year banner.
+ * Readers' Choice stays gated off while READERS_CHOICE_ENABLED is false, so
+ * that homepage line does not appear.
  */
 export const HOMEPAGE_BANNER_IDS = [
   "news-break",

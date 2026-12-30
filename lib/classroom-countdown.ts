@@ -25,8 +25,11 @@
  * Publishing:
  * - Before publishOn (December 14, 2026, America/Denver) the page renders,
  *   sends noindex, stays out of the sitemap, and is not linked.
- * - On and after that date it is indexable. The sitemap and the classroom
- *   and kids links follow the next build. The robots tag follows the clock.
+ * - From publishOn through the last school day it is indexable. The sitemap
+ *   and the classroom and kids links follow the next build. The robots tag
+ *   follows the clock.
+ * - After the last school day the countdown is over. The page stays
+ *   reachable, sends noindex, leaves the sitemap, and is not linked.
  * - COUNTDOWN_PREVIEW forces the published state. Leave it false.
  *   A preview query does not change robots.
  */
@@ -174,11 +177,24 @@ export function countdownCurrentPath(day = mountainDay()): string {
   return countdownPath(countdownEditionForDay(day).year);
 }
 
+export function countdownLastSchoolDay(year: number): string | undefined {
+  const edition = countdownEdition(year);
+  return edition?.schoolDays[edition.schoolDays.length - 1];
+}
+
+export function countdownSeasonOver(year: number, gate: CountdownGate = {}): boolean {
+  const last = countdownLastSchoolDay(year);
+  if (!last) return false;
+  return mountainDay(gate.now) > last;
+}
+
 export function countdownIndexable(year: number, gate: CountdownGate = {}): boolean {
   const edition = countdownEdition(year);
   if (!edition) return false;
   if (gatePreview(gate)) return true;
-  return mountainDay(gate.now) >= edition.publishOn;
+  const day = mountainDay(gate.now);
+  const last = countdownLastSchoolDay(year);
+  return day >= edition.publishOn && (!last || day <= last);
 }
 
 /** True when the classroom index and the kids page should link this countdown. */

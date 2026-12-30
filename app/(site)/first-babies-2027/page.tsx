@@ -12,6 +12,7 @@ import {
   FIRST_BABIES_2027_DESCRIPTION,
   FIRST_BABIES_2027_HEADING,
   FIRST_BABIES_2027_PATH,
+  FIRST_BABIES_2027_START,
   FIRST_BABIES_2027_TITLE,
   firstBabiesRobots,
   getFirstBabies2027Hub,
@@ -19,6 +20,7 @@ import {
 } from "@/lib/first-babies-2027";
 import { listingJsonLd, listingMeta } from "@/lib/seo";
 import type { Story } from "@/lib/stories";
+import { mountainDay } from "@/lib/weeks";
 import { siteConfig } from "@/site.config";
 
 export function generateMetadata(): Metadata {
@@ -116,6 +118,7 @@ export default function FirstBabies2027Page() {
   const coveredLabel = statesCoveredLabel(hub.statesCovered);
   const dcCovered = hub.covered.some((slot) => slot.state.code === "DC");
   const firstImage = hub.slots.findIndex((slot) => slot.story);
+  const waitingForNewYear = mountainDay() < FIRST_BABIES_2027_START;
 
   return (
     <>
@@ -166,11 +169,11 @@ export default function FirstBabies2027Page() {
         {hub.empty ? (
           <div className="wrap">
             <section className="classroom-box" id="check-back">
-              <h2>Check back on January 1</h2>
+              <h2>{waitingForNewYear ? "Check back on January 1" : "First-baby stories will land here as they are published"}</h2>
               <p>
-                First-baby stories start arriving on New Year&apos;s Day. Until then this page stays quiet. Sign up for
-                the Daily Top 5 and we will send five verified good-news stories each morning, including these welcomes
-                once they are published.
+                {waitingForNewYear
+                  ? "First-baby stories start arriving on New Year's Day. Until then this page stays quiet. Sign up for the Daily Top 5 and we will send five verified good-news stories each morning, including these welcomes once they are published."
+                  : "Hospitals and local newsrooms share first-baby stories around New Year's Day. This page stays quiet until those reports are checked. Sign up for the Daily Top 5 and we will send five verified good-news stories each morning, including these welcomes once they are published."}
               </p>
             </section>
             <SubscribeCta />

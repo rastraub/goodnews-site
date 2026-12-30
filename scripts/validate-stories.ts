@@ -147,6 +147,7 @@ import {
   countdownCurrentPath,
   countdownIndexable,
   countdownLinked,
+  countdownSeasonOver,
   countdownOneLiner,
   countdownPath,
   countdownPrompt,
@@ -8656,6 +8657,14 @@ function assertClassroomCountdown() {
   if (!countdownIndexable(2026, { now: open }) || !countdownLinked({ now: open })) {
     throw new Error("The countdown should be indexable and linked on December 14, Mountain Time.");
   }
+  const lastSchoolDay = new Date("2026-12-19T19:00:00Z");
+  const afterSchoolDays = new Date("2026-12-20T07:00:00Z");
+  if (!countdownIndexable(2026, { now: lastSchoolDay }) || !countdownLinked({ now: lastSchoolDay })) {
+    throw new Error("The countdown should stay indexable and linked through December 19, Mountain Time.");
+  }
+  if (countdownIndexable(2026, { now: afterSchoolDays }) || countdownLinked({ now: afterSchoolDays }) || !countdownSeasonOver(2026, { now: afterSchoolDays })) {
+    throw new Error("The countdown should be noindex and unlinked after December 19, Mountain Time.");
+  }
   if (countdownIndexable(2026, { now: before, preview: true }) !== true) {
     throw new Error("The preview flag should be able to open the gate in a test.");
   }
@@ -8778,7 +8787,7 @@ function assertClassroomCountdown() {
   const urls = new Set(sitemap().map((entry) => entry.url));
   const listed = urls.has(absoluteUrl(countdownPath(2026)));
   if (listed !== countdownIndexable(2026)) {
-    throw new Error("The sitemap should include the countdown only after December 14, Mountain Time.");
+    throw new Error("The sitemap should include the countdown only from December 14 through December 19, Mountain Time.");
   }
   console.log(`Classroom countdown 2026: ${countdown.stories.map((pick) => `${pick.rank} ${pick.lane} ${pick.story.slug}`).join("; ")}`);
 }

@@ -16,6 +16,12 @@
  * YYYY-MM, so a monthly vote and this vote do not spend each other.
  * A dev server may pass ?asOf=YYYY-MM-DD or READERS_CHOICE_AS_OF.
  * Production ignores both.
+ *
+ * The 2026 ballot never went live, so there are no real votes. Leave
+ * READERS_CHOICE_ENABLED false. While it is false the public phase stays
+ * hidden: the page 404s, robots stay noindex, and the sitemap, homepage,
+ * year-in-review callout, and story badges stay off. Calendar helpers still
+ * describe the original December 15–31 window for tests.
  */
 import {
   emptyYearInReviewConfig,
@@ -43,6 +49,11 @@ export const READERS_CHOICE_THANKS = "Thanks, your vote is in";
 export const READERS_CHOICE_CLOSED = "Voting closed, winner announced Dec 31.";
 export const READERS_CHOICE_SHARE_TEXT = "Readers' Choice: Good News Story of 2026";
 export const READERS_CHOICE_SHARE_CAMPAIGN = "readers-choice-2026";
+/**
+ * Leave false. The ballot never collected votes, so a results page would
+ * publish an empty winner. Flip this only after a real vote has run.
+ */
+export const READERS_CHOICE_ENABLED = false;
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -92,8 +103,13 @@ export function readersChoicePhase(day: string): ReadersChoicePhase {
   return "results";
 }
 
+export function readersChoicePublicPhase(day: string): ReadersChoicePhase {
+  if (!READERS_CHOICE_ENABLED) return "hidden";
+  return readersChoicePhase(day);
+}
+
 export function readersChoicePhaseOn(now = new Date(), requested?: string): ReadersChoicePhase {
-  return readersChoicePhase(readersChoiceDay(now, requested));
+  return readersChoicePublicPhase(readersChoiceDay(now, requested));
 }
 
 export function readersChoiceShareUrl(): string {

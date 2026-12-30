@@ -654,7 +654,7 @@ Editor pins live in `data/solstice-2026.json`. The committed file is empty:
 
 `npm run solstice-gaps` prints how many stories each section has. A section under 6 is marked thin. The same note is logged by `npm run validate-stories`. A thin section does not fail the build. The daily world run can use that list to pin a fresh story before December 21.
 
-The page is in the sitemap. A production deploy pings `/solstice/2026` through IndexNow. `/solstice` is only a redirect, so it stays out of the sitemap. `/world` links here all year. The homepage banner and the same callout on `/world` show from December 18 through December 23, 2026, America/Denver, and only after a build during that window. The Advent line and the Year in Review line can sit with it. They do not take its slot. The Readers' Choice line under the Story of the Day is also outside that slot. Voting stays open through December 29, so that line shows with this banner on December 18 through 23.
+The page is in the sitemap as an archive roundup. Copy is in the past tense after December 21. A production deploy pings `/solstice/2026` through IndexNow. `/solstice` is only a redirect, so it stays out of the sitemap. `/world` links here all year. The homepage banner and the same callout on `/world` show from December 18 through December 23, 2026, America/Denver, and only after a build during that window. After that window the banner stays down.
 
 ## Good News Year in Review
 
@@ -749,7 +749,7 @@ Editor controls live in `data/new-year-2027.json`. The committed file is empty:
 
 `npm run new-year-gaps` prints every stop, the Mountain Time and UTC midnight, and the story it picked. A stop with no candidate is marked and listed under dropped stops. The same note is logged by `npm run validate-stories`. A dropped stop does not fail the build. Stories are never backdated to fill one.
 
-The page is in the sitemap at `/new-year/2027`. `/new-year` is only a redirect, so it stays out of the sitemap. A production deploy pings `/new-year/2027` through IndexNow. `/world` links here all year. The homepage banner and the same callout on `/world` show from December 30, 2026 through January 2, 2027, America/Denver, and only after a build during that window. That window does not overlap the December 18–23 solstice banner, so each seasonal banner shows on its own days. If both were eligible, New Year would win. The Year in Review line can sit with this banner. It does not take this slot. Readers' Choice voting closes December 29, so that homepage line is down before this banner goes up. Advent ends December 24, before this window.
+The page is in the sitemap at `/new-year/2027`. `/new-year` is only a redirect, so it stays out of the sitemap. A production deploy pings `/new-year/2027` through IndexNow. `/world` links here all year. The homepage banner and the same callout on `/world` show from December 30, 2026 through January 2, 2027, America/Denver, and only after a build during that window. That window does not overlap the December 18–23 solstice banner, so each seasonal banner shows on its own days. If both were eligible, New Year would win. The Year in Review line can sit with this banner. It does not take this slot. Readers' Choice stays gated off in this train because the ballot never collected votes. Advent ends December 24, before this window.
 
 ## Weekly Kindness Challenge
 

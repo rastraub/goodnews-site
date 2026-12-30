@@ -13,8 +13,8 @@ import {
   READERS_CHOICE_YEAR,
   readersChoiceChosenLine,
   readersChoiceDay,
-  readersChoicePhase,
   readersChoicePreviewDay,
+  readersChoicePublicPhase,
   readersChoiceShareLinks,
   readersChoiceShareUrl,
 } from "@/lib/readers-choice";
@@ -40,7 +40,7 @@ async function clock(searchParams?: Promise<Query>) {
   const day = readersChoiceDay(now, requested);
   return {
     day,
-    phase: readersChoicePhase(day),
+    phase: readersChoicePublicPhase(day),
     previewDay: readersChoicePreviewDay(now, requested),
   };
 }

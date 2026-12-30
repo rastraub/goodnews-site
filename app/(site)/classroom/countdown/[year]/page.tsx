@@ -13,6 +13,7 @@ import {
   COUNTDOWN_TITLE,
   countdownEdition,
   countdownIndexable,
+  countdownSeasonOver,
   countdownOneLiner,
   countdownPageUrl,
   countdownPath,
@@ -38,10 +39,12 @@ function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value ?? "").trim();
 }
 
-function schoolDaySentence(days: readonly string[]): string {
+function schoolDaySentence(days: readonly string[], over: boolean): string {
   const labels = days.map((day) => formatLongDate(day));
   const list = labels.length <= 1 ? (labels[0] ?? "") : `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
-  return `For the last school days before winter break, ${list}.`;
+  return over
+    ? `This countdown was for the last school days before winter break, ${list}.`
+    : `For the last school days before winter break, ${list}.`;
 }
 
 export function generateStaticParams() {
@@ -164,10 +167,12 @@ export default async function ClassroomCountdownPage({
             project:
               "Open this page on the classroom projector. The right arrow, a click on the slide, or Next moves forward. The left arrow moves back. The 60-second timer is optional and makes no sound. Nothing plays on its own.",
             sources: "Every story links to its original reporting. The headline opens the story page, and the source name opens the original report.",
-            schoolDays: schoolDaySentence(edition.schoolDays),
+            schoolDays: schoolDaySentence(edition.schoolDays, countdownSeasonOver(year)),
             preview: indexable
               ? undefined
-              : `Preview. This page is readable now. Search engines are asked to skip it until ${formatLongDate(edition.publishOn)}.`,
+              : countdownSeasonOver(year)
+                ? "This classroom countdown is over. Search engines are asked to skip it."
+                : `Preview. This page is readable now. Search engines are asked to skip it until ${formatLongDate(edition.publishOn)}.`,
             printHref: `${countdown.path}?print=1`,
             bingoHref: links.bingo,
             breakHref: links.breakPack,
