@@ -1,0 +1,473 @@
+{
+  "year": 2026,
+  "entries": [
+    {
+      "slug": "melbourne-brevard-flood",
+      "unit": "people rescued",
+      "number": 100,
+      "phrase": "brought more than 100 people out of the flood"
+    },
+    {
+      "slug": "jenera-chinchillas",
+      "unit": "animals rescued",
+      "number": 951,
+      "phrase": "rescued 951 chinchillas"
+    },
+    {
+      "slug": "melbourne-million-turtles",
+      "unit": "animals rescued",
+      "number": 3082,
+      "phrase": "saved 3,082 freshwater turtles"
+    },
+    {
+      "slug": "nashville-rescue-flight",
+      "unit": "animals rescued",
+      "number": 112,
+      "phrase": "flew 112 dogs and cats"
+    },
+    {
+      "slug": "louisiana-little-pumpkins",
+      "unit": "animals rescued",
+      "number": 70,
+      "phrase": "moved more than 70 Louisiana dogs"
+    },
+    {
+      "slug": "san-diego-flood-horses",
+      "unit": "animals rescued",
+      "number": 40,
+      "phrase": "More than 40 horses rescued from floodwater"
+    },
+    {
+      "slug": "moree-gwydir-turtles",
+      "unit": "animals rescued",
+      "number": 39,
+      "phrase": "39 turtles rescued"
+    },
+    {
+      "slug": "lombard-cat-guardians",
+      "unit": "animals rescued",
+      "number": 36,
+      "phrase": "rescued 36 of 38 cats"
+    },
+    {
+      "slug": "oxnard-riverbed-dogs",
+      "unit": "animals rescued",
+      "number": 22,
+      "phrase": "brought in a pack of 22 dogs"
+    },
+    {
+      "slug": "lucyvale-alpine-crayfish",
+      "unit": "animals rescued",
+      "number": 11,
+      "phrase": "saved 11 endangered alpine spiny crayfish"
+    },
+    {
+      "slug": "gardiner-cats-familiar",
+      "unit": "animals adopted",
+      "number": 42,
+      "phrase": "42 cats adopted into homes"
+    },
+    {
+      "slug": "medellin-criollos-adoption",
+      "unit": "animals adopted",
+      "number": 41,
+      "phrase": "sent 41 animals home"
+    },
+    {
+      "slug": "louisville-adoption-pawty",
+      "unit": "animals adopted",
+      "number": 30,
+      "phrase": "finds homes for 30 pets"
+    },
+    {
+      "slug": "fairbanks-shelter-adoptions",
+      "unit": "animals adopted",
+      "number": 26,
+      "phrase": "26 animals who left with families"
+    },
+    {
+      "slug": "marana-pupfish-el-rio",
+      "unit": "animals released",
+      "number": 183,
+      "phrase": "released 183 endangered desert pupfish"
+    },
+    {
+      "slug": "nasugbu-hawksbill-hatchlings",
+      "unit": "animals released",
+      "number": 141,
+      "phrase": "141 hawksbill hatchlings crawled into the sea"
+    },
+    {
+      "slug": "seal-beach-olive-ridley-hatchlings",
+      "unit": "animals released",
+      "number": 75,
+      "phrase": "these 75 hatchlings"
+    },
+    {
+      "slug": "kon-ka-kinh-wildlife-release",
+      "unit": "animals released",
+      "number": 31,
+      "phrase": "released 31 wild animals"
+    },
+    {
+      "slug": "merida-cuxtal-release",
+      "unit": "animals released",
+      "number": 21,
+      "phrase": "released 21 animals"
+    },
+    {
+      "slug": "girona-bald-ibis",
+      "unit": "animals released",
+      "number": 19,
+      "phrase": "released 19 birds"
+    },
+    {
+      "slug": "kalba-hawksbill-release",
+      "unit": "animals released",
+      "number": 15,
+      "phrase": "returning 15 rehabilitated hawksbills"
+    },
+    {
+      "slug": "cerro-castillo-rheas",
+      "unit": "animals released",
+      "number": 13,
+      "phrase": "released 13 birds"
+    },
+    {
+      "slug": "warsaw-meal-pack",
+      "unit": "meals",
+      "number": 1124712,
+      "phrase": "packed 1,124,712 meals"
+    },
+    {
+      "slug": "pikeville-one-church",
+      "unit": "meals",
+      "number": 12000,
+      "phrase": "prepared 12,000 meals this year"
+    },
+    {
+      "slug": "san-luis-rotary-meals",
+      "unit": "meals",
+      "number": 10000,
+      "phrase": "packed 10,000 meals"
+    },
+    {
+      "slug": "washington-feast-of-sharing",
+      "unit": "meals",
+      "number": 1500,
+      "phrase": "serves 1,500 meals"
+    },
+    {
+      "slug": "durango-community-thanksgiving",
+      "unit": "meals",
+      "number": 1400,
+      "phrase": "with 1,400 meals"
+    },
+    {
+      "slug": "st-louis-ameren-match",
+      "unit": "meals",
+      "number": 1200,
+      "phrase": "packed more than 1,200 meals"
+    },
+    {
+      "slug": "concord-windmill-thanksgiving",
+      "unit": "meals",
+      "number": 1100,
+      "phrase": "with 1,100 meals"
+    },
+    {
+      "slug": "south-royalton-thanksgiving",
+      "unit": "meals",
+      "number": 500,
+      "phrase": "cook 500 meals"
+    },
+    {
+      "slug": "glenview-meal-packs",
+      "unit": "meal packs",
+      "number": 3000,
+      "phrase": "assembled 3,000 meal packs"
+    },
+    {
+      "slug": "novi-vibe-impact-day",
+      "unit": "meal kits",
+      "number": 1600,
+      "phrase": "packed 1,600 meal kits"
+    },
+    {
+      "slug": "lawton-coats-for-kids",
+      "unit": "coats given",
+      "number": 1750,
+      "phrase": "gives away 1,750 coats"
+    },
+    {
+      "slug": "weston-bundle-up",
+      "unit": "coats given",
+      "number": 900,
+      "phrase": "hands out more than 900 coats"
+    },
+    {
+      "slug": "bismarck-knights-coats",
+      "unit": "coats given",
+      "number": 175,
+      "phrase": "handed out more than 175 new coats"
+    },
+    {
+      "slug": "ipswich-suffolk-toys",
+      "unit": "toys given",
+      "number": 3800,
+      "phrase": "more than 3,800 toys have been handed in"
+    },
+    {
+      "slug": "beulah-thea-turtles",
+      "unit": "toys given",
+      "number": 300,
+      "phrase": "collected 300 toys"
+    },
+    {
+      "slug": "honesdale-book-share",
+      "unit": "books given",
+      "number": 28000,
+      "phrase": "found new homes for more than 28,000 books"
+    },
+    {
+      "slug": "bengaluru-mullur-library",
+      "unit": "books given",
+      "number": 2000,
+      "phrase": "collected more than 2,000 books"
+    },
+    {
+      "slug": "takoradi-library-books",
+      "unit": "books given",
+      "number": 1600,
+      "phrase": "gave 1,600 books"
+    },
+    {
+      "slug": "hallsville-book-vending",
+      "unit": "books given",
+      "number": 1000,
+      "phrase": "taken home 1,000 books"
+    },
+    {
+      "slug": "murillo-library-books",
+      "unit": "books given",
+      "number": 800,
+      "phrase": "collected more than 800 books"
+    },
+    {
+      "slug": "north-platte-dictionaries",
+      "unit": "books given",
+      "number": 467,
+      "phrase": "giving 467 personal reference books"
+    },
+    {
+      "slug": "novi-vibe-impact-day",
+      "unit": "bikes given",
+      "number": 51,
+      "phrase": "assembled 51 bikes"
+    },
+    {
+      "slug": "lancashire-woodland-trees",
+      "unit": "trees planted",
+      "number": 109000,
+      "phrase": "planted more than 109,000 trees"
+    },
+    {
+      "slug": "serian-sabal-trees",
+      "unit": "trees planted",
+      "number": 700,
+      "phrase": "planted 700 native saplings"
+    },
+    {
+      "slug": "surrey-tynehead-trees",
+      "unit": "trees planted",
+      "number": 500,
+      "phrase": "planted more than 500 trees"
+    },
+    {
+      "slug": "swindon-centenary-trees",
+      "unit": "trees planted",
+      "number": 100,
+      "phrase": "planted 100 trees"
+    },
+    {
+      "slug": "boise-free-trees",
+      "unit": "trees given",
+      "number": 400,
+      "phrase": "gave away more than 400 free trees"
+    },
+    {
+      "slug": "billings-river-cleanup",
+      "unit": "volunteer hours",
+      "number": 3277,
+      "phrase": "logged 3,277 volunteer hours"
+    },
+    {
+      "slug": "alabama-auburn-food-drive",
+      "unit": "pounds of food",
+      "number": 449626,
+      "phrase": "449,626 pounds to the Food Bank of East Alabama"
+    },
+    {
+      "slug": "alabama-auburn-food-drive",
+      "unit": "pounds of food",
+      "number": 385638,
+      "phrase": "brought 385,638 pounds to the West Alabama Food Bank"
+    },
+    {
+      "slug": "basking-ridge-foodstock",
+      "unit": "pounds of food",
+      "number": 3200,
+      "phrase": "collected 3,200 pounds of food"
+    },
+    {
+      "slug": "cabazon-morongo-turkeys",
+      "unit": "turkeys given",
+      "number": 15000,
+      "phrase": "gave away 15,000 turkeys"
+    },
+    {
+      "slug": "wichita-wagonmasters-turkeys",
+      "unit": "turkeys given",
+      "number": 323,
+      "phrase": "smoked 323 turkeys"
+    },
+    {
+      "slug": "anchorage-gas-station-thanksgiving",
+      "unit": "turkeys given",
+      "number": 42,
+      "phrase": "42 turkeys"
+    },
+    {
+      "slug": "topeka-brewster-quilts",
+      "unit": "quilts given",
+      "number": 69,
+      "phrase": "give 69 quilts"
+    },
+    {
+      "slug": "decatur-food-drive",
+      "unit": "dollars raised",
+      "number": 1051034,
+      "phrase": "raised $1,051,034"
+    },
+    {
+      "slug": "pittsburgh-turkey-fund",
+      "unit": "dollars raised",
+      "number": 1027397.53,
+      "phrase": "raised $1,027,397.53"
+    },
+    {
+      "slug": "atlanta-lions-lighthouse",
+      "unit": "dollars raised",
+      "number": 545000,
+      "phrase": "raised more than $545,000"
+    },
+    {
+      "slug": "oxford-casa-encore",
+      "unit": "dollars raised",
+      "number": 514491,
+      "phrase": "raised a record $514,491"
+    },
+    {
+      "slug": "detroit-sleep-out",
+      "unit": "dollars raised",
+      "number": 500000,
+      "phrase": "raised $500,000"
+    },
+    {
+      "slug": "steamboat-lobsterfest",
+      "unit": "dollars raised",
+      "number": 400000,
+      "phrase": "raised more than $400,000"
+    },
+    {
+      "slug": "portland-rmh-gala",
+      "unit": "dollars raised",
+      "number": 240000,
+      "phrase": "raises a record $240,000"
+    },
+    {
+      "slug": "groveland-pantry-truck",
+      "unit": "dollars raised",
+      "number": 170000,
+      "phrase": "raised more than $170,000"
+    },
+    {
+      "slug": "new-bern-journey-of-hope",
+      "unit": "dollars raised",
+      "number": 145560,
+      "phrase": "raised a record $145,560"
+    },
+    {
+      "slug": "las-vegas-neon-dog-walk",
+      "unit": "dollars raised",
+      "number": 80000,
+      "phrase": "raised more than $80,000"
+    },
+    {
+      "slug": "green-bay-sierra-delta",
+      "unit": "dollars raised",
+      "number": 70000,
+      "phrase": "raised more than $70,000"
+    },
+    {
+      "slug": "calais-turkey-athon",
+      "unit": "dollars raised",
+      "number": 33884.78,
+      "phrase": "raised $33,884.78"
+    },
+    {
+      "slug": "boston-cookie-swap",
+      "unit": "dollars raised",
+      "number": 25000,
+      "phrase": "raised more than $25,000"
+    },
+    {
+      "slug": "fort-collins-cans-oval",
+      "unit": "dollars raised",
+      "number": 21738,
+      "phrase": "raised $21,738"
+    },
+    {
+      "slug": "north-augusta-rock-rescues",
+      "unit": "dollars raised",
+      "number": 17481,
+      "phrase": "raised $17,481"
+    },
+    {
+      "slug": "buckhannon-quilt-raffle",
+      "unit": "dollars raised",
+      "number": 11000,
+      "phrase": "raised $11,000"
+    },
+    {
+      "slug": "conway-float-with-flame",
+      "unit": "dollars raised",
+      "number": 5610,
+      "phrase": "raised $5,610"
+    },
+    {
+      "slug": "hutchinson-blood-donors",
+      "unit": "gallons of blood",
+      "number": 102,
+      "phrase": "has donated 102 gallons"
+    },
+    {
+      "slug": "hutchinson-blood-donors",
+      "unit": "gallons of blood",
+      "number": 92,
+      "phrase": "has donated 92 gallons"
+    },
+    {
+      "slug": "melbourne-blood-banks",
+      "unit": "blood donations",
+      "number": 545,
+      "phrase": "has given blood 545 times"
+    },
+    {
+      "slug": "abuja-mtn-scholarships",
+      "unit": "scholarships",
+      "number": 1512,
+      "phrase": "1,512 students receiving scholarships"
+    }
+  ]
+}

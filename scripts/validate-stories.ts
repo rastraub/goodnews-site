@@ -121,6 +121,29 @@ import {
   whereInTheWorld,
   type PackCandidate,
 } from "../lib/classroom-pack";
+import {
+  COUNTDOWN_DESCRIPTION,
+  COUNTDOWN_EDITIONS,
+  COUNTDOWN_LANES,
+  COUNTDOWN_PREVIEW,
+  COUNTDOWN_SECONDS,
+  COUNTDOWN_SIZE,
+  COUNTDOWN_TIME_ZONE,
+  COUNTDOWN_TITLE,
+  buildClassroomCountdown,
+  countdownBlockReason,
+  countdownCurrentPath,
+  countdownIndexable,
+  countdownLinked,
+  countdownOneLiner,
+  countdownPath,
+  countdownPrompt,
+  countdownReadAloud,
+  getClassroomCountdown,
+  isCountdownKidsDoingGood,
+  isCountdownSpace,
+  parseCountdownEditorConfig,
+} from "../lib/classroom-countdown";
 import { buildHubs, getHubIndex, indexableHubs, MAX_PRERENDERED_HUBS, MIN_CITY_INDEX_STORIES, MIN_HUB_STORIES, slugify, type HubStory } from "../lib/hubs";
 import { getStateByCode } from "../lib/states";
 import { assertKindnessHelpers, getKindnessChallenges, KINDNESS_INDEX_PATH } from "../lib/kindness";
@@ -321,6 +344,14 @@ import {
 } from "../lib/briefing";
 import { compareStories, getPublishedStories, getStory, getTop5, loadAllStories, type Story } from "../lib/stories";
 import {
+  TOP5_CARD_HEADLINE_MAX,
+  TOP5_CARD_PATH,
+  buildTop5Card,
+  fitCardHeadline,
+  top5CardShareUrl,
+  top5CardWhatsAppUrl,
+} from "../lib/top5-card";
+import {
   LARGE_PRINT_ABOUT_PATH,
   LARGE_PRINT_COUNT,
   LARGE_PRINT_INDEX_MIN,
@@ -332,6 +363,22 @@ import {
   pickFeaturedLargePrint,
   selectLargePrintStories,
 } from "../lib/large-print";
+import {
+  BEDTIME_GAP_DAYS,
+  BEDTIME_GOODNIGHT,
+  BEDTIME_PATH,
+  bedtimeBlockReason,
+  bedtimePages,
+  bedtimeReadAloud,
+  buildBedtimeSchedule,
+  getBedtimeSchedule,
+  indexableBedtimeNights,
+  isBedtimeIndexable,
+  loadBedtimeEditor,
+  pillowQuestion,
+  upcomingBedtime,
+  type BedtimeCandidate,
+} from "../lib/bedtime";
 import { BREAK_EDITIONS } from "../data/break-editions";
 import { BREAK_PINS } from "../data/break-pins";
 import { buildBingoCard, parseCardSeed } from "../lib/bingo-card";
@@ -384,10 +431,29 @@ import {
   emptyBannerFlags,
   GIVING_TUESDAY_BANNER_WINDOW,
   pickHomepageBanner,
+  SOLSTICE_BANNER_WINDOW,
+  solsticeBannerVisible,
   TABLE_TALK_BANNER_WINDOW as HOME_TABLE_TALK_WINDOW,
   THANKS_BANNER_WINDOW,
   WORLD_KINDNESS_BANNER,
 } from "../lib/homepage-banner";
+import {
+  buildSolstice,
+  formatSolsticeGapReport,
+  getSolstice,
+  isScotland,
+  parseSolsticeEditorConfig,
+  SOLSTICE_DESCRIPTION,
+  SOLSTICE_PATH,
+  SOLSTICE_SECTION_MIN,
+  SOLSTICE_TITLE,
+  SOLSTICE_YEAR,
+  solsticeBlockReason,
+  solsticeIntro,
+  solsticeJsonLd,
+  solsticeLightTheme,
+  type SolsticeSource,
+} from "../lib/solstice";
 import {
   buildWorldKindnessHub,
   CLASSROOM_QUESTIONS as KINDNESS_CLASSROOM_QUESTIONS,
@@ -452,7 +518,36 @@ import {
   yearInReviewRobots,
   type YearReviewStory,
 } from "../lib/year-in-review";
+import {
+  buildNewYear,
+  buildNewYearLive,
+  formatNewYearGapReport,
+  formatUtcOffset,
+  getNewYear,
+  hasPeopleMomentPhoto,
+  NEW_YEAR_BANNER_WINDOW,
+  NEW_YEAR_DESCRIPTION,
+  NEW_YEAR_LIVE_NOTE,
+  NEW_YEAR_PATH,
+  NEW_YEAR_TITLE,
+  NEW_YEAR_YEAR,
+  newYearBannerVisible,
+  newYearBlockReason,
+  newYearInstant,
+  newYearIntro,
+  newYearJsonLd,
+  parseNewYearEditorConfig,
+  timeZoneOffsetMs,
+  type NewYearSource,
+} from "../lib/new-year";
 import { editionLanguageAlternates, weekIndexLanguageAlternates } from "../lib/i18n";
+import {
+  getYearNumbersSheet,
+  numberAppears,
+  yearNumberErrors,
+  yearNumbersPath,
+  YEAR_NUMBERS_YEAR,
+} from "../lib/year-numbers";
 import {
   SPANISH_TRANSLATION_NOTE,
   formatSpanishWeekRange,
@@ -2994,6 +3089,11 @@ function assertWorldKindnessDay() {
     ["2026-11-27T19:00:00Z", "giving-tuesday"],
     ["2026-12-02T19:00:00Z", "giving-tuesday"],
     ["2026-12-03T19:00:00Z", null],
+    ["2026-12-18T06:30:00Z", null],
+    ["2026-12-18T07:30:00Z", "solstice"],
+    ["2026-12-21T19:00:00Z", "solstice"],
+    ["2026-12-24T06:30:00Z", "solstice"],
+    ["2026-12-24T07:30:00Z", null],
   ];
   for (const [iso, expected] of bannerCases) {
     const actual = activeHomepageBanner(new Date(iso));
@@ -3005,13 +3105,15 @@ function assertWorldKindnessDay() {
     if (!picked) continue;
     const ny = editionDay(now);
     const inSeason =
+      (picked === "new-year" && newYearBannerVisible(now)) ||
       (picked === "news-break" && isNewsBreakBannerActive(now)) ||
       (picked === "veterans" && veteransDayInSeason(ny)) ||
       (picked === "world-kindness" && worldKindnessDayInSeason(mountainDay(now))) ||
       (picked === "thanks" && thanksBannerVisible(now)) ||
       (picked === "giving-tuesday" && isGivingTuesdaySeason(ny)) ||
       (picked === "table-talk" && tableTalkBannerVisible(now)) ||
-      (picked === "first-responders" && ny.slice(5) >= "10-21" && ny.slice(5) <= "10-29");
+      (picked === "first-responders" && ny.slice(5) >= "10-21" && ny.slice(5) <= "10-29") ||
+      (picked === "solstice" && solsticeBannerVisible(now));
     if (!inSeason) throw new Error(`${picked} was chosen on ${ny} outside its season.`);
   }
 
@@ -3101,6 +3203,7 @@ function assertWorldKindnessDay() {
     throw new Error("The hub page should use the public masthead, not a personal name.");
   }
   for (const file of [
+    "components/new-year-banner.tsx",
     "components/news-break-banner.tsx",
     "components/thanks-banner.tsx",
     "components/giving-tuesday-banner.tsx",
@@ -3108,6 +3211,7 @@ function assertWorldKindnessDay() {
     "components/first-responders-day-banner.tsx",
     "components/world-kindness-day-banner.tsx",
     "components/table-talk-banner.tsx",
+    "components/solstice-banner.tsx",
   ]) {
     const source = fs.readFileSync(path.join(process.cwd(), file), "utf8");
     if (!source.includes("activeHomepageBanner")) throw new Error(`${file} should use the single homepage banner.`);
@@ -5775,7 +5879,7 @@ function assertCoachesAndHabit() {
   if (!installPromptDue(undefined, now)) throw new Error("A reader who has not seen the prompt should be eligible.");
   if (installPromptDue(now, now + 13 * 24 * 60 * 60 * 1000)) throw new Error("The install prompt should wait 14 days.");
   if (!installPromptDue(now, now + 14 * 24 * 60 * 60 * 1000)) throw new Error("The install prompt should be eligible again after 14 days.");
-  for (const path of ["/kids/print", "/widgets", "/embed/latest", "/web-stories/2026-10-07"]) {
+  for (const path of ["/kids/print", "/widgets", "/embed/latest", "/web-stories/2026-10-07", "/classroom/countdown", "/classroom/countdown/2026"]) {
     if (habitSurface(path)) throw new Error(`${path} should not show the install prompt.`);
   }
   for (const path of ["/", "/coaches", "/story/example"]) {
@@ -7661,6 +7765,115 @@ function assertYearInReview() {
   console.log(formatYearInReviewGapReport(live));
 }
 
+function assertYearNumbers() {
+  const stories = getPublishedStories();
+  const missingSlug = yearNumberErrors(
+    [{ slug: "not-a-real-story", unit: "meals", number: 4, phrase: "served 4 meals" }],
+    stories,
+  );
+  if (!missingSlug.some((error) => error.includes("not a published story"))) {
+    throw new Error("A numbers row should fail when the slug is not a published story.");
+  }
+  const sample = stories.find((story) => story.date.startsWith("2026") && !yearInReviewBlockReason(story));
+  if (!sample) throw new Error("The archive should have a 2026 story the numbers filter can test.");
+  const wrongNumber = yearNumberErrors(
+    [{ slug: sample.slug, unit: "meals", number: 999999, phrase: sample.title }],
+    stories,
+  );
+  if (!wrongNumber.some((error) => error.includes("does not appear"))) {
+    throw new Error("A numbers row should fail when the number is not in the phrase.");
+  }
+  if (wrongNumber.some((error) => error.includes("not in the story"))) {
+    throw new Error("A phrase copied from the story title should be found.");
+  }
+  const missingPhrase = yearNumberErrors(
+    [{ slug: sample.slug, unit: "meals", number: 9, phrase: "served 9 meals on a made-up Tuesday" }],
+    stories,
+  );
+  if (!missingPhrase.some((error) => error.includes("not in the story"))) {
+    throw new Error("A numbers row should fail when the phrase is not copied from the story.");
+  }
+  if (missingPhrase.some((error) => error.includes("does not appear"))) {
+    throw new Error("A digit in the phrase should satisfy the number check.");
+  }
+  if (numberAppears("rescued six people", 6)) {
+    throw new Error("A number written as a word should not count as digits in the phrase.");
+  }
+  if (!numberAppears("packed more than 1,200 meals", 1200) || !numberAppears("raised $1,027,397.53", 1027397.53)) {
+    throw new Error("Commas and cents in a phrase should still match the number.");
+  }
+  const estimated = yearNumberErrors(
+    [{ slug: sample.slug, unit: "meals", number: 12, phrase: "about 12 meals" }],
+    stories,
+  );
+  if (!estimated.some((error) => error.includes("estimate"))) {
+    throw new Error("An approximate phrase should fail the numbers check.");
+  }
+
+  const sheet = getYearNumbersSheet(YEAR_NUMBERS_YEAR, stories);
+  if (sheet.entries.length < 40 || sheet.entries.length > 80) {
+    throw new Error(`The numbers sheet should hold 40 to 80 sourced figures. It has ${sheet.entries.length}.`);
+  }
+  if (sheet.groups.length < 10) {
+    throw new Error(`The numbers sheet should keep at least 10 units. It has ${sheet.groups.length}.`);
+  }
+  const citation = `${siteConfig.name}, ${YEAR_NUMBERS_YEAR} Good News by the Numbers, ${siteConfig.domain}${yearNumbersPath(YEAR_NUMBERS_YEAR)}`;
+  if (sheet.citation !== citation) {
+    throw new Error(`Citation should be the press line. Got: ${sheet.citation}`);
+  }
+  for (const group of sheet.groups) {
+    if (!group.total) throw new Error(`${group.unit} is missing its total.`);
+    if (group.facts.some((fact) => fact.unit !== group.unit)) {
+      throw new Error(`${group.unit} mixed a different unit into the total.`);
+    }
+    const storyCount = new Set(group.facts.map((fact) => fact.slug)).size;
+    if (group.total.stories !== storyCount) {
+      throw new Error(`${group.unit} should count stories, not rows.`);
+    }
+    if (!group.total.label.startsWith("at least ") || !group.total.label.includes(`across ${storyCount} `)) {
+      throw new Error(`${group.unit} total should read at least N across X stories. Got: ${group.total.label}`);
+    }
+  }
+  const urls = sitemap().map((entry) => entry.url);
+  const listed = urls.some((url) => url.endsWith(yearNumbersPath(YEAR_NUMBERS_YEAR)));
+  if (listed !== yearInReviewIndexable(YEAR_NUMBERS_YEAR)) {
+    throw new Error("The sitemap should include the numbers sheet only when the year in review is indexable.");
+  }
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/year-in-review/[year]/numbers/page.tsx"), "utf8");
+  for (const needle of [
+    "yearInReviewRobots",
+    "yearNumbersJsonLd",
+    "Methodology",
+    "Cite this",
+    "siteConfig.editor.name",
+    "/year-in-review/2026/numbers.csv",
+    "at least N across X stories",
+  ]) {
+    if (!page.includes(needle)) throw new Error(`The numbers page is missing ${needle}.`);
+  }
+  if (page.includes("Jane ") || page.includes("By John")) {
+    throw new Error("The numbers page should use the public masthead, not a personal name.");
+  }
+  const yearPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/year-in-review/[year]/page.tsx"), "utf8");
+  if (!yearPage.includes('href="/year-in-review/2026/numbers"')) {
+    throw new Error("The 2026 roundup should link the numbers sheet.");
+  }
+  const press = fs.readFileSync(path.join(process.cwd(), "lib/press.ts"), "utf8");
+  if (!press.includes("/year-in-review/2026/numbers")) {
+    throw new Error("The press kit should link the numbers sheet.");
+  }
+  const docs = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!docs.includes("data/numbers-2026.json") || !docs.includes("/year-in-review/2026/numbers")) {
+    throw new Error("ADDING_STORIES.md should explain the numbers sheet.");
+  }
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("yearNumbersPath")) {
+    throw new Error("IndexNow should add the numbers sheet only when the year in review is indexable.");
+  }
+  console.log(`Year numbers: ${sheet.entries.length} figures in ${sheet.groups.length} units.`);
+  for (const group of sheet.groups) console.log(`  ${group.unit}: ${group.total?.label}`);
+}
+
 function assertBriefing() {
   const cleaned = speakable("Read https://example.com/story today.");
   if (cleaned !== "Read today.") throw new Error(`Spoken briefing text should drop URLs. Got: ${cleaned}`);
@@ -7839,6 +8052,151 @@ function assertBriefing() {
 }
 
 
+function assertBedtime() {
+  function gentle(slug: string, category: string, date = "2026-09-01"): BedtimeCandidate {
+    return {
+      slug,
+      title: `Neighbors shared a calm ${slug} afternoon`,
+      dek: "People spent a quiet afternoon together and left the place a little kinder than they found it.",
+      date,
+      category,
+      city: "Boise",
+      country: "US",
+      state: "ID",
+      tags: category === "animals" ? ["birds", "parks"] : ["kindness"],
+      kidFriendly: true,
+      kidSummary: "People spent a quiet afternoon together. They left the place a little kinder than they found it.",
+      sourceName: "Example News",
+      sourceUrl: "https://example.com/story",
+      image: "/images/stories/example.webp",
+      imageAlt: "A calm afternoon outside",
+    };
+  }
+
+  const garden = gentle("garden", "community");
+  if (bedtimeBlockReason(garden)) throw new Error("A calm garden story should be eligible for bedtime.");
+  if (bedtimeReadAloud({ ...garden, kidSummary: undefined }) !== garden.dek) {
+    throw new Error("Bedtime should fall back to the dek when the kid summary is missing.");
+  }
+  const rescue = gentle("well-dog", "animals");
+  rescue.title = "A puppy was rescued from a well";
+  rescue.dek = "Neighbors heard a puppy and it was rescued from a well.";
+  rescue.kidSummary = "A puppy was rescued from a well and wrapped in a blanket.";
+  if (bedtimeBlockReason(rescue) !== "rescue from danger") throw new Error("A well rescue should stay off bedtime.");
+  const illness = gentle("ward", "health-tech");
+  illness.kidSummary = "A hospital opened a quiet room for families.";
+  if (bedtimeBlockReason(illness) !== "illness") throw new Error("A hospital story should stay off bedtime.");
+  const fire = gentle("blaze", "heroes");
+  fire.kidSummary = "A crew put out a small fire before supper.";
+  if (bedtimeBlockReason(fire) !== "fire") throw new Error("A fire story should stay off bedtime.");
+  const scary = gentle("alarm", "community");
+  scary.title = "Neighbors helped after a shooting";
+  scary.kidSummary = "Neighbors helped after a shooting and sat together.";
+  if (!bedtimeBlockReason(scary)) throw new Error("A violent story should stay off bedtime.");
+  if (!bedtimeBlockReason({ ...garden, kidFriendly: false })) throw new Error("A story that is not kid-friendly should stay off bedtime.");
+  const question = pillowQuestion("animals", "2026-12-12");
+  if (!question || question.toLowerCase().includes("whale") || question.includes(garden.title)) {
+    throw new Error("A pillow question should be a generic category prompt.");
+  }
+  if (BEDTIME_GOODNIGHT !== "Goodnight. The story can rest until morning.") {
+    throw new Error("The goodnight line should stay a soft sign-off.");
+  }
+
+  const animals = [0, 1, 2, 3].map((index) => gentle(`animal-${index}`, "animals"));
+  const tech = gentle("device", "health-tech");
+  const favored = buildBedtimeSchedule([...animals, tech], { pins: {}, exclude: [] }, "2026-10-11", "2026-10-07");
+  const favoredSlugs = favored.nights.map((night) => night.story.slug);
+  if (favoredSlugs.filter((slug) => slug.startsWith("animal-")).length < 4) {
+    throw new Error(`Bedtime should favor animals before other categories. Got ${favoredSlugs.join(", ")}.`);
+  }
+
+  const pool = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliet", "kilo", "lima"].map((slug, index) =>
+    gentle(slug, index % 2 === 0 ? "animals" : "community"),
+  );
+  const pinned = buildBedtimeSchedule(pool, { pins: { "2026-10-07": "bravo" }, exclude: [] }, "2026-10-12", "2026-10-07");
+  if (pinned.errors.length) throw new Error(`A valid pin should not error. ${pinned.errors.join("; ")}`);
+  if (pinned.nights[0]?.story.slug !== "bravo" || !pinned.nights[0].pinned) throw new Error("A pin should choose that story for the night.");
+  const again = buildBedtimeSchedule(pool, { pins: { "2026-10-07": "bravo" }, exclude: [] }, "2026-10-12", "2026-10-07");
+  if (pinned.nights.map((night) => night.story.slug).join() !== again.nights.map((night) => night.story.slug).join()) {
+    throw new Error("The same bedtime inputs should pick the same stories.");
+  }
+  const blockedPin = buildBedtimeSchedule([...pool, rescue], { pins: { "2026-10-07": "well-dog" }, exclude: [] }, "2026-10-07", "2026-10-07");
+  if (!blockedPin.errors.some((error) => error.includes("bedtime filter"))) throw new Error("A pin cannot bypass the bedtime filter.");
+  if (blockedPin.nights.some((night) => night.story.slug === "well-dog")) throw new Error("A blocked pin was still used.");
+  const excluded = buildBedtimeSchedule(pool, { pins: {}, exclude: ["bravo"] }, "2026-10-09", "2026-10-07");
+  if (excluded.nights.some((night) => night.story.slug === "bravo")) throw new Error("An excluded story should not be read at bedtime.");
+  const repeat = buildBedtimeSchedule(pool, { pins: { "2026-10-07": "bravo", "2026-10-10": "bravo" }, exclude: [] }, "2026-10-10", "2026-10-07");
+  if (!repeat.errors.some((error) => error.includes(`${BEDTIME_GAP_DAYS}`))) {
+    throw new Error("A pin should not repeat a story inside 60 nights.");
+  }
+  if (repeat.nights.filter((night) => night.story.slug === "bravo").length > 1) {
+    throw new Error("A repeated pin should not be used twice inside the gap.");
+  }
+
+  const many = Array.from({ length: 120 }, (_, index) => gentle(`story-${index}`, index % 3 === 0 ? "animals" : index % 3 === 1 ? "community" : "heroes"));
+  const long = buildBedtimeSchedule(many, { pins: {}, exclude: [] }, "2026-12-20", "2026-10-07");
+  if (long.errors.length) throw new Error(`A large gentle pool should fill every night. ${long.errors[0]}`);
+  const seen = new Map<string, string>();
+  for (const night of long.nights) {
+    const previous = seen.get(night.story.slug);
+    if (previous) {
+      const gap = (Date.parse(`${night.date}T00:00:00Z`) - Date.parse(`${previous}T00:00:00Z`)) / 86_400_000;
+      if (gap < BEDTIME_GAP_DAYS) throw new Error(`${night.story.slug} repeated after ${gap} nights.`);
+    }
+    seen.set(night.story.slug, night.date);
+  }
+
+  if (!isBedtimeIndexable("2026-12-12", "2026-12-12") || !isBedtimeIndexable("2026-11-13", "2026-12-12")) {
+    throw new Error("Tonight and the previous 29 nights should be indexable.");
+  }
+  if (isBedtimeIndexable("2026-11-12", "2026-12-12") || isBedtimeIndexable("2026-12-13", "2026-12-12")) {
+    throw new Error("Nights older than 30 days, and future nights, should be noindex.");
+  }
+
+  const editor = loadBedtimeEditor();
+  if (!editor.pins || !Array.isArray(editor.exclude)) throw new Error("data/bedtime-pins.json should have pins and an exclude list.");
+  const published = getPublishedStories();
+  const schedule = getBedtimeSchedule(published);
+  if (schedule.errors.length) throw new Error(`Bedtime schedule: ${schedule.errors.slice(0, 4).join("; ")}`);
+  const gentleCount = published.filter((story) => !bedtimeBlockReason(story)).length;
+  if (gentleCount < BEDTIME_GAP_DAYS + 1) throw new Error(`Bedtime needs more than ${BEDTIME_GAP_DAYS} gentle stories, found ${gentleCount}.`);
+  const upcoming = upcomingBedtime(7, published);
+  if (upcoming.length !== 7) throw new Error(`Expected 7 upcoming bedtime nights, got ${upcoming.length}.`);
+  for (const night of upcoming) {
+    if (bedtimeBlockReason(night.story)) throw new Error(`${night.date} picked a blocked story, ${night.story.slug}.`);
+    if (!night.readAloud || night.question.length < 12) throw new Error(`${night.date} is missing its read-aloud or pillow question.`);
+  }
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  if (!urls.has(absoluteUrl(BEDTIME_PATH))) throw new Error("The sitemap should include /bedtime.");
+  for (const night of indexableBedtimeNights(published)) {
+    if (!urls.has(absoluteUrl(night.path))) throw new Error(`The sitemap should include ${night.path}.`);
+  }
+  for (const night of bedtimePages(published)) {
+    if (!isBedtimeIndexable(night.date, upcoming[0]?.date ?? night.date) && urls.has(absoluteUrl(night.path))) {
+      throw new Error(`${night.path} is older than 30 days and should stay out of the sitemap.`);
+    }
+  }
+
+  const view = fs.readFileSync(path.join(process.cwd(), "components/bedtime-story.tsx"), "utf8");
+  const landing = fs.readFileSync(path.join(process.cwd(), "app/(site)/bedtime/page.tsx"), "utf8");
+  const dated = fs.readFileSync(path.join(process.cwd(), "app/(site)/bedtime/[date]/page.tsx"), "utf8");
+  const filter = fs.readFileSync(path.join(process.cwd(), "lib/bedtime.ts"), "utf8");
+  for (const needle of ["EmailSignup", "Read it to me", "BEDTIME_GOODNIGHT", "The full story, for grown-ups", "bedtime-email", "Print this story"]) {
+    if (!view.includes(needle)) throw new Error(`The bedtime page is missing ${needle}.`);
+  }
+  if (!landing.includes("JsonLd") || !dated.includes("JsonLd")) throw new Error("Bedtime pages should render Article schema.");
+  if (!dated.includes("isBedtimeIndexable") || !filter.includes("index: false")) {
+    throw new Error("Older bedtime nights should be noindex.");
+  }
+  const copy = [view, landing, dated].join("\n");
+  if (copy.includes("Jane ") || copy.includes("By John")) throw new Error("Bedtime copy should use the public masthead, not a personal name.");
+  for (const file of ["components/footer.tsx", "components/header.tsx", "app/(site)/kids/browse.tsx"]) {
+    const text = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (!text.includes("BEDTIME_PATH")) throw new Error(`${file} should link Tonight's Good News.`);
+  }
+  console.log(`Bedtime: ${gentleCount} gentle stories, ${schedule.nights.length} nights, tonight ${upcoming[0]?.story.slug}.`);
+}
+
 function assertLargePrint() {
   const ranked = selectLargePrintStories(
     [
@@ -7969,7 +8327,667 @@ function assertLargePrint() {
   console.log(`Large print: ${editions.length} dates, ${indexable.length} indexable, landing ${featured.date}.`);
 }
 
+function assertTop5Card() {
+  const today = mountainDay();
+  const published = getPublishedStories().filter((story) => story.date <= today);
+  const card = buildTop5Card({ stories: published, today });
+  const homepage = getTop5(published).map((story) => story.slug).join();
+  if (card.stories.map((story) => story.slug).join() !== homepage) {
+    throw new Error("Today's share card should use the same Top 5 as the homepage.");
+  }
+  if (card.query || card.fallback || card.archive) throw new Error("The default card should be today's edition.");
+  if (card.stories.length !== 5) throw new Error("The card should list five headlines.");
+  if (!card.view.readLine.includes(siteConfig.domain)) throw new Error("The card should point readers at the site.");
+  if (!card.view.emailLine.toLowerCase().includes("email")) throw new Error("The card should mention the email edition.");
+  if (!card.alt.includes(card.stories[0]?.title ?? "missing") || !card.alt.includes("5. ")) {
+    throw new Error("The image alt text should list the five headlines.");
+  }
+  for (const line of card.view.lines) {
+    if (line.title.length > TOP5_CARD_HEADLINE_MAX + 1) throw new Error("A card headline is longer than two lines.");
+  }
+
+  const future = buildTop5Card({ requested: "2999-01-01", stories: published, today });
+  if (!future.fallback || future.date !== card.date) throw new Error("A future date should fall back to today.");
+  const garbage = buildTop5Card({ requested: "not-a-date", stories: published, today });
+  if (!garbage.fallback || garbage.date !== card.date) throw new Error("An invalid date should fall back to today.");
+  const early = buildTop5Card({ requested: "2020-01-01", stories: published, today });
+  if (!early.fallback || early.date !== card.date) throw new Error("A date outside the archive should fall back to today.");
+
+  const past = [...new Set(published.map((story) => story.date))]
+    .filter((date) => date < card.date)
+    .reverse()
+    .find((date) => selectWebStoryStories(published.filter((story) => story.date === date)).length >= 5);
+  if (!past) throw new Error("The archive should include an earlier day with five stories.");
+  const older = buildTop5Card({ requested: past, stories: published, today });
+  if (older.fallback || older.date !== past || !older.archive || !older.query) {
+    throw new Error("A past archive date should render that day.");
+  }
+  const olderExpected = selectWebStoryStories(published.filter((story) => story.date === past))
+    .slice(0, 5)
+    .map((story) => story.slug)
+    .join();
+  if (older.stories.map((story) => story.slug).join() !== olderExpected) {
+    throw new Error("A past card should use that day's Top 5 selector.");
+  }
+
+  const share = top5CardShareUrl(older.sharePath);
+  for (const part of ["utm_source=groupchat", "utm_medium=share", "utm_campaign=top5-card", `date=${past}`]) {
+    if (!share.includes(part)) throw new Error(`Shared links should include ${part}.`);
+  }
+  if (/sms:\+?\d/.test(share) || share.includes("tel:")) throw new Error("Sharing should not collect a phone number.");
+  const whatsApp = top5CardWhatsAppUrl(share, older.blurb);
+  if (!whatsApp.startsWith("https://wa.me/?text=")) throw new Error("WhatsApp should be a wa.me link with no recipient.");
+  const decoded = decodeURIComponent(whatsApp.slice("https://wa.me/?text=".length));
+  if (!decoded.includes(share) || !decoded.startsWith(older.blurb)) {
+    throw new Error("WhatsApp text should be one line plus the page link.");
+  }
+
+  const long = `${"Neighbors ".repeat(40)}opened a library`;
+  const fitted = fitCardHeadline(long, TOP5_CARD_HEADLINE_MAX);
+  if (!fitted.endsWith("…") || fitted.length > TOP5_CARD_HEADLINE_MAX + 1) {
+    throw new Error("Long headlines should truncate with an ellipsis.");
+  }
+  if (fitCardHeadline("Short title", TOP5_CARD_HEADLINE_MAX) !== "Short title") {
+    throw new Error("Short headlines should stay whole.");
+  }
+
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  if (!urls.has(absoluteUrl(TOP5_CARD_PATH))) throw new Error("The sitemap should include the Top 5 card page.");
+  if ([...urls].some((url) => url.includes("?date="))) throw new Error("Date variants should stay out of the sitemap.");
+
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (!home.includes('href="/today/card"') || !home.includes("Share today&apos;s Top 5 as an image")) {
+    throw new Error("The homepage Top 5 should link the share card.");
+  }
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/today/card/page.tsx"), "utf8");
+  if (!page.includes("index: false") || !page.includes("siteConfig.editor.name") || !page.includes("card.alt")) {
+    throw new Error("The card page should noindex date variants, credit the masthead, and describe the image.");
+  }
+  if (page.includes("Jane ") || page.includes("By John")) throw new Error("The card page should not use a personal name.");
+  for (const file of [
+    "app/(site)/today/card/page.tsx",
+    "app/(site)/today/card.png/route.tsx",
+    "app/(site)/today/card/og.png/route.tsx",
+  ]) {
+    const source = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (!source.includes("export const revalidate = 3600")) {
+      throw new Error(`${file} should revalidate hourly with a literal segment config.`);
+    }
+  }
+  const actions = fs.readFileSync(path.join(process.cwd(), "components/top5-card-actions.tsx"), "utf8");
+  for (const needle of ["navigator.canShare", "Download image", "Copy link", "whatsAppUrl", "fetch(imagePath)"]) {
+    if (!actions.includes(needle)) throw new Error(`The share buttons are missing ${needle}.`);
+  }
+  const shareButtons = fs.readFileSync(path.join(process.cwd(), "components/share-buttons.tsx"), "utf8");
+  if (!shareButtons.includes('href="/today/card"')) throw new Error("Story share buttons should link the Top 5 image.");
+  console.log(`Top 5 card: ${card.date} (${card.stories.map((story) => story.slug).join(", ")}).`);
+}
+
+function assertClassroomCountdown() {
+  if (COUNTDOWN_PREVIEW) throw new Error("COUNTDOWN_PREVIEW must stay false so the countdown is not indexed early.");
+  if (COUNTDOWN_TIME_ZONE !== "America/Denver") throw new Error("The countdown clock should be America/Denver.");
+  if (COUNTDOWN_SIZE !== 10 || COUNTDOWN_SECONDS !== 60) throw new Error("The countdown is 10 stories at 60 seconds each.");
+  const edition = COUNTDOWN_EDITIONS.find((item) => item.year === 2026);
+  if (!edition || edition.publishOn !== "2026-12-14" || edition.schoolDays.join() !== "2026-12-18,2026-12-19") {
+    throw new Error("The 2026 countdown should publish on December 14 and name December 18 and 19 as the school days.");
+  }
+  const before = new Date("2026-12-14T06:59:00Z");
+  const open = new Date("2026-12-14T07:00:00Z");
+  if (countdownIndexable(2026, { now: before }) || countdownLinked({ now: before })) {
+    throw new Error("The countdown should stay noindex and unlinked before December 14, Mountain Time.");
+  }
+  if (!countdownIndexable(2026, { now: open }) || !countdownLinked({ now: open })) {
+    throw new Error("The countdown should be indexable and linked on December 14, Mountain Time.");
+  }
+  if (countdownIndexable(2026, { now: before, preview: true }) !== true) {
+    throw new Error("The preview flag should be able to open the gate in a test.");
+  }
+  const renderedTitle = `${COUNTDOWN_TITLE} · ${siteConfig.name}`;
+  if (COUNTDOWN_TITLE.length > 60 || renderedTitle.length > 60) {
+    throw new Error(`Countdown title is too long (${renderedTitle.length}).`);
+  }
+  if (COUNTDOWN_DESCRIPTION.length > 160 || COUNTDOWN_DESCRIPTION.length < 50) {
+    throw new Error(`Countdown description length should stay under 160 (${COUNTDOWN_DESCRIPTION.length}).`);
+  }
+  if (countdownCurrentPath("2026-12-07") !== "/classroom/countdown/2026") {
+    throw new Error("The countdown index should redirect to 2026.");
+  }
+
+  const countdown = getClassroomCountdown(2026);
+  if (countdown.stories.length !== 10) throw new Error("The countdown should list 10 stories.");
+  if (countdown.stories.map((pick) => pick.rank).join() !== "10,9,8,7,6,5,4,3,2,1") {
+    throw new Error("The countdown should rank from 10 down to 1.");
+  }
+  const review = new Set(getYearInReview(2026).stories.map((story) => story.slug));
+  const kids = new Set(getKidStories().filter((story) => story.date.startsWith("2026-")).map((story) => story.slug));
+  for (const lane of COUNTDOWN_LANES) {
+    const count = countdown.stories.filter((pick) => pick.lane === lane).length;
+    if (count < 2) throw new Error(`The countdown should have two ${lane} stories. It has ${count}.`);
+  }
+  if (!countdown.stories.some((pick) => pick.lane === "science" && isCountdownSpace(pick.story))) {
+    throw new Error("The countdown should include a space story.");
+  }
+  for (const pick of countdown.stories.filter((item) => item.lane === "kids")) {
+    if (!isCountdownKidsDoingGood(pick.story)) throw new Error(`${pick.story.slug} is not kids doing good.`);
+  }
+  const countries = new Set(countdown.stories.filter((pick) => pick.story.country !== "US").map((pick) => pick.story.country));
+  if (countries.size < 3) throw new Error("The countdown should include world stories from several countries.");
+  for (const pick of countdown.stories) {
+    const { story } = pick;
+    if (!story.date.startsWith("2026-") || story.draft) throw new Error(`${story.slug} is not a published 2026 story.`);
+    if (!review.has(story.slug) && !kids.has(story.slug)) {
+      throw new Error(`${story.slug} is not a Year in Review pick or a kids-feed story.`);
+    }
+    const reason = countdownBlockReason(story);
+    if (reason) throw new Error(`${story.slug} failed the kid-safe filter (${reason}).`);
+    const prompt = countdownPrompt(story);
+    if (!story.kidQuestions?.includes(prompt.text)) throw new Error(`${story.slug} should use its own discussion question.`);
+    const read = countdownReadAloud(story);
+    const line = countdownOneLiner(story);
+    const summary = story.kidSummary ?? "";
+    if (!summary.includes(read) && read !== story.dek) throw new Error(`${story.slug} read-aloud is not the kid summary or the dek.`);
+    if (!summary.includes(line) && line !== story.dek) throw new Error(`${story.slug} handout line is not the kid summary or the dek.`);
+    if (pick.pinned) throw new Error("The shipped pin list should stay empty so the automatic ten are the page.");
+  }
+
+  const pool = { yearInReview: review, kids };
+  const published = getPublishedStories();
+  const rejected = published.find((story) => story.date.startsWith("2026-") && kids.has(story.slug) && countdownBlockReason(story));
+  if (!rejected) throw new Error("Expected a 2026 kids story the countdown filter rejects.");
+  const blocked = buildClassroomCountdown(published, { pins: [rejected.slug], exclude: [] }, 2026, pool);
+  if (!blocked.errors.some((error) => error.includes(rejected.slug) && error.includes("blocked"))) {
+    throw new Error("A pin should not bypass the kid-safe filter.");
+  }
+  if (blocked.stories.some((pick) => pick.story.slug === rejected.slug)) {
+    throw new Error("A blocked pin should stay off the countdown.");
+  }
+  const pinned = buildClassroomCountdown(published, { pins: ["leicester-bepicolombo"], exclude: [] }, 2026, pool);
+  if (pinned.errors.length) throw new Error(pinned.errors.join("; "));
+  if (pinned.stories[0]?.story.slug !== "leicester-bepicolombo" || pinned.stories[0]?.rank !== 10) {
+    throw new Error("The first pin should be rank 10, the first slide.");
+  }
+  const droppedSlug = countdown.stories[0]?.story.slug;
+  if (!droppedSlug) throw new Error("The countdown is empty.");
+  const dropped = buildClassroomCountdown(published, { pins: [], exclude: [droppedSlug] }, 2026, pool);
+  if (dropped.stories.some((pick) => pick.story.slug === droppedSlug)) {
+    throw new Error("An excluded story should stay off the automatic countdown.");
+  }
+  let duplicate = false;
+  try {
+    parseCountdownEditorConfig({ pins: ["leicester-bepicolombo", "leicester-bepicolombo"], exclude: [] });
+  } catch {
+    duplicate = true;
+  }
+  if (!duplicate) throw new Error("Duplicate countdown pins should fail.");
+
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/countdown/[year]/page.tsx"), "utf8");
+  const presenter = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/countdown/[year]/presenter.tsx"), "utf8");
+  const handout = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/countdown/[year]/handout.tsx"), "utf8");
+  const redirect = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/countdown/page.tsx"), "utf8");
+  const classroom = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/page.tsx"), "utf8");
+  const kidsPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/kids/browse.tsx"), "utf8");
+  const sitemapSource = fs.readFileSync(path.join(process.cwd(), "app/sitemap.ts"), "utf8");
+  for (const needle of [
+    "Kindergarten through grade 8",
+    "10 minutes",
+    "Every story links to its original reporting",
+    "siteConfig.editor.name",
+    "countdownRobots",
+    "COUNTDOWN_SECONDS",
+  ]) {
+    if (!page.includes(needle)) throw new Error(`The countdown page is missing ${needle}.`);
+  }
+  if (page.includes("Jane ") || presenter.includes("Jane ") || handout.includes("Jane ")) {
+    throw new Error("The countdown should use the public masthead, not a personal name.");
+  }
+  if (!presenter.includes("ArrowRight") || !presenter.includes("Timer") || presenter.includes("<audio") || presenter.includes("autoplay") || presenter.includes("speechSynthesis")) {
+    throw new Error("The presenter should advance with the keyboard and keep the timer quiet.");
+  }
+  if (!handout.includes("QrCode") || !handout.includes("Daily Top 5") || !handout.includes("/subscribe")) {
+    throw new Error("The handout should include a QR code and the Daily Top 5 signup.");
+  }
+  if (handout.includes("<footer")) {
+    throw new Error("The handout QR block should not be a footer element. Print styles hide the site footer.");
+  }
+  if (!presenter.includes(BINGO_PATH) && !page.includes("links.bingo")) {
+    throw new Error("The last slide should link to Kindness Bingo.");
+  }
+  if (!page.includes("links.breakPack")) throw new Error("The last slide should link to the Holiday Break pack.");
+  if (!redirect.includes("countdownCurrentPath")) throw new Error("The countdown index should redirect to the current year.");
+  if (!classroom.includes("countdownLinked()") || !kidsPage.includes("countdownLinked()")) {
+    throw new Error("The classroom and kids pages should link the countdown only after the gate opens.");
+  }
+  if (!sitemapSource.includes("countdownIndexable")) throw new Error("The sitemap should gate the countdown.");
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  const listed = urls.has(absoluteUrl(countdownPath(2026)));
+  if (listed !== countdownIndexable(2026)) {
+    throw new Error("The sitemap should include the countdown only after December 14, Mountain Time.");
+  }
+  console.log(`Classroom countdown 2026: ${countdown.stories.map((pick) => `${pick.rank} ${pick.lane} ${pick.story.slug}`).join("; ")}`);
+}
+
+function newYearFixture(partial: Partial<NewYearSource> & Pick<NewYearSource, "slug" | "country">): NewYearSource {
+  return {
+    title: "Neighbors opened a reading room for children",
+    dek: "A verified account of people helping, with the original report linked for anyone who wants the details.",
+    date: "2026-08-04",
+    tags: ["kindness"],
+    kidFriendly: true,
+    imageAlt: "Children and a librarian smile over a stack of new books",
+    ...partial,
+  };
+}
+
+function assertNewYear() {
+  if (NEW_YEAR_YEAR !== 2027 || NEW_YEAR_PATH !== "/new-year/2027") {
+    throw new Error("The New Year edition should be 2027 at /new-year/2027.");
+  }
+  if (
+    NEW_YEAR_BANNER_WINDOW.start !== "2026-12-30" ||
+    NEW_YEAR_BANNER_WINDOW.end !== "2027-01-02" ||
+    NEW_YEAR_BANNER_WINDOW.timeZone !== "America/Denver"
+  ) {
+    throw new Error("The New Year banner should run December 30, 2026 through January 2, 2027, America/Denver.");
+  }
+  if (newYearBannerVisible(new Date("2026-12-29T19:00:00Z")) || newYearBannerVisible(new Date("2026-12-30T06:59:00Z"))) {
+    throw new Error("The New Year banner should stay off on December 29 in Denver.");
+  }
+  if (!newYearBannerVisible(new Date("2026-12-30T07:00:00Z")) || !newYearBannerVisible(new Date("2027-01-02T19:00:00Z"))) {
+    throw new Error("The New Year banner should be on from December 30 through January 2 in Denver.");
+  }
+  if (newYearBannerVisible(new Date("2027-01-03T06:59:00Z")) === false || newYearBannerVisible(new Date("2027-01-03T07:00:00Z"))) {
+    throw new Error("The New Year banner should stay up through January 2 and turn off on January 3 in Denver.");
+  }
+  const bannerCases: [string, string | null][] = [
+    ["2026-12-29T19:00:00Z", null],
+    ["2026-12-30T07:00:00Z", "new-year"],
+    ["2027-01-01T19:00:00Z", "new-year"],
+    ["2027-01-02T19:00:00Z", "new-year"],
+    ["2027-01-03T07:00:00Z", null],
+  ];
+  for (const [iso, expected] of bannerCases) {
+    const actual = activeHomepageBanner(new Date(iso));
+    if (actual !== expected) throw new Error(`Homepage banner at ${iso}: expected ${expected}, got ${actual}.`);
+  }
+  if (NEW_YEAR_DESCRIPTION.length > 180) throw new Error("The New Year description should stay short enough for a search result.");
+  if (NEW_YEAR_LIVE_NOTE !== "Check back as midnight moves around the world") {
+    throw new Error("The pre-January note should invite readers to check back as midnight moves.");
+  }
+
+  const kiritimati = newYearInstant("Pacific/Kiritimati");
+  const kiritimatiOffset = Math.round(timeZoneOffsetMs("Pacific/Kiritimati", kiritimati) / 60000);
+  if (kiritimatiOffset !== 14 * 60) throw new Error(`Kiritimati should be UTC+14 at the new year. Got ${formatUtcOffset(kiritimatiOffset)}.`);
+  if (kiritimati.toISOString() !== "2026-12-31T10:00:00.000Z") {
+    throw new Error(`Kiritimati midnight should be 10:00 UTC on December 31. Got ${kiritimati.toISOString()}.`);
+  }
+  const aucklandOffset = Math.round(timeZoneOffsetMs("Pacific/Auckland", newYearInstant("Pacific/Auckland")) / 60000);
+  if (aucklandOffset !== 13 * 60) throw new Error(`Auckland should be on NZDT (UTC+13) in January. Got ${formatUtcOffset(aucklandOffset)}.`);
+  const sydneyOffset = Math.round(timeZoneOffsetMs("Australia/Sydney", newYearInstant("Australia/Sydney")) / 60000);
+  if (sydneyOffset !== 11 * 60) throw new Error(`Sydney should be on AEDT (UTC+11) in January. Got ${formatUtcOffset(sydneyOffset)}.`);
+  const londonOffset = Math.round(timeZoneOffsetMs("Europe/London", newYearInstant("Europe/London")) / 60000);
+  if (londonOffset !== 0) throw new Error(`London should be on GMT in January. Got ${formatUtcOffset(londonOffset)}.`);
+
+  const empty = { exclude: [], order: [], pins: {} };
+  if (Object.keys(parseNewYearEditorConfig(empty)).length !== 3) throw new Error("An empty New Year file should keep exclude, order, and pins.");
+  for (const value of [
+    { exclude: ["Not A Slug"], order: [], pins: {} },
+    { exclude: [], order: ["auckland", "auckland"], pins: {} },
+    { exclude: [], order: [], pins: { noplace: "some-slug" } },
+    { extra: true },
+  ]) {
+    let threw = false;
+    try {
+      parseNewYearEditorConfig(value);
+    } catch {
+      threw = true;
+    }
+    if (!threw) throw new Error(`New Year config should reject ${JSON.stringify(value)}`);
+  }
+
+  const photo = newYearFixture({ slug: "nz-library", country: "NZ", city: "Auckland" });
+  if (!hasPeopleMomentPhoto(photo)) throw new Error("A photo of children and a librarian should count as a people moment.");
+  const shooting = newYearFixture({ slug: "nz-shooting", country: "NZ", city: "Auckland", title: "A shooting was stopped near the library" });
+  const russia = newYearFixture({ slug: "ru-library", country: "RU", city: "Moscow", title: "A Moscow library stayed open for readers" });
+  if (!newYearBlockReason(shooting) || newYearBlockReason(russia) !== "conflict-zone") {
+    throw new Error("A shooting and a Russia story should stay off the New Year page.");
+  }
+
+  const older = newYearFixture({ slug: "nz-older", country: "NZ", city: "Auckland", date: "2025-06-01", kidFriendly: false, imageAlt: "A building" });
+  const picked = buildNewYear([photo, older, shooting, russia], empty, new Date("2026-12-11T19:00:00Z"));
+  const nz = picked.allStops.find((stop) => stop.id === "auckland");
+  if (nz?.story?.slug !== "nz-library") throw new Error("The New Zealand stop should prefer the 2026 kid-friendly story.");
+  if (picked.stories.some((story) => story.slug === "nz-shooting" || story.country === "RU")) {
+    throw new Error("Blocked stories should not appear on the New Year page.");
+  }
+  const times = picked.allStops.map((stop) => Date.parse(stop.instant));
+  for (let index = 1; index < times.length; index += 1) {
+    const previous = times[index - 1] ?? 0;
+    const current = times[index] ?? 0;
+    if (!(current > previous)) throw new Error("Default New Year stops should stay in midnight order.");
+  }
+  const first = picked.allStops[0];
+  if (first?.id !== "kiritimati" || first.mountain !== "Dec 31, 3:00 a.m. MT" || first.utc !== "Dec 31, 10:00 a.m. UTC") {
+    throw new Error(`Kiritimati should read Dec 31, 3:00 a.m. MT and Dec 31, 10:00 a.m. UTC. Got ${first?.mountain} / ${first?.utc}.`);
+  }
+  if (picked.live.open || picked.live.note !== NEW_YEAR_LIVE_NOTE) {
+    throw new Error("Before January 1 the live section should show the check-back note.");
+  }
+  if (picked.live.groups.length) throw new Error("Before January 1 the live section should not list stories.");
+
+  const jan1ke = newYearFixture({ slug: "ke-jan1", country: "KE", city: "Nairobi", date: "2027-01-01", title: "Kenya neighbors planted trees on New Year's Day" });
+  const jan2ke = newYearFixture({ slug: "ke-jan2", country: "KE", city: "Nairobi", date: "2027-01-02", title: "More Kenya neighbors planted trees the next day" });
+  const jan1nz = newYearFixture({ slug: "nz-jan1", country: "NZ", city: "Wellington", date: "2027-01-01", title: "Wellington readers opened a free shelf" });
+  const janShooting = newYearFixture({ slug: "ke-shooting", country: "KE", date: "2027-01-01", title: "A shooting was stopped in Nairobi" });
+  const janRussia = newYearFixture({ slug: "ru-jan1", country: "RU", date: "2027-01-01", title: "A library stayed open on New Year's Day" });
+  const live = buildNewYearLive([jan2ke, jan1nz, jan1ke, janShooting, janRussia], new Date("2027-01-01T19:00:00Z"));
+  if (!live.open) throw new Error("The live section should open on January 1 in Denver.");
+  if (live.groups.map((group) => group.code).join(",") !== "KE,NZ") {
+    throw new Error(`January stories should group by country, newest first. Got ${live.groups.map((group) => group.code).join(",")}.`);
+  }
+  if (live.groups[0]?.stories.map((story) => story.slug).join(",") !== "ke-jan2,ke-jan1") {
+    throw new Error("Kenya should list January 2 before January 1.");
+  }
+  if (live.groups.some((group) => group.stories.some((story) => story.slug === "ke-shooting" || story.country === "RU"))) {
+    throw new Error("The live section should drop a shooting and a conflict-zone story.");
+  }
+  const before = buildNewYearLive([jan1ke], new Date("2026-12-31T19:00:00Z"));
+  if (before.open || before.note !== NEW_YEAR_LIVE_NOTE || before.groups.length) {
+    throw new Error("December 31 in Denver should still show the check-back note.");
+  }
+  const opened = buildNewYearLive([jan1ke], new Date("2027-01-01T07:00:00Z"));
+  if (!opened.open || opened.groups[0]?.stories[0]?.slug !== "ke-jan1") {
+    throw new Error("The live section should list a January 1 story once Denver reaches January 1.");
+  }
+
+  const badPin = buildNewYear([photo], { exclude: [], order: [], pins: { auckland: "missing", tokyo: "nz-library" } });
+  if (!badPin.pinErrors.some((error) => error.includes("missing")) || !badPin.pinErrors.some((error) => error.includes("does not belong"))) {
+    throw new Error(`Pin errors should name a missing slug and a story on the wrong stop. Got ${badPin.pinErrors.join(" | ")}`);
+  }
+  const blockedPin = buildNewYear([shooting], { exclude: [], order: [], pins: { auckland: "nz-shooting" } });
+  if (!blockedPin.pinErrors.some((error) => error.includes("content filter"))) {
+    throw new Error("A pin should not put a blocked story back.");
+  }
+
+  const page = getNewYear();
+  if (page.stops.length < 12) throw new Error(`The New Year page should render at least 12 archive stories. Got ${page.stops.length}.`);
+  const seen = new Set<string>();
+  for (const stop of page.stops) {
+    if (!stop.story) throw new Error(`${stop.place} is on the page without a story.`);
+    if (seen.has(stop.story.slug)) throw new Error(`${stop.story.slug} is repeated on the New Year page.`);
+    seen.add(stop.story.slug);
+    if (newYearBlockReason(stop.story)) throw new Error(`${stop.story.slug} is on the page but matches the content filter.`);
+    if (stop.story.draft) throw new Error(`${stop.story.slug} is a draft.`);
+  }
+  const archiveKi = page.allStops.find((stop) => stop.id === "kiritimati");
+  if (archiveKi?.offsetMinutes !== 14 * 60) throw new Error("The Kiritimati stop should stay at UTC+14.");
+  const intro = newYearIntro(page);
+  if (!intro.includes("UTC+14") || !intro.includes("Kiritimati")) throw new Error("The intro should name Kiritimati at UTC+14.");
+  if (page.dropped.length && !intro.includes("left off")) throw new Error("The intro should say when a stop was left off.");
+
+  const schema = newYearJsonLd(page);
+  const node = schema["@graph"][0] as { "@type": string | string[]; mainEntity?: { "@type"?: string; numberOfItems?: number } };
+  const types = Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]];
+  if (!types.includes("Article") || !types.includes("CollectionPage") || node.mainEntity?.["@type"] !== "ItemList") {
+    throw new Error("New Year schema should be an Article and a CollectionPage with an ItemList.");
+  }
+  if (node.mainEntity.numberOfItems !== page.stories.length) throw new Error("The New Year ItemList should count the stories on the page.");
+
+  const report = formatNewYearGapReport(page);
+  if (!report.includes("Dropped stops:")) throw new Error("The New Year gap report should list dropped stops.");
+  for (const stop of page.allStops) {
+    if (!report.includes(stop.place) || !report.includes(stop.mountain)) throw new Error(`The gap report should name ${stop.place} and its Mountain Time.`);
+    if (!stop.story && !report.includes(`${stop.place} — ${stop.mountain} / ${stop.utc} / ${formatUtcOffset(stop.offsetMinutes)} — no candidate`)) {
+      throw new Error(`${stop.place} has no story and the gap report should say so.`);
+    }
+  }
+  console.log(report);
+
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.some((url) => url.endsWith(NEW_YEAR_PATH))) throw new Error("The sitemap should include /new-year/2027.");
+  if (urls.some((url) => url.endsWith("/new-year") && !url.endsWith(NEW_YEAR_PATH))) {
+    throw new Error("The /new-year redirect should stay out of the sitemap.");
+  }
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("NEW_YEAR_PATH")) throw new Error("IndexNow should ping the New Year page.");
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (!home.includes("NewYearBanner")) throw new Error("The homepage should mount the New Year banner.");
+  const world = fs.readFileSync(path.join(process.cwd(), "app/(site)/world/page.tsx"), "utf8");
+  if (!world.includes('href="/new-year/2027"') || !world.includes("NewYearBanner")) {
+    throw new Error("The world page should link the New Year page all year and mount its callout.");
+  }
+  const redirect = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+  if (!redirect.includes('source: "/new-year"') || !redirect.includes('destination: "/new-year/2027"')) {
+    throw new Error("The /new-year redirect should point at /new-year/2027.");
+  }
+  const docs = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!docs.includes("## New Year: Midnight Around the World") || !docs.includes("data/new-year-2027.json") || !docs.includes("npm run new-year-gaps")) {
+    throw new Error("ADDING_STORIES.md should document the New Year pins and the gap script.");
+  }
+  const source = fs.readFileSync(path.join(process.cwd(), "app/(site)/new-year/[year]/page.tsx"), "utf8");
+  if (!source.includes("siteConfig.editor.name") || !source.includes("newYearJsonLd") || !source.includes("EmailSignup") || !source.includes("/year-in-review/2026")) {
+    throw new Error("The New Year page should use the masthead byline, schema, the signup, and the year-in-review link.");
+  }
+  if (source.includes("Jane ") || source.includes("By John")) throw new Error("The New Year page should use the public masthead, not a personal name.");
+  const banner = fs.readFileSync(path.join(process.cwd(), "components/new-year-banner.tsx"), "utf8");
+  if (!banner.includes("activeHomepageBanner")) throw new Error("The New Year banner should use the single homepage banner.");
+}
+
 const stories = loadAllStories();
+
+function solsticeFixture(partial: Partial<SolsticeSource> & Pick<SolsticeSource, "slug" | "country">): SolsticeSource {
+  return {
+    title: "A clear verified headline",
+    dek: "Neighbors helped, and the original report is linked for anyone who wants the details.",
+    date: "2026-11-02",
+    tags: ["kindness"],
+    alsoStates: [],
+    ...partial,
+  };
+}
+
+function assertSolstice() {
+  if (SOLSTICE_YEAR !== 2026 || SOLSTICE_PATH !== "/solstice/2026") {
+    throw new Error("The solstice edition should be 2026 at /solstice/2026.");
+  }
+  if (
+    SOLSTICE_BANNER_WINDOW.start !== "2026-12-18" ||
+    SOLSTICE_BANNER_WINDOW.end !== "2026-12-23" ||
+    SOLSTICE_BANNER_WINDOW.timeZone !== "America/Denver"
+  ) {
+    throw new Error("The solstice banner should run December 18 through 23, 2026, America/Denver.");
+  }
+  if (solsticeBannerVisible(new Date("2026-12-18T06:30:00Z")) || !solsticeBannerVisible(new Date("2026-12-18T07:30:00Z"))) {
+    throw new Error("The solstice banner should turn on at December 18 in Denver.");
+  }
+  if (!solsticeBannerVisible(new Date("2026-12-23T19:00:00Z")) || !solsticeBannerVisible(new Date("2026-12-24T06:30:00Z"))) {
+    throw new Error("The solstice banner should stay up through December 23 in Denver.");
+  }
+  if (solsticeBannerVisible(new Date("2026-12-24T07:30:00Z")) || solsticeBannerVisible(new Date("2026-12-17T19:00:00Z"))) {
+    throw new Error("The solstice banner should stay off outside December 18 through 23.");
+  }
+  const intro = solsticeIntro();
+  if (!intro.includes("December 21, 2026") || !intro.includes("20:50 UTC") || !intro.includes("longest night") || !intro.includes("longest day")) {
+    throw new Error("The solstice intro should state the date, 20:50 UTC, and both hemispheres.");
+  }
+  if (intro.includes("15:50")) throw new Error("The solstice intro should not use an unverified clock time.");
+  if (SOLSTICE_DESCRIPTION.length > 180) throw new Error("The solstice description should stay short enough for a search result.");
+
+  const empty = { exclude: [], longestNight: [], summer: [], lights: [] };
+  if (Object.keys(parseSolsticeEditorConfig(empty)).length !== 4) throw new Error("An empty solstice file should keep the four lists.");
+  for (const value of [
+    { exclude: ["Not A Slug"], longestNight: [], summer: [], lights: [] },
+    { exclude: [], longestNight: ["dup", "dup"], summer: [], lights: [] },
+    { extra: true },
+  ]) {
+    let threw = false;
+    try {
+      parseSolsticeEditorConfig(value);
+    } catch {
+      threw = true;
+    }
+    if (!threw) throw new Error(`Solstice config should reject ${JSON.stringify(value)}`);
+  }
+
+  const london = solsticeFixture({
+    slug: "london-zoo-frogs",
+    country: "GB",
+    city: "London",
+    kidFriendly: true,
+    featured: true,
+    title: "London Zoo bred frogs for the first time",
+  });
+  const canna = solsticeFixture({
+    slug: "canna-night-sky",
+    country: "GB",
+    city: "Canna",
+    kidFriendly: true,
+    title: "Young birds are learning the night sky over Canna",
+    dek: "The night sky over Canna is dark enough for the chicks again.",
+  });
+  const texas = solsticeFixture({ slug: "austin-library", country: "US", state: "TX", title: "Austin opened a little library on a corner" });
+  const alaska = solsticeFixture({
+    slug: "palmer-chanukah",
+    country: "US",
+    state: "AK",
+    title: "Hundreds gather in Palmer for Chanukah",
+    dek: "The Chanukah gathering lit the December night in Palmer.",
+  });
+  const russia = solsticeFixture({ slug: "moscow-library", country: "RU", city: "Moscow", title: "A Moscow library stayed open for readers" });
+  const indonesia = solsticeFixture({ slug: "bali-reef", country: "ID", title: "A Bali reef team planted new coral this year" });
+  const nz = solsticeFixture({
+    slug: "te-anau-sky",
+    country: "NZ",
+    kidFriendly: true,
+    title: "Fiordland is now a dark sky park",
+    dek: "The dark sky over Fiordland is protected for people and wildlife.",
+  });
+  const coats = solsticeFixture({
+    slug: "ohio-coats",
+    country: "US",
+    state: "OH",
+    tags: ["winter-clothes", "kids"],
+    kidFriendly: true,
+    title: "Volunteers hand out winter coats in Ohio",
+  });
+  const shooting = solsticeFixture({ slug: "canada-shooting", country: "CA", title: "A shooting was stopped by a neighbor nearby" });
+  const nordic = ["NO", "SE", "FI", "DK", "IE"].map((country) =>
+    solsticeFixture({
+      slug: `plain-${country.toLowerCase()}`,
+      country,
+      title: `A library opened its doors in ${country} this week`,
+    }),
+  );
+
+  if (!isScotland(canna) || isScotland(london)) throw new Error("Scotland should be detected from a UK story, and London should stay England.");
+  if (solsticeLightTheme(nz) !== "sky") throw new Error("A dark-sky story should match the sky theme.");
+  if (solsticeLightTheme(coats) !== "warmth") throw new Error("A winter-clothes story should match the warmth theme.");
+  if (!solsticeBlockReason(shooting)) throw new Error("A shooting story should stay off the solstice page.");
+
+  const mixed = buildSolstice([london, canna, texas, alaska, russia, indonesia, nz, coats, shooting, ...nordic], empty);
+  const night = mixed.sections.find((section) => section.id === "longestNight");
+  const summer = mixed.sections.find((section) => section.id === "summer");
+  const lights = mixed.sections.find((section) => section.id === "lights");
+  if (!night || !summer || !lights) throw new Error("The solstice page should have three sections.");
+  const nightSlugs = night.picks.map((pick) => pick.story.slug);
+  if (!nightSlugs.includes("canna-night-sky") || nightSlugs.includes("london-zoo-frogs")) {
+    throw new Error(`The UK slot should prefer the Scotland story over a featured London story. Got ${nightSlugs.join(", ")}.`);
+  }
+  if (
+    !nightSlugs.includes("palmer-chanukah") ||
+    nightSlugs.includes("austin-library") ||
+    nightSlugs.includes("moscow-library") ||
+    nightSlugs.includes("canada-shooting")
+  ) {
+    throw new Error("Longest night should include Alaska and leave out Texas, Russia, and a shooting.");
+  }
+  if (!summer.picks.some((pick) => pick.story.slug === "te-anau-sky")) throw new Error("New Zealand should land in the summer section.");
+  if (lights.picks.some((pick) => pick.story.slug === "te-anau-sky" || pick.story.slug === "palmer-chanukah")) {
+    throw new Error("A story used in an earlier section should not repeat under lights.");
+  }
+  if (!lights.picks.some((pick) => pick.story.slug === "ohio-coats")) {
+    throw new Error("A winter-clothes story from outside the geo lists should land in lights.");
+  }
+  if (mixed.stories.some((story) => story.country === "ID" || story.slug === "bali-reef")) {
+    throw new Error("Indonesia should stay out of the summer section.");
+  }
+
+  const badPin = buildSolstice([london], { exclude: [], longestNight: ["missing"], summer: ["london-zoo-frogs"], lights: [] });
+  if (!badPin.pinErrors.some((error) => error.includes("missing")) || !badPin.pinErrors.some((error) => error.includes("does not qualify"))) {
+    throw new Error(`Pin errors should name a missing slug and a story in the wrong section. Got ${badPin.pinErrors.join(" | ")}`);
+  }
+  const blockedPin = buildSolstice([shooting], { exclude: [], longestNight: ["canada-shooting"], summer: [], lights: [] });
+  if (!blockedPin.pinErrors.some((error) => error.includes("content filter"))) {
+    throw new Error("A pin should not put a blocked story back.");
+  }
+
+  const live = getSolstice();
+  if (live.sections.length !== 3) throw new Error("The live solstice page should have three sections.");
+  const seen = new Set<string>();
+  for (const section of live.sections) {
+    if (section.picks.length > 12) throw new Error(`${section.title} has more than 12 stories.`);
+    if (section.picks.length < 1) throw new Error(`${section.title} rendered with no archive stories.`);
+    for (const pick of section.picks) {
+      if (seen.has(pick.story.slug)) throw new Error(`${pick.story.slug} is repeated on the solstice page.`);
+      seen.add(pick.story.slug);
+      if (solsticeBlockReason(pick.story)) throw new Error(`${pick.story.slug} is on the page but matches the content filter.`);
+      if (section.id === "longestNight" && pick.story.country === "RU") throw new Error("Russia should stay off the longest-night section.");
+      if (section.id === "summer" && (pick.story.country === "ID" || pick.story.country === "US")) {
+        throw new Error(`${pick.story.slug} should not be in the summer section.`);
+      }
+      if (section.id === "lights" && !solsticeLightTheme(pick.story)) throw new Error(`${pick.story.slug} is in lights without a light theme.`);
+    }
+  }
+  if (live.countries.length !== new Set(live.stories.map((story) => story.country)).size) {
+    throw new Error("The country count should match the countries on the picks.");
+  }
+  const gb = live.sections.find((section) => section.id === "longestNight")?.picks.find((pick) => pick.story.country === "GB");
+  if (gb && !isScotland(gb.story)) throw new Error(`The UK story should prefer Scotland. Got ${gb.story.slug}.`);
+
+  const schema = solsticeJsonLd(live);
+  const node = schema["@graph"][0] as { "@type": string | string[]; mainEntity?: { "@type"?: string; numberOfItems?: number } };
+  const types = Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]];
+  if (!types.includes("CollectionPage") || node.mainEntity?.["@type"] !== "ItemList") {
+    throw new Error("Solstice schema should be a CollectionPage with an ItemList.");
+  }
+  if (node.mainEntity.numberOfItems !== live.stories.length) throw new Error("The solstice ItemList should count the stories on the page.");
+
+  const report = formatSolsticeGapReport(live);
+  if (!report.includes("Thin sections:")) throw new Error("The solstice gap report should say whether any section is thin.");
+  for (const section of live.sections) {
+    if (!report.includes(`${section.title}: ${section.picks.length}`)) throw new Error("The solstice gap report drifted from the page.");
+    if (section.picks.length < SOLSTICE_SECTION_MIN && !report.includes(`${section.title}: ${section.picks.length} — fewer than ${SOLSTICE_SECTION_MIN}`)) {
+      throw new Error(`${section.title} is under ${SOLSTICE_SECTION_MIN} and the gap report should say so.`);
+    }
+  }
+  console.log(report);
+
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.some((url) => url.endsWith(SOLSTICE_PATH))) throw new Error("The sitemap should include the solstice page.");
+  if (urls.some((url) => url.endsWith("/solstice"))) throw new Error("The /solstice redirect should stay out of the sitemap.");
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("SOLSTICE_PATH")) throw new Error("IndexNow should ping the solstice page.");
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (!home.includes("SolsticeBanner")) throw new Error("The homepage should mount the solstice banner.");
+  const world = fs.readFileSync(path.join(process.cwd(), "app/(site)/world/page.tsx"), "utf8");
+  if (!world.includes('href="/solstice/2026"') || !world.includes("SolsticeBanner")) {
+    throw new Error("The world page should link the solstice roundup and mount its callout.");
+  }
+  const redirect = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+  if (!redirect.includes('source: "/solstice"') || !redirect.includes('destination: "/solstice/2026"')) {
+    throw new Error("The /solstice redirect should point at /solstice/2026.");
+  }
+  const docs = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!docs.includes("## Winter solstice: Longest Night, Brightest Stories") || !docs.includes("data/solstice-2026.json") || !docs.includes("npm run solstice-gaps")) {
+    throw new Error("ADDING_STORIES.md should document the solstice pins and the gap script.");
+  }
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/solstice/[year]/page.tsx"), "utf8");
+  if (!page.includes("siteConfig.editor.name") || !page.includes("solsticeJsonLd") || !page.includes("Stories from")) {
+    throw new Error("The solstice page should use the masthead byline, schema, and a country count.");
+  }
+  if (page.includes("Jane ") || page.includes("By John")) throw new Error("The solstice page should use the public masthead, not a personal name.");
+  const banner = fs.readFileSync(path.join(process.cwd(), "components/solstice-banner.tsx"), "utf8");
+  if (!banner.includes("activeHomepageBanner")) throw new Error("The solstice banner should use the single homepage banner.");
+}
 
 async function main() {
   assertImageVariants();
@@ -7985,6 +9003,8 @@ async function main() {
   assertMorningAnnouncements();
   assertBriefing();
   assertLargePrint();
+  assertTop5Card();
+  assertBedtime();
   assertWeeks();
   assertGoodNewsIndex();
   assertClassroomPacks();
@@ -8012,7 +9032,11 @@ async function main() {
   assertWorldKindnessDay();
   assertAdvent();
   assertYearInReview();
+  assertSolstice();
+  assertClassroomCountdown();
+  assertYearNumbers();
   assertKindnessChallenges();
+  assertNewYear();
   assertStarterHelpers();
   assertKindnessAmbassadors();
   assertSpanishEditions();
@@ -8026,6 +9050,8 @@ async function main() {
   assertTeenHub();
   assertBreakPack();
   await assertGoodNeighbor();
+  const { assertReadersChoice } = await import("../lib/readers-choice-check");
+  await assertReadersChoice();
   const published = stories.filter((story) => !story.draft);
   const images = feedImageReport(published.map((story) => story.image));
   console.log(`Validated ${published.length} stories. Feed images: ${images.large} large JPEGs, ${images.fallback} WebP fallbacks.`);

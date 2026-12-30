@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { feedAlternateTypes } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Page not found",
   robots: { index: false, follow: false },
-  alternates: { canonical: null },
+  alternates: { canonical: null, types: feedAlternateTypes() },
 };
 
 export default function NotFound() {

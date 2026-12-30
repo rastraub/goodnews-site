@@ -4,6 +4,7 @@
  * They are static at deploy time, the same cadence as the RSS feeds.
  */
 import { AMBASSADOR_DESCRIPTION, AMBASSADORS_PATH } from "./ambassador-tip";
+import { NEW_YEAR_DESCRIPTION, NEW_YEAR_PATH, NEW_YEAR_TITLE } from "./new-year";
 import { countryName } from "./countries";
 import {
   CLASSROOM_INDEX_DESCRIPTION,
@@ -20,6 +21,7 @@ import { HELP_KIND_LABEL } from "./help";
 import { FEED_CACHE_CONTROL } from "./http-cache";
 import { getKindnessChallenges, KINDNESS_INDEX_PATH } from "./kindness";
 import { GOOD_NEWS_MAP_PATH } from "./map-path";
+import { BEDTIME_PATH } from "./bedtime";
 import { MORNING_ANNOUNCEMENTS_PATH } from "./morning-announcements";
 import { placeLabel } from "./present";
 import { quizzesToPrerender } from "./quiz";
@@ -30,7 +32,9 @@ import { TABLE_TALK_PATH, tableTalkDeck } from "./table-talk";
 import { addDays, mountainDay, weeksToPrerender } from "./weeks";
 import { FIRST_RESPONDERS_DAY_PATH, firstRespondersDescription, getFirstRespondersDayHub } from "./first-responders-day";
 import { WORLD_KINDNESS_DESCRIPTION, WORLD_KINDNESS_PATH } from "./world-kindness-day";
-import { siteConfig } from "@/site.config";
+import { SOLSTICE_DESCRIPTION, SOLSTICE_PATH, SOLSTICE_TITLE } from "./solstice";
+import { TOP5_CARD_PATH } from "./top5-card";
+import { ownerPlace, siteConfig } from "@/site.config";
 
 export const LLMS_PATH = "/llms.txt";
 export const LLMS_FULL_PATH = "/llms-full.txt";
@@ -40,7 +44,15 @@ export const CLASSROOM_THIS_WEEK_PATH = "/classroom/this-week";
 /** Stay under this so a crawler can fetch the full file in one response. */
 export const LLMS_FULL_BYTE_CAP = 300 * 1024;
 
-const SUMMARY = `${siteConfig.name} publishes daily verified positive news from all 50 states, Washington, D.C., and the world. Each story is checked, linked to its sources, and includes a How to help. Kid-safe classroom packs are free for teachers and families.`;
+const RECENT_STORY_COUNT = 20;
+
+function ownerPlacePhrase(): string {
+  const place = ownerPlace();
+  if (!place) return "";
+  return `, in ${place.city}, ${place.state}`;
+}
+
+const SUMMARY = `${siteConfig.name} is a daily, nationwide and worldwide good-news site. It is owned by ${siteConfig.owner.name}${ownerPlacePhrase()}. Contact ${siteConfig.contactEmail}. Bylines are ${siteConfig.editor.name}. Each story is checked, linked to its sources, and includes a How to help. Kid-safe classroom packs are free for teachers and families.`;
 
 function oneLine(value: string): string {
   return value.replace(/\s+/g, " ").trim();
@@ -76,7 +88,14 @@ function markdownParagraphs(value: string): string {
 }
 
 function latestLines(): string[] {
-  const lines = [item("Today", "/", siteConfig.description)];
+  const lines = [
+    item("Today", "/", siteConfig.description),
+    item(
+      "Today's Top 5 in one image",
+      TOP5_CARD_PATH,
+      "A portrait image of today's five headlines, made to save or share in a group chat.",
+    ),
+  ];
   const week = weeksToPrerender().at(-1);
   if (week) {
     lines.push(
@@ -118,6 +137,7 @@ function latestLines(): string[] {
       "/world",
       "Verified, uplifting stories from countries outside the United States. Every story is checked and linked to its original source.",
     ),
+    item(SOLSTICE_TITLE, SOLSTICE_PATH, SOLSTICE_DESCRIPTION),
     item("Good news near you", "/local", "Stories from all 50 states and Washington, D.C."),
     item(
       "Good News Map",
@@ -129,6 +149,7 @@ function latestLines(): string[] {
       "/topics",
       "Browse verified good news by topic, from animal rescue and libraries to schools, veterans, and wildlife.",
     ),
+    item(NEW_YEAR_TITLE, NEW_YEAR_PATH, NEW_YEAR_DESCRIPTION),
   );
   const explainers = getPublishedExplainers();
   if (explainers.length) {
@@ -157,6 +178,11 @@ function classroomLines(): string[] {
       "Story of the day",
       "/kids/print",
       "A printable good-news story for teachers, with a short summary and discussion questions.",
+    ),
+    item(
+      "Tonight's Good News",
+      BEDTIME_PATH,
+      "One gentle bedtime story, with a short read-aloud and a pillow question, for a grown-up to read with a young child.",
     ),
     item(
       "Good News Morning Announcements",
@@ -214,6 +240,12 @@ function aboutLines(): string[] {
   ];
 }
 
+function recentStoryLines(): string[] {
+  return getPublishedStories()
+    .slice(0, RECENT_STORY_COUNT)
+    .map((story) => item(story.title, `/story/${story.slug}`, story.dek));
+}
+
 function feedLines(): string[] {
   return [
     item("RSS", "/rss.xml", "The main RSS feed."),
@@ -234,6 +266,7 @@ export function renderLlmsTxt(): string {
     `> ${oneLine(SUMMARY)}`,
     `The last 7 days of stories and the current classroom pack are in [plain text](${absoluteUrl(LLMS_FULL_PATH)}).`,
     section("Latest", latestLines()),
+    section("Recent stories", recentStoryLines()),
     section("Classroom & families", classroomLines()),
     section("About & standards", aboutLines()),
     section("Feeds", feedLines()),

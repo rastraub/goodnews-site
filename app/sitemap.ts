@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { CATEGORIES } from "@/lib/categories";
 import { ballotMonths, getBallot } from "@/lib/good-neighbor-data";
 import { editionMonth } from "@/lib/good-neighbor";
+import { READERS_CHOICE_PATH, readersChoicePhaseOn } from "@/lib/readers-choice";
 import { kidPlaces } from "@/lib/kids";
 import { ADVENT_PATH, adventIndexablePaths, getAdventCalendar } from "@/lib/advent";
 import { GIVING_TUESDAY_PATH, getGivingGuide } from "@/lib/giving-tuesday";
@@ -21,12 +22,14 @@ import { FIRST_RESPONDERS_DAY_PATH, getFirstRespondersDayHub } from "@/lib/first
 import { getOutlets } from "@/lib/outlets";
 import { FOLLOW_UPS_PATH, followUpEntries, storyContentDate } from "@/lib/follow-ups";
 import { getPublishedStories } from "@/lib/stories";
+import { TOP5_CARD_PATH } from "@/lib/top5-card";
 import { STATES } from "@/lib/states";
 import { parseMonthDaySlug } from "@/lib/calendar-day";
 import { BINGO_PATH, BREAK_INDEX_PATH, getBreakPack, listBreakEditions } from "@/lib/break-pack";
 
 import { CAREGIVERS_PATH, editionsToPrerender } from "@/lib/caregivers";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "@/lib/classroom-pack";
+import { countdownIndexable, countdownPath, COUNTDOWN_EDITIONS, getClassroomCountdown } from "@/lib/classroom-countdown";
 import { SERVICE_HOURS_PATH, TEENS_INDEX_PATH, teensToPrerender } from "@/lib/teens";
 
 import { COACHES_INDEX_PATH, coachPacksToPrerender } from "@/lib/coaches-pack";
@@ -52,13 +55,16 @@ import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
 import { calendarSitemapEntries } from "@/lib/good-news-calendar";
 import { getVeteransDayHub, VETERANS_DAY_PATH } from "@/lib/veterans-day";
 import { getWorldKindnessDayHub, WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
+import { getSolstice, SOLSTICE_PATH } from "@/lib/solstice";
 import { loadSpanishEditions } from "@/lib/spanish-editions";
 import { LIBRARIES_PATH } from "@/lib/libraries";
 import { digestsToPrerender, WORKPLACE_PATH } from "@/lib/workplace";
+import { BEDTIME_PATH, indexableBedtimeNights } from "@/lib/bedtime";
 import { mountainDay, weeksToPrerender } from "@/lib/weeks";
 import { listWebStories } from "@/lib/web-stories";
 import { PRESS_PATH } from "@/lib/press";
 import { newsBreakBanner } from "@/site.config";
+import { getYearNumbersSheet, yearNumbersPath } from "@/lib/year-numbers";
 import {
   getYearInReview,
   YEAR_IN_REVIEW_EDITIONS,
@@ -67,9 +73,11 @@ import {
   yearInReviewIndexPublic,
   yearInReviewPath,
 } from "@/lib/year-in-review";
+import { getNewYear, NEW_YEAR_PATH } from "@/lib/new-year";
 
 const STATIC_PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
   { path: "/", changeFrequency: "daily", priority: 1 },
+  { path: TOP5_CARD_PATH, changeFrequency: "daily", priority: 0.7 },
   { path: newsBreakBanner.path, changeFrequency: "daily", priority: 0.8 },
   { path: "/local", changeFrequency: "daily", priority: 0.8 },
   { path: "/heroes", changeFrequency: "daily", priority: 0.7 },
@@ -166,6 +174,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }, undefined);
   const veterans = getVeteransDayHub();
   const kindnessDay = getWorldKindnessDayHub();
+  const solstice = getSolstice();
   const responders = getFirstRespondersDayHub();
   const neighborMonths = ballotMonths();
   const neighborCurrent = editionMonth();
@@ -190,6 +199,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const yearReviews = YEAR_IN_REVIEW_EDITIONS.filter((edition) => yearInReviewIndexable(edition.year)).map((edition) =>
     getYearInReview(edition.year),
   );
+  const newYear = getNewYear();
 
   return [
     ...STATIC_PAGES.map((page) => ({
@@ -235,6 +245,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      url: absoluteUrl(SOLSTICE_PATH),
+      lastModified: solstice.latest ?? siteLatest,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    },
+    {
       url: absoluteUrl(FIRST_RESPONDERS_DAY_PATH),
       lastModified: responders.latest ?? siteLatest,
       changeFrequency: "weekly" as const,
@@ -253,17 +269,34 @@ export default function sitemap(): MetadataRoute.Sitemap {
           },
         ]
       : []),
-    ...yearReviews.map((review) => ({
-      url: absoluteUrl(yearInReviewPath(review.year)),
-      lastModified: review.latest ?? siteLatest,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    })),
+    ...yearReviews.flatMap((review) => {
+      const numbers = getYearNumbersSheet(review.year);
+      return [
+        {
+          url: absoluteUrl(yearInReviewPath(review.year)),
+          lastModified: review.latest ?? siteLatest,
+          changeFrequency: "weekly" as const,
+          priority: 0.8,
+        },
+        {
+          url: absoluteUrl(yearNumbersPath(review.year)),
+          lastModified: numbers.latest ?? review.latest ?? siteLatest,
+          changeFrequency: "weekly" as const,
+          priority: 0.6,
+        },
+      ];
+    }),
     {
       url: absoluteUrl("/world"),
       ...(worldLatest ? { lastModified: worldLatest } : {}),
       changeFrequency: "daily" as const,
       priority: 0.8,
+    },
+    {
+      url: absoluteUrl(NEW_YEAR_PATH),
+      lastModified: newYear.latest ?? siteLatest,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
     },
     {
       url: absoluteUrl("/good-neighbor"),
@@ -285,6 +318,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "monthly" as const,
         priority: 0.5,
       })),
+    ...(readersChoicePhaseOn() === "hidden"
+      ? []
+      : [
+          {
+            url: absoluteUrl(READERS_CHOICE_PATH),
+            lastModified: siteLatest,
+            changeFrequency: "daily" as const,
+            priority: 0.7,
+          },
+        ]),
     {
       url: absoluteUrl("/week"),
       lastModified: newestWeek?.latest ?? siteLatest,
@@ -381,6 +424,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily" as const,
       priority: 0.6,
     },
+    ...COUNTDOWN_EDITIONS.filter((edition) => countdownIndexable(edition.year)).map((edition) => {
+      const countdown = getClassroomCountdown(edition.year);
+      return {
+        url: absoluteUrl(countdownPath(edition.year)),
+        lastModified: countdown.latest ?? siteLatest,
+        changeFrequency: "weekly" as const,
+        priority: 0.6,
+      };
+    }),
     ...packs
       .slice()
       .reverse()
@@ -577,6 +629,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: briefing.date === mountainDay() ? 0.6 : 0.5,
     })),
     ...largePrintSitemapEntries(stories, siteLatest),
+    ...bedtimeSitemapEntries(),
     ...indexableHubs(hubs).map((hub) => ({
       url: absoluteUrl(hub.path),
       lastModified: hub.latest,
@@ -655,6 +708,24 @@ function starterSitemapEntries(siteLatest: string | undefined): MetadataRoute.Si
         changeFrequency: (week.inProgress ? "daily" : "weekly") as "daily" | "weekly",
         priority: week.inProgress ? 0.7 : 0.6,
       })),
+  ];
+}
+
+function bedtimeSitemapEntries(): MetadataRoute.Sitemap {
+  const today = mountainDay();
+  return [
+    {
+      url: absoluteUrl(BEDTIME_PATH),
+      lastModified: today,
+      changeFrequency: "daily",
+      priority: 0.6,
+    },
+    ...indexableBedtimeNights().map((night) => ({
+      url: absoluteUrl(night.path),
+      lastModified: night.date,
+      changeFrequency: (night.date === today ? "daily" : "weekly") as "daily" | "weekly",
+      priority: night.date === today ? 0.6 : 0.5,
+    })),
   ];
 }
 

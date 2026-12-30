@@ -93,10 +93,13 @@ export const PUBLISHER_LOGO = {
   height: 60,
 } as const;
 
-const feedTypes = {
-  "application/rss+xml": "/rss.xml",
-  "application/atom+xml": "/atom.xml",
-} as const;
+/** RSS and Atom links for `<link rel="alternate">`. A section may point at its own RSS file. */
+export function feedAlternateTypes(rssPath = "/rss.xml"): NonNullable<Metadata["alternates"]>["types"] {
+  return {
+    "application/rss+xml": rssPath,
+    "application/atom+xml": "/atom.xml",
+  };
+}
 
 /**
  * Canonical, hreflang, and feed links.
@@ -111,9 +114,7 @@ export function pageAlternates(
   return {
     canonical: path === "" ? "/" : path,
     languages: languages ?? hreflangAlternates(path),
-    types: feedPath
-      ? { "application/rss+xml": feedPath, "application/atom+xml": "/atom.xml" }
-      : feedTypes,
+    types: feedAlternateTypes(feedPath),
   };
 }
 

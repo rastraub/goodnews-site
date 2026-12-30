@@ -1,0 +1,377 @@
+body:has(.bedtime-page) {
+  background: #1b2430;
+  color: #f6f1e8;
+}
+
+body:has(.bedtime-page) header.nav {
+  background: #1b2430;
+  border-bottom-color: #314056;
+}
+
+body:has(.bedtime-page) .logo .name,
+body:has(.bedtime-page) .links,
+body:has(.bedtime-page) .links a,
+body:has(.bedtime-page) .links a.on,
+body:has(.bedtime-page) .links a.submit {
+  color: #f6f1e8;
+}
+
+body:has(.bedtime-page) .logo .name small {
+  color: #e4c27a;
+}
+
+body:has(.bedtime-page) .iconbtn {
+  background: #263244;
+  color: #f6f1e8;
+  border-color: #3d4d63;
+}
+
+body:has(.bedtime-page) .menu {
+  background: #263244;
+  border-color: #3d4d63;
+}
+
+body:has(.bedtime-page) .menu path {
+  stroke: #f6f1e8;
+}
+
+body:has(.bedtime-page) .catbar,
+body:has(.bedtime-page) .menu-panel.open {
+  background: #1b2430;
+  border-bottom-color: #314056;
+}
+
+body:has(.bedtime-page) .catbar a,
+body:has(.bedtime-page) .menu-panel.open a {
+  background: #263244;
+  color: #f6f1e8;
+  border-color: #3d4d63;
+}
+
+body:has(.bedtime-page) .catbar a.on {
+  background: #e4c27a;
+  color: #1b2430;
+  border-color: #e4c27a;
+}
+
+.bedtime-page {
+  background: #1b2430;
+  color: #f6f1e8;
+  padding: 28px 0 72px;
+}
+
+.bedtime {
+  max-width: 760px;
+}
+
+.bedtime .crumbs,
+.bedtime .crumbs a {
+  color: #ddd4c6;
+}
+
+.bedtime .crumbs a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.bedtime .kicker {
+  color: #e4c27a;
+}
+
+.bedtime h1,
+.bedtime h2,
+.bedtime-question h2,
+.bedtime-archive h2,
+.bedtime-signup h2 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #f6f1e8;
+}
+
+.bedtime h1 {
+  font-size: clamp(36px, 5vw, 52px);
+  line-height: 1.08;
+  margin: 12px 0 8px;
+}
+
+.bedtime-when,
+.bedtime-place,
+.bedtime-note,
+.bedtime-hint,
+.bedtime-byline,
+.bedtime-source {
+  color: #ddd4c6;
+}
+
+.bedtime-when {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+.bedtime-note,
+.bedtime-hint {
+  font-size: 17px;
+  line-height: 1.5;
+  max-width: 62ch;
+}
+
+.bedtime-photo {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: 24px;
+  overflow: hidden;
+  margin: 22px 0 28px;
+  background: #243044;
+}
+
+.bedtime h2 {
+  font-size: clamp(28px, 4vw, 36px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+
+.bedtime-place {
+  margin: 0 0 16px;
+  font-size: 17px;
+}
+
+.bedtime-read,
+.bedtime-question p,
+.bedtime-goodnight {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.45;
+  max-width: 38ch;
+}
+
+.bedtime-read {
+  margin: 0 0 28px;
+}
+
+.bedtime-question {
+  background: #243044;
+  border-radius: 20px;
+  padding: 22px 24px;
+  margin: 0 0 22px;
+}
+
+.bedtime-question h2 {
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e4c27a;
+  margin: 0 0 10px;
+}
+
+.bedtime-question p {
+  margin: 0;
+  font-size: clamp(20px, 2.6vw, 24px);
+}
+
+.bedtime-listen {
+  margin: 8px 0 8px;
+}
+
+.bedtime-listen button,
+.bedtime-listen select {
+  background-color: #263244;
+  color: #f6f1e8;
+  border: 1px solid #3d4d63;
+}
+
+.bedtime-listen select option {
+  background: #263244;
+  color: #f6f1e8;
+}
+
+.bedtime-listen .listen-play {
+  background: #e4c27a;
+  color: #1b2430;
+  border-color: #e4c27a;
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 16px;
+}
+
+.bedtime-listen .listen-play.is-active {
+  background: #f3d59a;
+  color: #1b2430;
+}
+
+.bedtime-listen .listen-note,
+.bedtime-listen .listen-progress {
+  color: #ddd4c6;
+}
+
+.bedtime .btn-ink {
+  background: #e4c27a;
+  color: #1b2430;
+}
+
+.bedtime .gift-signup-link,
+.bedtime .gift-signup-link a {
+  color: #f3d59a;
+}
+
+.bedtime .stack-form {
+  display: grid;
+  gap: 10px;
+}
+
+.bedtime .stack-form input,
+.bedtime .stack-form .btn,
+.bedtime .state-pref,
+.bedtime .state-pref select {
+  width: 100%;
+  max-width: none;
+}
+
+.bedtime-goodnight {
+  margin: 28px 0 12px;
+}
+
+.bedtime-byline,
+.bedtime-source {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.bedtime-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.bedtime-grownup {
+  color: #f3d59a;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.bedtime-archive,
+.bedtime-signup {
+  margin-top: 42px;
+}
+
+.bedtime-archive h2,
+.bedtime-signup h2 {
+  font-size: 28px;
+  margin: 0 0 12px;
+}
+
+.bedtime-archive ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.bedtime-archive a {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #243044;
+  color: #f6f1e8;
+  line-height: 1.35;
+}
+
+.bedtime-archive a span {
+  color: #e4c27a;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bedtime-archive a[aria-current="page"] {
+  box-shadow: inset 0 0 0 2px #e4c27a;
+}
+
+.bedtime-signup p {
+  color: #ddd4c6;
+  margin: 0 0 14px;
+  max-width: 62ch;
+}
+
+.bedtime .field span,
+.bedtime .state-pref {
+  color: #f6f1e8;
+}
+
+.bedtime a:focus-visible,
+.bedtime button:focus-visible,
+.bedtime select:focus-visible,
+.bedtime input:focus-visible {
+  outline: 3px solid #f3d59a;
+  outline-offset: 3px;
+}
+
+.bedtime .is-speaking {
+  background: #3a3324;
+  border-radius: 12px;
+  color: #f6f1e8;
+}
+
+@media (max-width: 720px) {
+  .bedtime-page {
+    padding-top: 12px;
+  }
+
+  .bedtime-read,
+  .bedtime-goodnight {
+    max-width: none;
+  }
+}
+
+@media print {
+  body:has(.bedtime-page) {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .bedtime-page,
+  .bedtime {
+    background: #fff !important;
+    color: #000 !important;
+    max-width: none;
+    padding: 0;
+  }
+
+  .bedtime h1,
+  .bedtime h2,
+  .bedtime-question h2,
+  .bedtime-read,
+  .bedtime-question p,
+  .bedtime-goodnight,
+  .bedtime-when,
+  .bedtime-place,
+  .bedtime-note,
+  .bedtime-byline,
+  .bedtime-source,
+  .bedtime .kicker {
+    color: #000 !important;
+  }
+
+  .bedtime-question {
+    background: transparent;
+    border: 1pt solid #000;
+    border-radius: 0;
+    padding: 8pt 10pt;
+  }
+
+  .bedtime-photo {
+    max-height: 2.4in;
+    border-radius: 0;
+    break-inside: avoid;
+  }
+
+  .bedtime-read,
+  .bedtime-question,
+  .bedtime-goodnight {
+    break-inside: avoid;
+  }
+}
