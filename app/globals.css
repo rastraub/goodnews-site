@@ -1016,6 +1016,17 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .fr-map-wrap{max-width:none}
 }
 
+.fb-map-wrap{max-width:820px;margin:8px auto 18px}
+.fb-map-wrap .map{border-radius:28px;border:1px solid var(--line);overflow:hidden;min-height:280px}
+.card.fb-gap,.card[id^="fb-"]{scroll-margin-top:24px}
+.card.fb-gap{background:transparent;box-shadow:none;border:1px dashed #E4D8C4}
+.fb-gap .body{padding-bottom:22px}
+.fb-gap .btn{align-self:flex-start;margin-top:4px}
+.fb-cta .btn-ink{color:#fff}
+@media (max-width:700px){
+  .fb-map-wrap{max-width:none}
+}
+
 .gn-wrap{padding:8px 0 72px}
 .page-hero .lede + .lede{margin-top:10px}
 .page-hero .byline{display:block;margin-top:16px}
