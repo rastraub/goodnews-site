@@ -28,7 +28,6 @@ howToHelp:
     url: "https://oklahomawarriors.org"
     kind: donate
 featured: false
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

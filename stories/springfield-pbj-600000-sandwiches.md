@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.wandtv.com/2026/12/29/pbj-springfield-celebrates-5-years-more-than-600000-sandwiches-made/"
     kind: learn
 featured: false
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true
