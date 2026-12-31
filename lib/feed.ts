@@ -123,6 +123,11 @@ export function inoreaderSubscribeUrl(feedUrl: string) {
   return `https://www.inoreader.com/?add_feed=${encodeURIComponent(feedUrl)}`;
 }
 
+/** NewsBlur Add Site dialog. Documented at https://www.newsblur.com/api */
+export function newsblurSubscribeUrl(feedUrl: string) {
+  return `https://www.newsblur.com/?url=${encodeURIComponent(feedUrl)}`;
+}
+
 function feedView(options: FeedOptions, fallbackSelf: string) {
   return {
     stories: (options.stories ?? feedStories()).slice(0, FEED_LIMIT),
