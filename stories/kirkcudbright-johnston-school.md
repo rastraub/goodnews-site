@@ -27,7 +27,6 @@ howToHelp:
     url: "https://www.bbc.co.uk/news/articles/cqy7rremp6lmo"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "BBC News reported on December 27, 2026, that a closed school in Kirkcudbright, Scotland, has a new life. The town bought the old Johnston Primary for £1 after it had stood empty for about 10 years. The building now holds a planetarium, a nursery, and a pottery. People who grew up nearby can visit and look at the stars under the dome. One teacher who left to study space science came back to work there. The trust that looks after the building says it supports jobs and gives neighbors a place to meet. The news is this one school, brought back by the people who live around it."
 kidQuestions:
