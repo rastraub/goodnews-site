@@ -29,7 +29,6 @@ howToHelp:
     url: "https://www.nationaltrust.org.uk/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "The Guardian reported on December 29, 2026, that water voles are living again along the River Wey in England. For more than 20 years the small river animals had almost disappeared from this area because American mink hunted them. After a mink-control program, teams released more than 700 water voles along 87 miles of the river in Hampshire and Surrey. People now find tiny star-shaped footprints on the banks and hear a plop as a vole drops into the water. Cameras and water tests help watch the animals. The voles are settling in on the upper river. The work is not finished, but the shy animals are back."
 kidQuestions:
