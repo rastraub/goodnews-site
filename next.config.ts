@@ -65,6 +65,17 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
       { source: "/advent", destination: "/advent/2026", permanent: false },
+      // Signup aliases used on flyers, QR codes, and older outreach. 308 to /subscribe.
+      // Next.js forwards the incoming query string (utm_source, utm_medium, utm_campaign).
+      // Keep this list in sync with scripts/check-subscribe-redirects.ts.
+      { source: "/newsletter", destination: "/subscribe", permanent: true },
+      { source: "/signup", destination: "/subscribe", permanent: true },
+      { source: "/sign-up", destination: "/subscribe", permanent: true },
+      { source: "/join", destination: "/subscribe", permanent: true },
+      { source: "/email", destination: "/subscribe", permanent: true },
+      { source: "/top5", destination: "/subscribe", permanent: true },
+      { source: "/top-5", destination: "/subscribe", permanent: true },
+      { source: "/daily", destination: "/subscribe", permanent: true },
     ];
   },
   // No middleware.ts. A middleware function runs on every request, including static
