@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmailSignup } from "@/components/email-signup";
+import { HundredDayCallout } from "@/components/hundred-day-callout";
 import { JsonLd } from "@/components/json-ld";
 import { StoryImage } from "@/components/story-image";
 import {
@@ -10,6 +11,7 @@ import {
   packsToPrerender,
 } from "@/lib/classroom-pack";
 import { openGraphImage } from "@/lib/feed-image";
+import { HUNDRED_GOOD_THINGS_PATH } from "@/lib/hundred-good-things";
 import { classroomJsonLd, listingMeta } from "@/lib/seo";
 import { formatLongDate, launchWeekStart } from "@/lib/weeks";
 import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
@@ -79,6 +81,7 @@ export default function ClassroomIndexPage() {
         </p>
         <p className="link-pills">
           <Link href="/kids">Classroom stories</Link>
+          <Link href={HUNDRED_GOOD_THINGS_PATH}>100 good things</Link>
           <Link href="/teens">Good News for Teens</Link>
 
           <Link href={COACHES_INDEX_PATH}>For coaches</Link>
@@ -94,6 +97,7 @@ export default function ClassroomIndexPage() {
           <Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link>
           <a href="#teachers">Teacher email</a>
         </p>
+        <HundredDayCallout />
       </div>
       <div className="wrap" style={{ paddingTop: 28 }}>
         {newestFirst.length ? (

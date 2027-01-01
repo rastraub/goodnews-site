@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { BreakPromo } from "@/components/break-promo";
+import { HundredDayCallout } from "@/components/hundred-day-callout";
 import { EmailSignup } from "@/components/email-signup";
 import { KindnessLinks } from "@/components/kindness-links";
 import { JsonLd } from "@/components/json-ld";
@@ -22,6 +23,7 @@ import { HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
 import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
 
 import { ADVENT_PATH } from "@/lib/advent";
+import { HUNDRED_GOOD_THINGS_PATH } from "@/lib/hundred-good-things";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
@@ -85,6 +87,7 @@ export function KidsBrowse({ page }: { page: number }) {
           <Link href="/kids/print">Print the story of the day</Link>
           <Link href={LARGE_PRINT_PATH}>Large-print edition</Link>
           <Link href="/classroom">Good News Friday packs</Link>
+          <Link href={HUNDRED_GOOD_THINGS_PATH}>100 good things</Link>
           <Link href="/teens">Good News for Teens</Link>
 
           <Link href={COACHES_INDEX_PATH}>For coaches</Link>
@@ -111,6 +114,7 @@ export function KidsBrowse({ page }: { page: number }) {
             segments={kidListSegments(listed)}
           />
         ) : null}
+        <HundredDayCallout />
         <BreakPromo />
         <KindnessLinks />
         {places.length ? (

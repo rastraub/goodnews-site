@@ -370,6 +370,8 @@ export function classroomJsonLd(options: {
   learningResourceType: "lesson plan" | "collection of lesson plans" | "activity" | "collection of activities";
   /** Overrides the child resource type. Story links stay reading passages. */
   itemLearningResourceType?: string;
+  /** How many list entries to emit. Defaults to 40 so a long archive stays compact. */
+  listLimit?: number;
   timeRequired?: string;
   /** Defaults to teachers, which is the classroom pack. */
   audienceRoles?: readonly ("teacher" | "parent")[];
@@ -422,7 +424,7 @@ export function classroomJsonLd(options: {
         mainEntity: {
           "@type": "ItemList",
           numberOfItems: options.resources.length,
-          itemListElement: options.resources.slice(0, 40).map((resource, index) => ({
+          itemListElement: options.resources.slice(0, options.listLimit ?? 40).map((resource, index) => ({
             "@type": "ListItem",
             position: index + 1,
             item: {

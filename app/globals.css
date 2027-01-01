@@ -1555,3 +1555,51 @@ img.signature-badge{width:180px;height:40px;object-fit:contain;background:transp
   .yir-class-story{break-inside:avoid;page-break-inside:avoid}
   .yir-class-story h3,.yir-print h2{color:#000}
 }
+
+.hundred-group{margin-top:36px}
+.hundred-group h2,.hundred-sheet h2{font-family:var(--font-serif);font-size:32px;font-weight:600;letter-spacing:-.02em;margin:0 0 8px}
+.hundred-list,.hundred-checks{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}
+.hundred-list li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.hundred-kicker,.hundred-meta{color:var(--ink2);font-size:14px;margin:0}
+.hundred-line-link{margin:6px 0;font-size:18px;line-height:1.45}
+.hundred-line-link a,.hundred-check-item a{color:inherit}
+.hundred-print-tools{margin:28px 0 8px}
+.hundred-print-tools h2{font-family:var(--font-serif);font-size:32px;font-weight:600;margin:0 0 8px}
+.hundred-sheet{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.hundred-sheet h3{font-family:var(--font-serif);font-size:22px;font-weight:600;margin:18px 0 8px}
+.hundred-check-item{display:flex;gap:10px;align-items:flex-start;break-inside:avoid;page-break-inside:avoid}
+.hundred-check-item > span{display:grid;gap:6px;min-width:0}
+.hundred-box{width:16px;height:16px;border:1.5px solid var(--ink);border-radius:3px;flex:none;margin-top:3px}
+.hundred-check-label{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--gold-d)}
+.hundred-check-item a,.hundred-check-item .hundred-meta{display:block}
+.hundred-prompt{font-weight:650;margin:14px 0 6px}
+.hundred-lines{display:grid;gap:8px}
+.hundred-write{display:block;border-bottom:1.5px solid var(--ink);height:2em}
+.hundred-draw{border:1.5px solid var(--ink);border-radius:12px;min-height:280px;margin-top:4px}
+.hundred-kind-grid{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.hundred-kind-grid li{border:1px solid var(--ink);border-radius:8px;min-height:72px;padding:4px 6px;font-size:12px;font-weight:700;color:var(--muted)}
+#stories,#checklist,#favorite-k2,#favorite-upper,#kind-grid,#teachers,#animals,#kids,#science,#nature,#sports,#community,#wildlife,#libraries,#schools,#heroes{scroll-margin-top:24px}
+@media (min-width:800px){
+  .hundred-kind-grid{grid-template-columns:repeat(10,1fr)}
+  .hundred-kind-grid li{min-height:84px}
+}
+@media print {
+  .hundred-sheet{border:0;border-radius:0;padding:0;margin:0;background:#fff;break-before:page;page-break-before:always}
+  .hundred-sheet.is-checklist{break-before:auto;page-break-before:auto}
+  body[data-hundred-print] .hundred-sheet{break-before:auto;page-break-before:auto}
+  body[data-hundred-print="checklist"] .hundred-sheet:not(.is-checklist),
+  body[data-hundred-print="k2"] .hundred-sheet:not(.is-k2),
+  body[data-hundred-print="upper"] .hundred-sheet:not(.is-upper),
+  body[data-hundred-print="grid"] .hundred-sheet:not(.is-grid){display:none !important}
+  .hundred-sheet h2,.hundred-sheet h3,.hundred-sheet p,.hundred-sheet a,.hundred-check-label{color:#000 !important}
+  .hundred-box{border-color:#000}
+  .hundred-check-item{break-inside:avoid;page-break-inside:avoid}
+  .hundred-check-item a{font-size:11pt;line-height:1.35;text-decoration:none}
+  .hundred-meta{font-size:9pt}
+  .is-k2,.is-upper{break-inside:avoid;page-break-inside:avoid}
+  .hundred-draw{height:4.4in;min-height:0;border-radius:0;border-color:#000}
+  .hundred-write{border-color:#000;height:0.42in}
+  .hundred-kind-grid{grid-template-columns:repeat(10,1fr);gap:3pt}
+  .hundred-kind-grid li{min-height:0;height:0.62in;border-radius:0;border:1pt solid #000;color:#000}
+  .is-grid{break-inside:avoid;page-break-inside:avoid}
+}

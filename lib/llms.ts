@@ -15,6 +15,7 @@ import {
   type ClassroomPack,
 } from "./classroom-pack";
 import { EXPLAINER_INDEX_DESCRIPTION, EXPLAINER_INDEX_PATH, explainerPath, getPublishedExplainers } from "./explainers";
+import { HUNDRED_GOOD_THINGS_DESCRIPTION, HUNDRED_GOOD_THINGS_PATH, HUNDRED_GOOD_THINGS_TITLE } from "./hundred-good-things";
 import { currentHelp } from "./follow-ups";
 import { HELP_KIND_LABEL } from "./help";
 import { FEED_CACHE_CONTROL } from "./http-cache";
@@ -153,6 +154,7 @@ function classroomLines(): string[] {
   }
   lines.push(
     item("Good news for kids", "/kids", "Classroom stories with a short summary and discussion questions."),
+    item(HUNDRED_GOOD_THINGS_TITLE, HUNDRED_GOOD_THINGS_PATH, HUNDRED_GOOD_THINGS_DESCRIPTION),
     item(
       "Story of the day",
       "/kids/print",

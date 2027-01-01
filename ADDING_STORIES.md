@@ -705,6 +705,20 @@ Kindness Bingo acts live in `data/kindness-bingo.ts`. Each act is one short free
 Family activity links are the array in `data/break-activities.ts`. Add a row only when that route already exists on `main`. `href: "latest-quiz"` points at the newest Good News Quiz. Set `editions` when a link belongs on one pack only, such as Table Talk on the Thanksgiving edition.
 
 
+## 100th day of school
+
+`/classroom/100-good-things` is 100 classroom stories for the 100th day of school, in ten groups of ten. The page stays up all year. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+A story is eligible when it is already a classroom story: `kidFriendly`, with a read-aloud `kidSummary` and at least two discussion questions. The line on the page is that `kidSummary`, or the dek when the summary is missing. Do not write a new sentence for this list. Each line links to the story, and the source name stays on the line.
+
+The ten groups are animal rescues, kids helping, science, nature, sports, community, wildlife, libraries, schools, and people who helped. A story is filed in the first group it matches, so it appears once. Pins can move a classroom story into a different group. The pick prefers a state or country that is not already on the list, then the newer story. It is rebuilt at deploy time.
+
+Editor pins and excludes live in `data/100-good-things-pins.json`:
+
+`exclude` drops a slug even when it would qualify. `pins` names the group: `animals`, `kids`, `science`, `nature`, `sports`, `community`, `wildlife`, `libraries`, `schools`, or `heroes`. Keep every group key. A pin has to be a published classroom story, and it cannot also be excluded. A bad slug fails `npm run validate-stories` and the build. Leave every array empty to keep the automatic pick. The card says "Pinned" when a pin is in use.
+
+The kids page and Good News Friday link here all year. From January 11 through February 19, America/Denver, those two hubs also show a callout. A static build picks the day up on the next deploy. The page is in the sitemap. A production deploy pings it through IndexNow. There is no form, and the printables do not send anything a student writes.
+
 ## Good News for Teens
 
 `/teens` lists weeks, newest first. `/teens/YYYY-MM-DD` is one week. The date is the Monday of that week, from `weekStart()` in `lib/weeks.ts`, on the Denver edition calendar. The first page is launch week. A later Monday is not a page until that week has started.

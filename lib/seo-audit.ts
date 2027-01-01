@@ -21,6 +21,7 @@ import { AMBASSADOR_CERTIFICATE_PATH, AMBASSADORS_PATH, shoutoutsPath } from "./
 import { CATEGORIES } from "./categories";
 import { CALENDAR_ICS_PATH, CALENDAR_PATH } from "./calendar-path";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "./classroom-pack";
+import { HUNDRED_GOOD_THINGS_PATH } from "./hundred-good-things";
 import { COUNTRIES } from "./countries";
 import { EXPLAINER_INDEX_PATH, explainerJsonLd, explainerPath, explainersForStory, getPublishedExplainers, storiesForExplainer } from "./explainers";
 import { storyFeedImage } from "./feed-image";
@@ -426,6 +427,7 @@ function buildRoutes(): RouteSpec[] {
     { path: "/week", kind: "week-index", expect: "index", file: "app/(site)/week/page.tsx", schema: "listing", sourceFile: "app/(site)/week/page.tsx" },
     { path: "/quiz", kind: "quiz-index", expect: "index", file: "app/(site)/quiz/page.tsx", schema: "entity", sourceFile: "app/(site)/quiz/page.tsx" },
     { path: CLASSROOM_INDEX_PATH, kind: "classroom-index", expect: "index", file: "app/(site)/classroom/page.tsx", schema: "entity", sourceFile: "app/(site)/classroom/page.tsx" },
+    { path: HUNDRED_GOOD_THINGS_PATH, kind: "hundred-good-things", expect: "index", file: "app/(site)/classroom/100-good-things/page.tsx", schema: "entity", sourceFile: "app/(site)/classroom/100-good-things/page.tsx" },
     { path: EXPLAINER_INDEX_PATH, kind: "explainer-index", expect: "index", file: "app/(site)/explainers/page.tsx", schema: "entity", sourceFile: "app/(site)/explainers/page.tsx" },
     { path: ON_THIS_DAY_INDEX_PATH, kind: "on-this-day-index", expect: "index", file: "app/(site)/on-this-day/page.tsx", schema: "entity", sourceFile: "app/(site)/on-this-day/page.tsx" },
     { path: ON_THIS_DAY_TODAY_PATH, kind: "on-this-day-today", expect: "noindex", file: "app/(site)/on-this-day/today/page.tsx" },
@@ -1262,6 +1264,7 @@ function contentEdges(link: (from: string, href: string) => void) {
     "/web-stories",
     ON_THIS_DAY_TODAY_PATH,
     CLASSROOM_INDEX_PATH,
+    HUNDRED_GOOD_THINGS_PATH,
     AMBASSADORS_PATH,
     WORLD_KINDNESS_PATH,
     VETERANS_DAY_PATH,

@@ -210,6 +210,19 @@ import {
   type AnnouncementCandidate,
 } from "../lib/morning-announcements";
 import { classroomJsonLd } from "../lib/seo";
+import {
+  GOOD_THING_GROUPS,
+  HUNDRED_GOOD_THINGS_PATH,
+  buildGoodThings,
+  getHundredGoodThings,
+  goodThingLine,
+  homeGroupId,
+  hundredDayCalloutVisible,
+  parseHundredPins,
+  placeCountCopy,
+  type GoodThingSource,
+  type HundredPins,
+} from "../lib/hundred-good-things";
 import { MAX_PRERENDERED_PAGES, pageCount, STATIC_STORY_CAP } from "../lib/paging";
 import {
   MAX_PRERENDERED_WEEKS,
@@ -7971,6 +7984,228 @@ function assertLargePrint() {
 
 const stories = loadAllStories();
 
+function emptyHundredPins(pins: Partial<HundredPins["pins"]> = {}, exclude: string[] = []): HundredPins {
+  return {
+    exclude,
+    pins: {
+      animals: [],
+      kids: [],
+      science: [],
+      nature: [],
+      sports: [],
+      community: [],
+      wildlife: [],
+      libraries: [],
+      schools: [],
+      heroes: [],
+      ...pins,
+    },
+  };
+}
+
+function hundredFixture(overrides: Partial<GoodThingSource> & Pick<GoodThingSource, "slug">): GoodThingSource {
+  return {
+    title: `${overrides.slug} is a classroom story with a real title`,
+    dek: "A deck long enough to stand in when a classroom summary is missing from the file.",
+    date: "2026-10-01",
+    city: "Town",
+    country: "ZZ",
+    state: undefined,
+    alsoStates: [],
+    category: "community",
+    tags: ["kindness"],
+    sourceName: "Example News",
+    sourceUrl: "https://example.com/hundred",
+    kidFriendly: true,
+    kidSummary: "A classroom summary that a teacher can read aloud without adding a fact.",
+    kidQuestions: ["What happened in the story we read?", "Who helped, and how?"],
+    ...overrides,
+  };
+}
+
+function assertHundredGoodThings() {
+  if (!hundredDayCalloutVisible("2027-01-11") || !hundredDayCalloutVisible("2027-02-19") || !hundredDayCalloutVisible("2026-01-11")) {
+    throw new Error("The 100 good things callout should show January 11 through February 19, every year.");
+  }
+  if (
+    hundredDayCalloutVisible("2027-01-10") ||
+    hundredDayCalloutVisible("2027-02-20") ||
+    hundredDayCalloutVisible("2027-12-15") ||
+    hundredDayCalloutVisible("01-11")
+  ) {
+    throw new Error("The 100 good things callout should stay off outside January 11 through February 19.");
+  }
+  if (hundredDayCalloutVisible(mountainDay(new Date("2027-01-11T06:59:00Z")))) {
+    throw new Error("January 10 in Denver should stay outside the callout.");
+  }
+  if (!hundredDayCalloutVisible(mountainDay(new Date("2027-01-11T07:00:00Z")))) {
+    throw new Error("January 11 in Denver should open the callout.");
+  }
+  if (!hundredDayCalloutVisible(mountainDay(new Date("2027-02-20T06:59:00Z")))) {
+    throw new Error("February 19 in Denver should keep the callout up.");
+  }
+  if (hundredDayCalloutVisible(mountainDay(new Date("2027-02-20T07:00:00Z")))) {
+    throw new Error("February 20 in Denver should close the callout.");
+  }
+
+  if (goodThingLine({ kidSummary: "One\n  line.", dek: "A deck long enough to be the fallback summary." }) !== "One line.") {
+    throw new Error("The classroom line should use the kid summary, as one line.");
+  }
+  if (goodThingLine({ dek: "A deck long enough to be the fallback summary." }) !== "A deck long enough to be the fallback summary.") {
+    throw new Error("A story without a kid summary should use its dek.");
+  }
+  if (placeCountCopy(["CO", "DC"], ["FR", "KE"]) !== "These stories are filed in 1 state, Washington, D.C., and 2 countries.") {
+    throw new Error("Place copy should count states, Washington, D.C., and countries.");
+  }
+  if (homeGroupId(hundredFixture({ slug: "both", tags: ["youth-sports", "kids"], category: "community" })) !== "sports") {
+    throw new Error("A story should be filed in the first matching group.");
+  }
+  if (homeGroupId(hundredFixture({ slug: "neighbor", tags: ["kindness"], category: "community" })) !== "community") {
+    throw new Error("A kindness story with no narrower tag should land in community.");
+  }
+
+  const home: Record<(typeof GOOD_THING_GROUPS)[number]["id"], { tags: string[]; category: string }> = {
+    animals: { tags: ["animal-rescue"], category: "animals" },
+    kids: { tags: ["kids"], category: "community" },
+    science: { tags: [], category: "science" },
+    nature: { tags: ["parks"], category: "community" },
+    sports: { tags: ["youth-sports"], category: "community" },
+    community: { tags: ["kindness"], category: "community" },
+    wildlife: { tags: ["wildlife-conservation"], category: "animals" },
+    libraries: { tags: ["libraries"], category: "community" },
+    schools: { tags: ["schools"], category: "community" },
+    heroes: { tags: [], category: "heroes" },
+  };
+  const stories: GoodThingSource[] = [];
+  let n = 0;
+  for (const group of GOOD_THING_GROUPS) {
+    const spec = home[group.id];
+    for (let index = 0; index < 10; index += 1) {
+      n += 1;
+      stories.push(
+        hundredFixture({
+          slug: `${group.id}-place-${index}`,
+          date: "2026-10-01",
+          country: `p${String(n).padStart(2, "0")}`,
+          category: spec.category,
+          tags: spec.tags,
+        }),
+      );
+    }
+    const first = stories[stories.length - 10];
+    stories.push(
+      hundredFixture({
+        slug: `${group.id}-repeat`,
+        date: "2026-12-01",
+        country: first?.country ?? "p00",
+        state: first?.state,
+        category: spec.category,
+        tags: spec.tags,
+      }),
+    );
+  }
+  const animalRepeat = stories.find((story) => story.slug === "animals-repeat");
+  const animalFirst = stories.find((story) => story.slug === "animals-place-0");
+  if (animalRepeat && animalFirst) {
+    animalRepeat.country = "US";
+    animalRepeat.state = "CO";
+    animalRepeat.alsoStates = ["UT"];
+    animalFirst.country = "US";
+    animalFirst.state = "CO";
+  }
+
+  const picked = buildGoodThings(stories, emptyHundredPins());
+  if (picked.pinErrors.length) throw new Error(`Fixture selection failed: ${picked.pinErrors.join("; ")}`);
+  if (picked.items.length !== 100 || new Set(picked.items.map((item) => item.slug)).size !== 100) {
+    throw new Error("Selection should return 100 different stories.");
+  }
+  if (picked.groups.some((group) => group.items.length !== 10)) throw new Error("Each group should hold 10 stories.");
+  for (const group of picked.groups) {
+    const places = new Set(group.items.map((item) => (item.country === "US" ? `US:${item.state ?? ""}` : item.country)));
+    if (places.size !== 10) throw new Error(`${group.title} should use 10 different places before it repeats one.`);
+  }
+  if (!picked.items.some((item) => item.slug === "animals-repeat") || picked.items.some((item) => item.slug === "animals-place-0")) {
+    throw new Error("A newer story should take a shared place, and the older copy should stay off the list.");
+  }
+  if (!picked.stateCodes.includes("CO") || !picked.stateCodes.includes("UT") || picked.countries !== 99) {
+    throw new Error(`Also-states should count. Got ${picked.stateCodes.join(",")} and ${picked.countries} countries.`);
+  }
+  const again = buildGoodThings(stories, emptyHundredPins());
+  if (again.items.map((item) => item.slug).join() !== picked.items.map((item) => item.slug).join()) {
+    throw new Error("The same archive should pick the same 100 stories.");
+  }
+
+  const pinned = buildGoodThings(stories, emptyHundredPins({ animals: ["community-place-1"] }));
+  const animalGroup = pinned.groups.find((group) => group.id === "animals");
+  if (animalGroup?.items[0]?.slug !== "community-place-1" || !animalGroup.items[0]?.pinned) {
+    throw new Error("A pin should lead its group even when the tags file the story somewhere else.");
+  }
+  if (pinned.groups.find((group) => group.id === "community")?.items.some((item) => item.slug === "community-place-1")) {
+    throw new Error("A pinned story should not also appear in its old group.");
+  }
+
+  const excluded = buildGoodThings(stories, emptyHundredPins({}, ["libraries-place-3"]));
+  if (excluded.items.some((item) => item.slug === "libraries-place-3")) throw new Error("An excluded story should stay off the list.");
+  if (excluded.groups.find((group) => group.id === "libraries")?.items.length !== 10) {
+    throw new Error("An exclude should be replaced from the same group.");
+  }
+
+  const blocked = hundredFixture({ slug: "not-for-class", kidFriendly: false, kidSummary: undefined, kidQuestions: undefined, tags: ["animal-rescue"], category: "animals" });
+  const draft = hundredFixture({ slug: "still-a-draft", draft: true, tags: ["animal-rescue"], category: "animals" });
+  const without = buildGoodThings([...stories, blocked, draft], emptyHundredPins());
+  if (without.items.some((item) => item.slug === "not-for-class" || item.slug === "still-a-draft")) {
+    throw new Error("Drafts and stories that fail the classroom filter should stay off the list.");
+  }
+
+  const missing = buildGoodThings(stories, emptyHundredPins({ science: ["no-such-story"] }));
+  if (!missing.pinErrors.some((error) => error.includes("no-such-story"))) throw new Error("A pin has to name a published story.");
+  const both = buildGoodThings(stories, emptyHundredPins({ kids: ["kids-place-2"] }, ["kids-place-2"]));
+  if (!both.pinErrors.some((error) => error.includes("also excluded"))) throw new Error("An exclude should win over a pin.");
+  const duplicate = buildGoodThings(stories, emptyHundredPins({ sports: ["sports-place-1", "sports-place-1"] }));
+  if (!duplicate.pinErrors.some((error) => error.includes("more than once"))) throw new Error("A slug should be pinned once.");
+  const short = buildGoodThings([hundredFixture({ slug: "only-one", tags: ["kindness"] })], emptyHundredPins());
+  if (!short.pinErrors.some((error) => error.includes("needs 10"))) throw new Error("A short group should fail the build.");
+
+  let threw = false;
+  try {
+    parseHundredPins({ exclude: ["Not A Slug"], pins: emptyHundredPins().pins });
+  } catch {
+    threw = true;
+  }
+  if (!threw) throw new Error("A pin file with a bad slug should fail.");
+
+  const live = getHundredGoodThings();
+  if (live.items.length !== 100 || new Set(live.items.map((item) => item.slug)).size !== 100) {
+    throw new Error("The archive list should be 100 different classroom stories.");
+  }
+  if (live.groups.length !== 10 || live.groups.some((group) => group.items.length !== 10)) {
+    throw new Error("The archive list should be 10 groups of 10.");
+  }
+  if (live.items.map((item) => item.number).join() !== Array.from({ length: 100 }, (_, index) => index + 1).join()) {
+    throw new Error("The 100 stories should be numbered in order.");
+  }
+  for (const item of live.items) {
+    if (!item.line || /\n/.test(item.line) || !item.sourceName || !item.sourceUrl.startsWith("https://")) {
+      throw new Error(`${item.slug} is missing its one-line summary or its source.`);
+    }
+  }
+  if (live.states < 25 || live.countries < 15) {
+    throw new Error(`The 100 stories should spread out. Got ${live.states} states and ${live.countries} countries.`);
+  }
+  if (!sitemap().some((entry) => entry.url === absoluteUrl(HUNDRED_GOOD_THINGS_PATH))) {
+    throw new Error("The sitemap should include /classroom/100-good-things.");
+  }
+  for (const file of ["app/(site)/kids/browse.tsx", "app/(site)/classroom/page.tsx", "components/hundred-day-callout.tsx"]) {
+    const text = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (!text.includes("HUNDRED_GOOD_THINGS_PATH") || !text.includes("HundredDayCallout")) {
+      throw new Error(`${file} should link the 100 good things page and the seasonal callout.`);
+    }
+  }
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("HUNDRED_GOOD_THINGS_PATH")) throw new Error("IndexNow should ping the 100 good things page.");
+  console.log(`100 good things: ${live.states} states, ${live.countries} countries.`);
+}
+
 async function main() {
   assertImageVariants();
   assertListenText();
@@ -7988,6 +8223,7 @@ async function main() {
   assertWeeks();
   assertGoodNewsIndex();
   assertClassroomPacks();
+  assertHundredGoodThings();
   assertQuizzes();
   assertOnThisDay();
   assertPrerenderCoversArchive(stories.filter((story) => !story.draft).length);
