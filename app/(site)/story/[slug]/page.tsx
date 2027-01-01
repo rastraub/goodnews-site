@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { CheerButton } from "@/components/cheer-button";
 import { LiveBadge } from "@/components/good-neighbor-results";
+import { ReadersChoiceBadge } from "@/components/readers-choice-badge";
 import { ListenControls } from "@/components/listen-controls";
 import { JsonLd } from "@/components/json-ld";
 import { PreferredSourceLink } from "@/components/preferred-source-link";
@@ -17,6 +18,7 @@ import { getCategory } from "@/lib/categories";
 import { monthDayFromIso, monthDayLabel, onThisDayPath } from "@/lib/calendar-day";
 import { packByStart } from "@/lib/classroom-pack";
 import { closedNomination, recordedWinnerFor } from "@/lib/good-neighbor-data";
+import { readersChoiceMarkFor } from "@/lib/readers-choice-data";
 import { votesEnabled } from "@/lib/good-neighbor-store";
 import { cityHubForStory, getHubByPath, hubPathsForStory } from "@/lib/hubs";
 import { currentHelp, latestUpdate } from "@/lib/follow-ups";
@@ -96,6 +98,7 @@ export default async function StoryPage({ params }: Props) {
   const outlet = getOutletForStory(story);
   const neighborBadge = recordedWinnerFor(story.slug);
   const neighborVote = !neighborBadge && votesEnabled() ? closedNomination(story.slug) : undefined;
+  const readersChoice = readersChoiceMarkFor(story.slug);
   const inspired = challengesForStory(story.slug);
   const hubLinks = hubPathsForStory(story).flatMap((path) => {
     const hub = getHubByPath(path);
@@ -137,6 +140,13 @@ export default async function StoryPage({ params }: Props) {
             </Link>
           ) : neighborVote ? (
             <LiveBadge slug={story.slug} month={neighborVote.month} href={neighborVote.href} label={neighborVote.label} />
+          ) : null}
+          {readersChoice?.live === false ? (
+            <Link href="/readers-choice/2026" className="gn-badge">
+              {readersChoice.label}
+            </Link>
+          ) : readersChoice ? (
+            <ReadersChoiceBadge slug={story.slug} href="/readers-choice/2026" label={readersChoice.label} />
           ) : null}
           <EmphaticTitle id="speak-title" title={story.title} emphasis={story.emphasis} />
           <ListenControls

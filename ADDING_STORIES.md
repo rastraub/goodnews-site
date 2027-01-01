@@ -515,6 +515,38 @@ The pinned story has to be published, filed in that state (`state` or `alsoState
 
 The page is in the sitemap. A production deploy pings it through IndexNow with the other static pages. The homepage shows a banner from October 21 through October 29, using the same New York date as the edition line, every year, and only after a build during that window. `/topic/first-responders` links here all year. The hub URL itself does not change.
 
+## First Babies of 2027 hub
+
+`/first-babies-2027` gathers the first-baby stories hospitals and local newsrooms publish around New Year's Day. The page title on the hub is Welcome to the World: First Babies of 2027. Until stories exist, the page still builds and shows Check back on January 1, with a Daily Top 5 signup that links to `/subscribe`. The page stays noindex, and out of the sitemap, until at least five qualifying stories exist. After that it is indexable.
+
+A story qualifies when it has the tag `first-baby-2027`, a date from 2027-01-01 through 2027-01-10 inclusive, `draft: false`, and `editorApproved: true`. US stories (`country: US`, or a story that carries a state) fill the state grid through the shared one-story picker in `lib/state-story-hub.ts`. Stories outside the United States fill Around the world. The daily batch should add `first-baby-2027` only to a real first-baby report from that window. Keep the other tags to the usual two to five from `lib/tags.ts`.
+
+### Writing a first-baby story
+
+These stories are about a newborn. Use only details the hospital or the outlet already published with the family's consent.
+
+- First name only for the baby. Do not add a surname.
+- Do not add parent surnames unless the outlet quoted the parents by name.
+- Do not include a home street or address.
+- Credit the hospital and the outlet. The outlet is `sourceName`. Name the hospital in the dek or the body.
+- The image must be the hospital's or outlet's licensed photo, or an illustrative non-identifying image under the photo rules above. Do not use a photo of a different real baby and present it as this baby. Do not use a photo with an identifiable child's face unless that licensed photo is the one the hospital or outlet published for this story.
+
+`npm run validate-stories` fails a `first-baby-2027` story whose title, dek, place, or body includes a street-address pattern such as a house number plus Street or Avenue.
+
+### Pins
+
+Editor pins live in `data/first-babies-2027.json`. Leave the lists empty to keep the automatic picks.
+
+```json
+{
+  "exclude": [],
+  "states": { "OH": "columbus-first-baby" },
+  "world": ["dublin-first-baby"]
+}
+```
+
+A state pin has to be a published qualifying US story filed in that state. A world pin has to be a published qualifying story from outside the United States. A bad pin fails the build. The card says Pinned when a pin is in use.
+
 ## World Kindness Day hub
 
 `/world-kindness-day` stays up all year. World Kindness Day is November 13. The URL does not change. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
@@ -557,7 +589,7 @@ The banner is eligible November 6 through November 14, America/Denver, every yea
 - November 16 through November 23: Good News Table Talk
 - November 24 through December 2: Giving Tuesday. Table Talk is still eligible through November 27 and does not stack on top of Giving Tuesday.
 
-A banner that is the only one in season still shows. The rules live in `lib/homepage-banner.ts`. From November 30 through December 24, 2026, a slim Advent of Good News line can sit under that banner. It does not take the single slot, so Giving Tuesday still leads on December 1 and 2. See the next section.
+A banner that is the only one in season still shows. The rules live in `lib/homepage-banner.ts`. From November 30 through December 24, 2026, a slim Advent of Good News line can sit under that banner. It does not take the single slot, so Giving Tuesday still leads on December 1 and 2. From December 18 through December 23, 2026, the winter solstice hub takes the single slot and the Advent line still sits under it. See the next sections.
 
 ## December Advent of Good News
 
@@ -587,7 +619,42 @@ On a day with no pin, the site picks an unused classroom story whose tags fit th
 
 On a local dev server, add `?asOf=2026-12-10` to preview that Denver date. Production ignores the query.
 
-The page is in the sitemap. A production deploy pings the open doors through IndexNow. `/kids`, the Kindness Challenge, and the Good News Calendar link here. Giving Tuesday and International Volunteer Day on the calendar link here too. The homepage line shows from November 30 through December 24, 2026, and then comes down. The doors stay up after that.
+The page is in the sitemap. A production deploy pings the open doors through IndexNow. `/kids`, the Kindness Challenge, and the Good News Calendar link here. Giving Tuesday and International Volunteer Day on the calendar link here too. The homepage line shows from November 30 through December 24, 2026, and then comes down. The doors stay up after that. From December 18 through December 23 the solstice banner has the single homepage slot. This line stays under it.
+
+## Winter solstice: Longest Night, Brightest Stories
+
+`/solstice` redirects to `/solstice/2026`. The page is the December 21, 2026 roundup. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+December 21, 2026 at 20:50 UTC is the solstice (1:50 p.m. Mountain Time). North of the equator that is the longest night. South of the equator it is the longest day. The page says that time because timeanddate, EarthSky, and the December solstice table agree on 20:50 UTC. Do not guess a different clock time.
+
+Three sections are filled from stories already in the archive. Nothing is invented, and no new story file is required to publish the page.
+
+- Where the night is longest: Norway, Sweden, Finland, Iceland, Denmark, Greenland, the Faroe Islands, Estonia, Latvia, Lithuania, Canada, the United Kingdom, and Ireland, plus a United States story filed in Alaska. Russia stays off. A UK story from Scotland is preferred when one qualifies.
+- Where it's summer: Australia, New Zealand, South Africa, Argentina, Chile, Brazil, Uruguay, Peru, Bolivia, Paraguay, Mozambique, Namibia, Botswana, Madagascar, Fiji, and other South Pacific islands. Indonesia stays off. Northern Pacific islands stay off.
+- Lights in the dark: light, lanterns, festivals of light, night skies, aurora, heat, winter coats, and other warmth, from any country. A story already used in a section above is not repeated.
+
+The page prefers stories dated in 2026, then classroom stories, then a clear photo. Each section holds at most 12 stories. A geographic section uses one story per country when it can. Drafts stay off. The news-break heavy-news filter reads the title, deck, body, and classroom fields. A match rejects the story. It catches violence, use of force, and politics. A tragedy-centered headline stays off. A pin cannot put a blocked story back.
+
+The country line counts the countries on the picks. Alaska counts as the United States.
+
+### Pins
+
+Editor pins live in `data/solstice-2026.json`. The committed file is empty:
+
+```json
+{
+  "exclude": [],
+  "longestNight": [],
+  "summer": [],
+  "lights": []
+}
+```
+
+`exclude` drops a slug even when it would qualify. `longestNight`, `summer`, and `lights` pin stories to those sections, in the order listed. A pin has to be a published story that qualifies for that section and clears the content filter. The same slug cannot be pinned twice or pinned and excluded. A section takes at most 12 pins. A bad pin fails `npm run validate-stories` and the build. The card says "Pinned" when a pin is in use. Leave a list empty to keep the automatic pick.
+
+`npm run solstice-gaps` prints how many stories each section has. A section under 6 is marked thin. The same note is logged by `npm run validate-stories`. A thin section does not fail the build. The daily world run can use that list to pin a fresh story before December 21.
+
+The page is in the sitemap as an archive roundup. Copy is in the past tense after December 21. A production deploy pings `/solstice/2026` through IndexNow. `/solstice` is only a redirect, so it stays out of the sitemap. `/world` links here all year. The homepage banner and the same callout on `/world` show from December 18 through December 23, 2026, America/Denver, and only after a build during that window. After that window the banner stays down.
 
 ## Good News Year in Review
 
@@ -641,6 +708,48 @@ A bad pin, a duplicate slug, an unknown slug, or a pin on a month below the mini
 `npm run year-in-review-gaps` prints the months on the page, the months below the minimum with their qualifying counts, and the states that still have no qualifying story. It also says whether the classroom, first responder, animal, and world sections are empty. The same list is logged by `npm run validate-stories`. Open states do not fail the build. The month list is not a list of holes to fill. Stories are never backdated.
 
 The printable classroom sheet is the kids section. Printing hides the rest of the page. The newsletter block is the usual signup component.
+
+### Good News by the Numbers
+
+`/year-in-review/2026/numbers` is the press sheet of impact figures. The rows live in `data/numbers-2026.json`. Each row is a published 2026 story slug, one unit, the number, and a short phrase copied from that story's headline, deck, body, or classroom summary. The phrase has to appear verbatim, and the number has to appear in the phrase as digits. A phrase that says about, nearly, almost, roughly, or up to fails `npm run validate-stories`. A missing slug, a story outside 2026, or a story the year-in-review content filter rejects fails the same way.
+
+The page groups rows by unit. A total is the sum of that unit only, labeled "at least N across X stories." X counts stories, so two figures from one story are one story. Different units are not added. The sheet is not a census. The CSV is `/year-in-review/2026/numbers.csv`.
+
+The page uses the same December 15, 2026 America/Denver gate as the roundup. Until then it is readable, sends noindex, and stays out of the sitemap. The roundup and the press kit link it. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+## New Year: Midnight Around the World
+
+`/new-year` redirects to `/new-year/2027`. The page follows local midnight west into January 1, 2027, from Kiritimati in the Line Islands (Pacific/Kiritimati, UTC+14) through New Zealand, Australia, Asia, Africa, Europe, South America, and North America, and on to Hawaii and American Samoa. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+Each time is computed from that stop's IANA time zone for January 1, 2027. Do not hardcode an offset. New Zealand is on NZDT in January, so Auckland is UTC+13, not UTC+12. The Mountain Time line uses America/Denver, which is MST that week.
+
+Every story is already in the archive. Nothing is invented, and no new story file is required. A stop with no qualifying story is left off the page. The gap script names it. Drafts stay off. Russia and other conflict-zone countries stay off. The news-break heavy-news filter reads the title, deck, body, and classroom fields. A match rejects the story. It catches violence, use of force, shootings, and politics. A pin cannot put a blocked story back.
+
+The timeline prefers a 2026 story, then a classroom story, then a clear people or moment photo. A story is not used twice on the page. US stops are limited to the state on that clock: New York, California, and Hawaii.
+
+### The first good news of 2027
+
+Below the timeline, the page lists published stories dated January 1, 2027, and January 2 as overflow. They are grouped by country, newest first. Before January 1 on the America/Denver calendar, that section says "Check back as midnight moves around the world."
+
+The page is static, the same way the other archive hubs are. This site publishes on deploy and does not set a time-based ISR interval. The note is in `lib/http-cache.ts`. January 1 and January 2 stories are read from the archive at build time, so the daily publishing commit shows them on the next production deploy. No change to this page is required when those files land.
+
+### Pins
+
+Editor controls live in `data/new-year-2027.json`. The committed file is empty:
+
+```json
+{
+  "exclude": [],
+  "order": [],
+  "pins": {}
+}
+```
+
+`exclude` drops a slug even when it would qualify. `pins` maps a stop id to one story slug. The story has to be published, clear the content filter, and belong to that stop. `order` is empty for the computed westbound order. When it is set, it lists every stop id once, in the order the page should use. A bad pin, a duplicate, or an unknown slug fails `npm run validate-stories` and the build. The card says "Pinned" when a pin is in use. Leave the lists empty to keep the automatic pick.
+
+`npm run new-year-gaps` prints every stop, the Mountain Time and UTC midnight, and the story it picked. A stop with no candidate is marked and listed under dropped stops. The same note is logged by `npm run validate-stories`. A dropped stop does not fail the build. Stories are never backdated to fill one.
+
+The page is in the sitemap at `/new-year/2027`. `/new-year` is only a redirect, so it stays out of the sitemap. A production deploy pings `/new-year/2027` through IndexNow. `/world` links here all year. The homepage banner and the same callout on `/world` show from December 30, 2026 through January 2, 2027, America/Denver, and only after a build during that window. That window does not overlap the December 18–23 solstice banner, so each seasonal banner shows on its own days. If both were eligible, New Year would win. The Year in Review line can sit with this banner. It does not take this slot. Readers' Choice stays gated off in this train because the ballot never collected votes. Advent ends December 24, before this window.
 
 ## Weekly Kindness Challenge
 

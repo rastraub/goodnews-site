@@ -3,6 +3,7 @@ import { Logo } from "./logo";
 import { PreferredSourceLink } from "./preferred-source-link";
 import { CATEGORIES } from "@/lib/categories";
 import { CAREGIVERS_PATH } from "@/lib/caregivers";
+import { FIRST_BABIES_2027_PATH } from "@/lib/first-babies-2027";
 import { FIRST_RESPONDERS_DAY_PATH } from "@/lib/first-responders-day";
 import { SERVICE_HOURS_PATH, TEENS_INDEX_PATH } from "@/lib/teens";
 
@@ -21,6 +22,7 @@ import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
 import { HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
 import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
 
+import { BEDTIME_PATH } from "@/lib/bedtime";
 import { BRIEFING_PATH } from "@/lib/briefing";
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
@@ -82,6 +84,7 @@ export function Footer() {
               <li><Link href={CALENDAR_PATH}>Good News Calendar</Link></li>
               <li><Link href="/heroes">Hometown Heroes</Link></li>
               <li><Link href="/kids">For classrooms</Link></li>
+              <li><Link href={BEDTIME_PATH}>Tonight&apos;s Good News</Link></li>
               <li><Link href={TEENS_INDEX_PATH}>Good News for Teens</Link></li>
 
               <li><Link href={CAREGIVERS_PATH}>For caregivers</Link></li>
@@ -106,6 +109,7 @@ export function Footer() {
               <li><Link href={LARGE_PRINT_PATH}>Large print</Link></li>
               <li><Link href={VETERANS_DAY_PATH}>Veterans Day</Link></li>
               <li><Link href={FIRST_RESPONDERS_DAY_PATH}>First Responders Day</Link></li>
+              <li><Link href={FIRST_BABIES_2027_PATH}>First Babies of 2027</Link></li>
               <li><Link href="/topics">Topics</Link></li>
               <li><Link href="/explainers">Explainers</Link></li>
               {CATEGORIES.map((category) => (

@@ -9,6 +9,7 @@ import { CheerButton } from "@/components/cheer-button";
 import { EmphaticTitle } from "@/components/story-body";
 import { TopFiveCard } from "@/components/story-card";
 import { FirstRespondersDayBanner } from "@/components/first-responders-day-banner";
+import { SolsticeBanner } from "@/components/solstice-banner";
 import { GoodNeighborPromo } from "@/components/good-neighbor-promo";
 import { IndexPromo } from "@/components/index-promo";
 import { KindnessPromo } from "@/components/kindness-promo";
@@ -18,7 +19,9 @@ import { ThanksBanner } from "@/components/thanks-banner";
 import { VeteransDayBanner } from "@/components/veterans-day-banner";
 import { ComingUp } from "@/components/coming-up";
 import { WorldKindnessDayBanner } from "@/components/world-kindness-day-banner";
+import { ReadersChoiceStrip } from "@/components/readers-choice-strip";
 import { YearInReviewBanner } from "@/components/year-in-review-banner";
+import { NewYearBanner } from "@/components/new-year-banner";
 import { WeekPromo } from "@/components/week-promo";
 import { WorldSpotlight } from "@/components/world-spotlight";
 import { StoryImage } from "@/components/story-image";
@@ -82,8 +85,10 @@ export default function HomePage() {
       <VeteransDayBanner />
       <WorldKindnessDayBanner />
       <FirstRespondersDayBanner />
+      <SolsticeBanner />
       <AdventBanner />
       <YearInReviewBanner />
+      <NewYearBanner />
       {hero ? (
         <Hero story={hero} fridayHref={fridayHref} fridayLabel={fridayLabel} />
       ) : (
@@ -91,6 +96,7 @@ export default function HomePage() {
           <FridayLink href={fridayHref} label={fridayLabel} />
         </div>
       )}
+      <ReadersChoiceStrip />
       <section className="top5">
         <div className="wrap">
           <ComingUp />
@@ -99,11 +105,16 @@ export default function HomePage() {
               <h2>Today&apos;s Top 5</h2>
               <p>The five best things that happened in America, checked and ready.</p>
               <StreakBadge />
-              {latestWebStory ? (
-                <a className="web-story-link" href={latestWebStory.path}>
-                  Today&apos;s web story
-                </a>
-              ) : null}
+              <p className="home-top5-links">
+                {latestWebStory ? (
+                  <a className="web-story-link" href={latestWebStory.path}>
+                    Today&apos;s web story
+                  </a>
+                ) : null}
+                <Link className="web-story-link" href="/today/card">
+                  Share today&apos;s Top 5 as an image
+                </Link>
+              </p>
             </div>
             <span className="pill-time">
               <svg className="ico" aria-hidden="true">

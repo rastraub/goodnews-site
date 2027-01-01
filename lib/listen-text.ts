@@ -132,8 +132,30 @@ export function kidListSegments(stories: { slug: string; title: string; kidSumma
   return segments;
 }
 
+/** Headline, the bedtime read-aloud, one pillow question, and the goodnight line. */
+export function bedtimeListenSegments(story: {
+  title: string;
+  readAloud: string;
+  question: string;
+  goodnight: string;
+}): ListenSegment[] {
+  const segments: ListenSegment[] = [];
+  const title = spokenText(story.title);
+  const readAloud = spokenText(story.readAloud);
+  const question = spokenText(story.question);
+  const goodnight = spokenText(story.goodnight);
+  if (title) segments.push({ id: "speak-title", text: title });
+  if (readAloud) segments.push({ id: "speak-story", text: readAloud });
+  if (question) segments.push({ id: "speak-question", text: `A question to talk about. ${question}` });
+  if (goodnight) segments.push({ id: "speak-goodnight", text: goodnight });
+  return segments;
+}
+
 export const LISTEN_RATES = [0.8, 1, 1.2] as const;
 export type ListenRate = (typeof LISTEN_RATES)[number];
+
+/** Slower than the usual 1x pace. Bedtime uses this and does not change the saved speed. */
+export const BEDTIME_LISTEN_RATE = 0.8;
 
 export function parseListenRate(value: string | null | undefined): ListenRate {
   const rate = Number(value);

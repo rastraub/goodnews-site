@@ -11,6 +11,7 @@ import { HELP_KIND_LABEL } from "@/lib/help";
 import { getHubByPath, getHubIndex, storiesForHub, type Hub } from "@/lib/hubs";
 import { getStateBySlug } from "@/lib/states";
 import { pageCount, pagePath, pageSlice } from "@/lib/paging";
+import { FIRST_BABIES_2027_PATH } from "@/lib/first-babies-2027";
 import { FIRST_RESPONDERS_DAY_PATH } from "@/lib/first-responders-day";
 import { WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
 import { openGraphImage } from "@/lib/feed-image";
@@ -139,6 +140,12 @@ export function HubBrowse({ path, page }: { path: string; page: number }) {
             <p className="lede" style={{ marginTop: 12 }}>
               October 28 is Honoring the Nation&apos;s First Responders Day.{" "}
               <Link href={FIRST_RESPONDERS_DAY_PATH}>Thank you, first responders</Link> gathers rescues, lifesaving help, and kindness from the archive.
+            </p>
+          ) : null}
+          {hub.path === "/topic/first-baby-2027" ? (
+            <p className="lede" style={{ marginTop: 12 }}>
+              January 1 is when hospitals and local newsrooms share the first baby of 2027.{" "}
+              <Link href={FIRST_BABIES_2027_PATH}>Welcome to the World: First Babies of 2027</Link> gathers those stories, one card for each state.
             </p>
           ) : null}
           {hub.path === "/topic/kindness" ? (
