@@ -41,7 +41,7 @@ function PrintClues({ puzzle }: { puzzle: CrosswordPuzzle }) {
             {puzzle[direction].map((entry) => (
               <li key={`${entry.direction}-${entry.number}`}>
                 {entry.number}. {entry.clue}{" "}
-                <Link href={entry.storyPath}>{entry.storyTitle}</Link>
+                <Link href={entry.storyPath}>Read the story</Link>
               </li>
             ))}
           </ol>

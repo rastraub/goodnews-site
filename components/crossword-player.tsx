@@ -76,6 +76,7 @@ function CrosswordBoard({ path, kid, adult, level }: Props & { level: CrosswordL
   const [dir, setDir] = useState<"across" | "down">("across");
   const [status, setStatus] = useState("");
   const inputs = useRef<Record<string, HTMLInputElement | null>>({});
+  const focused = useRef<string | null>(null);
 
   useEffect(() => {
     document.body.classList.toggle("xw-print-adult", level === "adult");
@@ -223,14 +224,37 @@ function CrosswordBoard({ path, kid, adult, level }: Props & { level: CrosswordL
                     autoCorrect="off"
                     spellCheck={false}
                     aria-label={`Row ${rowIndex + 1}, column ${colIndex + 1}${cell.number ? `, clue ${cell.number}` : ""}`}
-                    onFocus={() => setActive({ row: rowIndex, col: colIndex })}
-                    onClick={() => {
-                      if (active?.row === rowIndex && active?.col === colIndex) {
-                        setDir((current) => (current === "across" ? "down" : "across"));
-                      }
+                    onFocus={() => {
+                      const keyName = keyOf(rowIndex, colIndex);
+                      const already = focused.current === keyName;
+                      focused.current = keyName;
+                      setActive({ row: rowIndex, col: colIndex });
+                      const across = puzzle.across.some((entry) =>
+                        entryCells(entry).some((cell) => cell.row === rowIndex && cell.col === colIndex),
+                      );
+                      const down = puzzle.down.some((entry) =>
+                        entryCells(entry).some((cell) => cell.row === rowIndex && cell.col === colIndex),
+                      );
+                      if (already && across && down) setDir((current) => (current === "across" ? "down" : "across"));
+                      else if (across && !down) setDir("across");
+                      else if (down && !across) setDir("down");
+                      else if (!already && across) setDir("across");
                     }}
                     onChange={(event) => writeLetter(rowIndex, colIndex, event.target.value)}
                     onKeyDown={(event) => {
+                      if (event.key === "Backspace") {
+                        event.preventDefault();
+                        if (letters[key]) {
+                          setLetters((current) => ({ ...current, [key]: "" }));
+                          return;
+                        }
+                        const next = nextCell(puzzle, rowIndex, colIndex, dir, -1);
+                        if (next) {
+                          setLetters((current) => ({ ...current, [keyOf(next.row, next.col)]: "" }));
+                          focusCell(next.row, next.col);
+                        }
+                        return;
+                      }
                       if (event.key === "ArrowRight") {
                         event.preventDefault();
                         setDir("across");
@@ -251,13 +275,6 @@ function CrosswordBoard({ path, kid, adult, level }: Props & { level: CrosswordL
                         setDir("down");
                         const next = nextCell(puzzle, rowIndex, colIndex, "down", -1);
                         if (next) focusCell(next.row, next.col);
-                      } else if (event.key === "Backspace" && !(letters[key] ?? "")) {
-                        event.preventDefault();
-                        const next = nextCell(puzzle, rowIndex, colIndex, dir, -1);
-                        if (next) {
-                          setLetters((current) => ({ ...current, [keyOf(next.row, next.col)]: "" }));
-                          focusCell(next.row, next.col);
-                        }
                       } else if (event.key === " " || event.key === "Enter") {
                         event.preventDefault();
                         setDir((current) => (current === "across" ? "down" : "across"));
@@ -323,7 +340,7 @@ export function CrosswordClues({
                       {entry.number}. {entry.clue}
                     </span>
                   )}{" "}
-                  <Link href={entry.storyPath}>{entry.storyTitle}</Link>
+                  <Link href={entry.storyPath}>Read the story</Link>
                 </li>
               );
             })}

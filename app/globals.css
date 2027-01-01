@@ -1558,8 +1558,8 @@ img.signature-badge{width:180px;height:40px;object-fit:contain;background:transp
 
 .xw-row{grid-template-columns:1fr}
 .xw-sheet{max-width:980px}
-.xw-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr);gap:24px;margin-top:18px}
-.xw-grid{display:grid;gap:0;width:min(100%,520px);background:#1C2733;border:2px solid #1C2733}
+.xw-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr);gap:24px;margin-top:18px;align-items:start}
+.xw-grid{display:grid;gap:0;width:min(100%,520px);height:max-content;align-self:start;background:#1C2733;border:2px solid #1C2733}
 .xw-cell{position:relative;aspect-ratio:1;background:#fff;border:1px solid #1C2733}
 .xw-cell.is-black{background:#1C2733}
 .xw-cell.is-word{background:#F8E7C0}

@@ -114,16 +114,19 @@ type Placed = {
 };
 
 const STOP_WORDS = new Set([
-  "ABOUT", "AFTER", "AGAIN", "ALSO", "BACK", "BEEN", "BEFORE", "BEING", "BOTH",
+  "ALL", "ANY", "ARE", "ABOUT", "AFTER", "AGAIN", "ALSO", "BACK", "BEEN", "BEFORE", "BEING", "BOTH",
+  "CAN", "DAY", "DID", "FAR", "FOR",
   "CAME", "COME", "COULD", "DOES", "DONE", "DOWN", "EACH", "EVEN", "EVER",
-  "FIRST", "FROM", "GAVE", "GIVE", "GIVEN", "GOES", "GONE", "HAVE", "HERE",
-  "INTO", "JUST", "KEEP", "KEPT", "KNOW", "LAST", "LIKE", "MADE", "MAKE",
-  "MANY", "MORE", "MOST", "MUCH", "MUST", "NEAR", "NEXT", "ONCE", "ONLY",
-  "OPEN", "OVER", "SAID", "SAME", "SOME", "STILL", "SUCH", "TAKE", "TAKEN",
-  "THAN", "THAT", "THEIR", "THEM", "THEN", "THERE", "THESE", "THEY", "THIS",
-  "THOSE", "THREE", "THROUGH", "UNDER", "UNTIL", "UPON", "VERY", "WANT",
-  "WERE", "WHAT", "WHEN", "WHERE", "WHICH", "WHILE", "WILL", "WITH", "WOULD",
-  "YEAR", "YEARS", "YOUR",
+  "FIRST", "FROM", "GAVE", "GIVE", "GIVEN", "GOES", "GONE", "HAD", "HAS", "HAVE",
+  "HER", "HERE", "HIM", "HIS", "INTO", "ITS", "JUST", "KEEP", "KEPT", "KNOW",
+  "LAST", "LIKE", "MADE", "MAKE", "MANY", "MORE", "MOST", "MUCH", "MUST",
+  "NEAR", "NEW", "NEXT", "NOW", "OFF", "OLD", "ONCE", "ONLY", "OPEN", "OUR", "OUT", "OVER", "OWN",
+  "READY", "SAID", "SAME", "SAW", "SEE", "SHE",
+  "SOME", "STILL", "SUCH", "TAKE", "TAKEN", "THAN", "THAT", "THEIR", "THEM",
+  "THEN", "THERE", "THESE", "THEY", "THIS", "THOSE", "THREE", "THROUGH", "TRY",
+  "TOO", "UNDER", "UNTIL", "UPON", "USE", "USED", "VERY", "VIA", "WANT", "WAS", "WAY", "WERE", "WHAT", "WHEN",
+  "WHERE", "WHICH", "WHILE", "WHO", "WHOM", "WILL", "WITH", "WOULD", "YEAR",
+  "YEARS", "YOUR",
 ]);
 
 const EXTRA_BLOCK =
@@ -144,7 +147,7 @@ const ANIMALS = new Set([
 
 const LEVEL_SPEC = {
   kid: { minSize: 7, maxSize: 9, minWords: 6, maxWords: 10, minLen: 3, maxLen: 7 },
-  adult: { minSize: 11, maxSize: 13, minWords: 10, maxWords: 16, minLen: 3, maxLen: 10 },
+  adult: { minSize: 11, maxSize: 13, minWords: 10, maxWords: 16, minLen: 4, maxLen: 10 },
 } as const;
 
 export function crosswordPath(week: string, level?: CrosswordLevel): string {
@@ -226,7 +229,7 @@ function blockedWord(letters: string): boolean {
 }
 
 function lettersOf(raw: string): string | undefined {
-  const trimmed = raw.trim();
+  const trimmed = raw.trim().replace(/'s$/i, "");
   if (!/^[A-Za-z]+(?:[-'][A-Za-z]+)*$/.test(trimmed)) return undefined;
   const letters = trimmed.replace(/[-']/g, "").toUpperCase();
   if (!/^[A-Z]+$/.test(letters)) return undefined;
@@ -238,6 +241,16 @@ function appearsIn(text: string, letters: string): boolean {
   return pattern.test(text);
 }
 
+function appearsCapitalized(text: string, letters: string): boolean {
+  const pattern = new RegExp(`(?:^|[^A-Za-z])(${letters.split("").join("[-']?")})(?:[^A-Za-z]|$)`, "g");
+  for (const match of text.matchAll(pattern)) {
+    const token = match[1] ?? "";
+    if (token && token[0] === token[0]?.toUpperCase() && token.slice(1) === token.slice(1).toLowerCase()) return true;
+    if (token && token === token.toUpperCase() && token.length <= 4) return true;
+  }
+  return false;
+}
+
 function storyText(story: CrosswordSource): string {
   return `${story.title}\n${story.dek}`;
 }
@@ -247,14 +260,37 @@ function blankAnswer(text: string, letters: string): string {
   return text.replace(pattern, "______").replace(/\s+/g, " ").trim();
 }
 
-function clueFromStory(story: CrosswordSource, letters: string): string | undefined {
+function sentenceWithAnswer(text: string, letters: string): string {
+  const parts = text.split(/(?<=[.!?])\s+/);
+  return parts.find((part) => appearsIn(part, letters)) ?? text;
+}
+
+function shortenClue(clue: string, kid: boolean): string {
+  const limit = kid ? 100 : 150;
+  if (clue.length <= limit) return clue;
+  const blank = clue.indexOf("______");
+  if (blank < 0) return clue.slice(0, limit).replace(/\s+\S*$/, "").trim();
+  let start = Math.max(0, blank - 36);
+  let end = Math.min(clue.length, blank + 6 + 48);
+  if (start > 0) {
+    const space = clue.indexOf(" ", start);
+    if (space >= 0 && space < blank) start = space + 1;
+  }
+  if (end < clue.length) {
+    const space = clue.lastIndexOf(" ", end);
+    if (space > blank + 6) end = space;
+  }
+  return clue.slice(start, end).trim();
+}
+
+function clueFromStory(story: CrosswordSource, letters: string, kid: boolean): string | undefined {
   const titleHas = appearsIn(story.title, letters);
   const dekHas = appearsIn(story.dek, letters);
   if (!titleHas && !dekHas) return undefined;
-  const source = titleHas ? story.title : story.dek;
-  const clue = blankAnswer(source, letters);
+  const source = sentenceWithAnswer(titleHas ? story.title : story.dek, letters);
+  const clue = shortenClue(blankAnswer(source, letters), kid);
   if (!clue || clue === source || appearsIn(clue, letters)) return undefined;
-  if (clue.replace(/[_?\s.]/g, "").length < 8) return undefined;
+  if (clue.replace(/[_?\s.…]/g, "").length < 8) return undefined;
   return clue;
 }
 
@@ -299,14 +335,16 @@ export function crosswordCandidates(stories: readonly CrosswordSource[], level: 
       if (letters.length < spec.minLen || letters.length > spec.maxLen) continue;
       if (STOP_WORDS.has(letters) || blockedWord(letters)) continue;
       if (!appearsIn(text, letters)) continue;
-      if (level === "kid" && /[QXZ]/.test(letters) && kindFor(letters, story) === "noun") continue;
+      const kind = kindFor(letters, story);
+      if (letters.length === 3 && kind === "noun") continue;
+      if (kind === "noun" && !appearsCapitalized(text, letters)) continue;
+      if (level === "kid" && /[QXZ]/.test(letters) && kind === "noun") continue;
       const key = `${letters}|${story.slug}`;
       if (seen.has(letters) || seen.has(key)) continue;
-      const clue = clueFromStory(story, letters);
+      const clue = clueFromStory(story, letters, level === "kid");
       if (!clue) continue;
       seen.add(letters);
       seen.add(key);
-      const kind = kindFor(letters, story);
       found.push({
         letters,
         display: raw.trim(),
@@ -355,6 +393,17 @@ function canPlace(
   const afterR = row + dr * letters.length;
   const afterC = col + dc * letters.length;
   if (inBounds(size, afterR, afterC) && grid[afterR]?.[afterC]) return -1;
+  if (grid[row]?.[col]) {
+    let run = 0;
+    let r = row;
+    let c = col;
+    while (inBounds(size, r, c) && grid[r]?.[c]) {
+      run += 1;
+      r += dr;
+      c += dc;
+    }
+    if (run > 1) return -1;
+  }
   let crosses = 0;
   for (let index = 0; index < letters.length; index += 1) {
     const r = row + dr * index;
@@ -552,6 +601,9 @@ function entriesFromPlaced(
         const beforeR = item.dir === "down" ? r - 1 : r;
         const beforeC = item.dir === "across" ? c - 1 : c;
         if (inBounds(cropped.length, beforeR, beforeC) && cropped[beforeR]?.[beforeC]) continue;
+        const afterR = item.dir === "down" ? r + item.letters.length : r;
+        const afterC = item.dir === "across" ? c + item.letters.length : c;
+        if (inBounds(cropped.length, afterR, afterC) && cropped[afterR]?.[afterC]) continue;
         row = r;
         col = c;
         break outer;
@@ -725,12 +777,22 @@ export function crosswordIssues(puzzle: CrosswordPuzzle): string[] {
   }
   const acrossSet = new Set(puzzle.across.map((entry) => `${entry.row},${entry.col},${entry.answer}`));
   const downSet = new Set(puzzle.down.map((entry) => `${entry.row},${entry.col},${entry.answer}`));
+  const acrossRunsSet = new Set(acrossRuns.map((run) => `${run.row},${run.col},${run.letters}`));
+  const downRunsSet = new Set(downRuns.map((run) => `${run.row},${run.col},${run.letters}`));
   for (const run of acrossRuns) {
     if (!acrossSet.has(`${run.row},${run.col},${run.letters}`)) issues.push(`Across run ${run.letters} is not a numbered word.`);
   }
   for (const run of downRuns) {
     if (!downSet.has(`${run.row},${run.col},${run.letters}`)) issues.push(`Down run ${run.letters} is not a numbered word.`);
   }
+  for (const entry of puzzle.across) {
+    if (!acrossRunsSet.has(`${entry.row},${entry.col},${entry.answer}`)) issues.push(`${entry.answer} is not a full across run.`);
+  }
+  for (const entry of puzzle.down) {
+    if (!downRunsSet.has(`${entry.row},${entry.col},${entry.answer}`)) issues.push(`${entry.answer} is not a full down run.`);
+  }
+  const numbers = puzzle.entries.map((entry) => `${entry.number}:${entry.direction}`);
+  if (new Set(numbers).size !== numbers.length) issues.push("Two clues share the same number and direction.");
   for (let row = 0; row < puzzle.size; row += 1) {
     for (let col = 0; col < puzzle.size; col += 1) {
       const cell = puzzle.grid[row]?.[col];
