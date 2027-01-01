@@ -14,12 +14,14 @@ import { calendarDay, isNewsBreakBannerActive } from "./news-break-banner";
  * - Nov 15: 50 States of Thanks
  * - Nov 16–23: Good News Table Talk
  * - Nov 24–Dec 2: Giving Tuesday (Table Talk stays eligible through Nov 27 and does not stack)
+ * - Dec 18–23: winter solstice roundup (America/Denver, 2026)
  * A banner that is the only one in season still shows, including Veterans Day
  * on a year when the others are off.
  *
  * The December Advent line is not in this list. From November 30 through
  * December 24, 2026 it can sit under whichever banner this function picks,
- * including Giving Tuesday on December 1 and 2.
+ * including Giving Tuesday on December 1 and 2 and the solstice hub on
+ * December 18 through 23. The Year in Review line sits beside this slot.
  */
 export const HOMEPAGE_BANNER_IDS = [
   "news-break",
@@ -29,6 +31,7 @@ export const HOMEPAGE_BANNER_IDS = [
   "table-talk",
   "thanks",
   "first-responders",
+  "solstice",
 ] as const;
 
 export type HomepageBannerId = (typeof HOMEPAGE_BANNER_IDS)[number];
@@ -62,6 +65,13 @@ export const GIVING_TUESDAY_BANNER_WINDOW = {
 /** Kept in step with `TABLE_TALK_BANNER_WINDOW` in lib/table-talk.ts. */
 export const TABLE_TALK_BANNER_WINDOW = { start: "11-16", end: "11-27", timeZone: "America/Denver" } as const;
 
+/** December 18 through December 23, 2026, America/Denver. One edition, not every year. */
+export const SOLSTICE_BANNER_WINDOW = {
+  start: "2026-12-18",
+  end: "2026-12-23",
+  timeZone: "America/Denver",
+} as const;
+
 const NEW_YORK = "America/New_York";
 
 export function monthDayInRange(day: string, start: string, end: string): boolean {
@@ -83,6 +93,7 @@ export function emptyBannerFlags(): HomepageBannerFlags {
     "giving-tuesday": false,
     "table-talk": false,
     "first-responders": false,
+    solstice: false,
   };
 }
 
@@ -105,6 +116,7 @@ export function pickHomepageBanner(flags: HomepageBannerFlags, nyDay: string): H
   if (flags["table-talk"]) return "table-talk";
   if (flags.thanks) return "thanks";
   if (flags["first-responders"]) return "first-responders";
+  if (flags.solstice) return "solstice";
   return active[0] ?? null;
 }
 
@@ -119,7 +131,14 @@ export function homepageBannerFlags(now = new Date()): HomepageBannerFlags {
     "giving-tuesday": dateInRange(ny, GIVING_TUESDAY_BANNER_WINDOW.start, GIVING_TUESDAY_BANNER_WINDOW.end),
     "table-talk": monthDayInRange(denver, TABLE_TALK_BANNER_WINDOW.start, TABLE_TALK_BANNER_WINDOW.end),
     "first-responders": monthDayInRange(ny, FIRST_RESPONDERS_BANNER_WINDOW.start, FIRST_RESPONDERS_BANNER_WINDOW.end),
+    solstice: solsticeBannerVisible(now),
   };
+}
+
+/** True from December 18 through December 23, 2026, on the America/Denver calendar. */
+export function solsticeBannerVisible(now = new Date()): boolean {
+  const day = calendarDay(SOLSTICE_BANNER_WINDOW.timeZone, now);
+  return dateInRange(day, SOLSTICE_BANNER_WINDOW.start, SOLSTICE_BANNER_WINDOW.end);
 }
 
 /** The one banner the homepage should render, or null when none are in season. */

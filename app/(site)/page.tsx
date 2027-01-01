@@ -9,6 +9,7 @@ import { CheerButton } from "@/components/cheer-button";
 import { EmphaticTitle } from "@/components/story-body";
 import { TopFiveCard } from "@/components/story-card";
 import { FirstRespondersDayBanner } from "@/components/first-responders-day-banner";
+import { SolsticeBanner } from "@/components/solstice-banner";
 import { GoodNeighborPromo } from "@/components/good-neighbor-promo";
 import { IndexPromo } from "@/components/index-promo";
 import { KindnessPromo } from "@/components/kindness-promo";
@@ -82,6 +83,7 @@ export default function HomePage() {
       <VeteransDayBanner />
       <WorldKindnessDayBanner />
       <FirstRespondersDayBanner />
+      <SolsticeBanner />
       <AdventBanner />
       <YearInReviewBanner />
       {hero ? (
