@@ -7,6 +7,7 @@ import { KindnessLinks } from "@/components/kindness-links";
 import { JsonLd } from "@/components/json-ld";
 import { ListenControls } from "@/components/listen-controls";
 import { StoryGrid } from "@/components/story-grid";
+import { countdownLinked, COUNTDOWN_INDEX_PATH } from "@/lib/classroom-countdown";
 import { getKidStories, kidPlaces } from "@/lib/kids";
 import { kidListSegments } from "@/lib/listen-text";
 import { latestQuiz } from "@/lib/quiz";
@@ -85,6 +86,7 @@ export function KidsBrowse({ page }: { page: number }) {
           <Link href="/kids/print">Print the story of the day</Link>
           <Link href={LARGE_PRINT_PATH}>Large-print edition</Link>
           <Link href="/classroom">Good News Friday packs</Link>
+          {countdownLinked() ? <Link href={COUNTDOWN_INDEX_PATH}>Winter break countdown</Link> : null}
           <Link href="/teens">Good News for Teens</Link>
 
           <Link href={COACHES_INDEX_PATH}>For coaches</Link>

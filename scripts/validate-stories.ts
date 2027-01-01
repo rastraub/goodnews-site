@@ -121,6 +121,29 @@ import {
   whereInTheWorld,
   type PackCandidate,
 } from "../lib/classroom-pack";
+import {
+  COUNTDOWN_DESCRIPTION,
+  COUNTDOWN_EDITIONS,
+  COUNTDOWN_LANES,
+  COUNTDOWN_PREVIEW,
+  COUNTDOWN_SECONDS,
+  COUNTDOWN_SIZE,
+  COUNTDOWN_TIME_ZONE,
+  COUNTDOWN_TITLE,
+  buildClassroomCountdown,
+  countdownBlockReason,
+  countdownCurrentPath,
+  countdownIndexable,
+  countdownLinked,
+  countdownOneLiner,
+  countdownPath,
+  countdownPrompt,
+  countdownReadAloud,
+  getClassroomCountdown,
+  isCountdownKidsDoingGood,
+  isCountdownSpace,
+  parseCountdownEditorConfig,
+} from "../lib/classroom-countdown";
 import { buildHubs, getHubIndex, indexableHubs, MAX_PRERENDERED_HUBS, MIN_CITY_INDEX_STORIES, MIN_HUB_STORIES, slugify, type HubStory } from "../lib/hubs";
 import { getStateByCode } from "../lib/states";
 import { assertKindnessHelpers, getKindnessChallenges, KINDNESS_INDEX_PATH } from "../lib/kindness";
@@ -5775,7 +5798,7 @@ function assertCoachesAndHabit() {
   if (!installPromptDue(undefined, now)) throw new Error("A reader who has not seen the prompt should be eligible.");
   if (installPromptDue(now, now + 13 * 24 * 60 * 60 * 1000)) throw new Error("The install prompt should wait 14 days.");
   if (!installPromptDue(now, now + 14 * 24 * 60 * 60 * 1000)) throw new Error("The install prompt should be eligible again after 14 days.");
-  for (const path of ["/kids/print", "/widgets", "/embed/latest", "/web-stories/2026-10-07"]) {
+  for (const path of ["/kids/print", "/widgets", "/embed/latest", "/web-stories/2026-10-07", "/classroom/countdown", "/classroom/countdown/2026"]) {
     if (habitSurface(path)) throw new Error(`${path} should not show the install prompt.`);
   }
   for (const path of ["/", "/coaches", "/story/example"]) {
@@ -7969,6 +7992,149 @@ function assertLargePrint() {
   console.log(`Large print: ${editions.length} dates, ${indexable.length} indexable, landing ${featured.date}.`);
 }
 
+function assertClassroomCountdown() {
+  if (COUNTDOWN_PREVIEW) throw new Error("COUNTDOWN_PREVIEW must stay false so the countdown is not indexed early.");
+  if (COUNTDOWN_TIME_ZONE !== "America/Denver") throw new Error("The countdown clock should be America/Denver.");
+  if (COUNTDOWN_SIZE !== 10 || COUNTDOWN_SECONDS !== 60) throw new Error("The countdown is 10 stories at 60 seconds each.");
+  const edition = COUNTDOWN_EDITIONS.find((item) => item.year === 2026);
+  if (!edition || edition.publishOn !== "2026-12-14" || edition.schoolDays.join() !== "2026-12-18,2026-12-19") {
+    throw new Error("The 2026 countdown should publish on December 14 and name December 18 and 19 as the school days.");
+  }
+  const before = new Date("2026-12-14T06:59:00Z");
+  const open = new Date("2026-12-14T07:00:00Z");
+  if (countdownIndexable(2026, { now: before }) || countdownLinked({ now: before })) {
+    throw new Error("The countdown should stay noindex and unlinked before December 14, Mountain Time.");
+  }
+  if (!countdownIndexable(2026, { now: open }) || !countdownLinked({ now: open })) {
+    throw new Error("The countdown should be indexable and linked on December 14, Mountain Time.");
+  }
+  if (countdownIndexable(2026, { now: before, preview: true }) !== true) {
+    throw new Error("The preview flag should be able to open the gate in a test.");
+  }
+  const renderedTitle = `${COUNTDOWN_TITLE} · ${siteConfig.name}`;
+  if (COUNTDOWN_TITLE.length > 60 || renderedTitle.length > 60) {
+    throw new Error(`Countdown title is too long (${renderedTitle.length}).`);
+  }
+  if (COUNTDOWN_DESCRIPTION.length > 160 || COUNTDOWN_DESCRIPTION.length < 50) {
+    throw new Error(`Countdown description length should stay under 160 (${COUNTDOWN_DESCRIPTION.length}).`);
+  }
+  if (countdownCurrentPath("2026-12-07") !== "/classroom/countdown/2026") {
+    throw new Error("The countdown index should redirect to 2026.");
+  }
+
+  const countdown = getClassroomCountdown(2026);
+  if (countdown.stories.length !== 10) throw new Error("The countdown should list 10 stories.");
+  if (countdown.stories.map((pick) => pick.rank).join() !== "10,9,8,7,6,5,4,3,2,1") {
+    throw new Error("The countdown should rank from 10 down to 1.");
+  }
+  const review = new Set(getYearInReview(2026).stories.map((story) => story.slug));
+  const kids = new Set(getKidStories().filter((story) => story.date.startsWith("2026-")).map((story) => story.slug));
+  for (const lane of COUNTDOWN_LANES) {
+    const count = countdown.stories.filter((pick) => pick.lane === lane).length;
+    if (count < 2) throw new Error(`The countdown should have two ${lane} stories. It has ${count}.`);
+  }
+  if (!countdown.stories.some((pick) => pick.lane === "science" && isCountdownSpace(pick.story))) {
+    throw new Error("The countdown should include a space story.");
+  }
+  for (const pick of countdown.stories.filter((item) => item.lane === "kids")) {
+    if (!isCountdownKidsDoingGood(pick.story)) throw new Error(`${pick.story.slug} is not kids doing good.`);
+  }
+  const countries = new Set(countdown.stories.filter((pick) => pick.story.country !== "US").map((pick) => pick.story.country));
+  if (countries.size < 3) throw new Error("The countdown should include world stories from several countries.");
+  for (const pick of countdown.stories) {
+    const { story } = pick;
+    if (!story.date.startsWith("2026-") || story.draft) throw new Error(`${story.slug} is not a published 2026 story.`);
+    if (!review.has(story.slug) && !kids.has(story.slug)) {
+      throw new Error(`${story.slug} is not a Year in Review pick or a kids-feed story.`);
+    }
+    const reason = countdownBlockReason(story);
+    if (reason) throw new Error(`${story.slug} failed the kid-safe filter (${reason}).`);
+    const prompt = countdownPrompt(story);
+    if (!story.kidQuestions?.includes(prompt.text)) throw new Error(`${story.slug} should use its own discussion question.`);
+    const read = countdownReadAloud(story);
+    const line = countdownOneLiner(story);
+    const summary = story.kidSummary ?? "";
+    if (!summary.includes(read) && read !== story.dek) throw new Error(`${story.slug} read-aloud is not the kid summary or the dek.`);
+    if (!summary.includes(line) && line !== story.dek) throw new Error(`${story.slug} handout line is not the kid summary or the dek.`);
+    if (pick.pinned) throw new Error("The shipped pin list should stay empty so the automatic ten are the page.");
+  }
+
+  const pool = { yearInReview: review, kids };
+  const published = getPublishedStories();
+  const rejected = published.find((story) => story.date.startsWith("2026-") && kids.has(story.slug) && countdownBlockReason(story));
+  if (!rejected) throw new Error("Expected a 2026 kids story the countdown filter rejects.");
+  const blocked = buildClassroomCountdown(published, { pins: [rejected.slug], exclude: [] }, 2026, pool);
+  if (!blocked.errors.some((error) => error.includes(rejected.slug) && error.includes("blocked"))) {
+    throw new Error("A pin should not bypass the kid-safe filter.");
+  }
+  if (blocked.stories.some((pick) => pick.story.slug === rejected.slug)) {
+    throw new Error("A blocked pin should stay off the countdown.");
+  }
+  const pinned = buildClassroomCountdown(published, { pins: ["leicester-bepicolombo"], exclude: [] }, 2026, pool);
+  if (pinned.errors.length) throw new Error(pinned.errors.join("; "));
+  if (pinned.stories[0]?.story.slug !== "leicester-bepicolombo" || pinned.stories[0]?.rank !== 10) {
+    throw new Error("The first pin should be rank 10, the first slide.");
+  }
+  const droppedSlug = countdown.stories[0]?.story.slug;
+  if (!droppedSlug) throw new Error("The countdown is empty.");
+  const dropped = buildClassroomCountdown(published, { pins: [], exclude: [droppedSlug] }, 2026, pool);
+  if (dropped.stories.some((pick) => pick.story.slug === droppedSlug)) {
+    throw new Error("An excluded story should stay off the automatic countdown.");
+  }
+  let duplicate = false;
+  try {
+    parseCountdownEditorConfig({ pins: ["leicester-bepicolombo", "leicester-bepicolombo"], exclude: [] });
+  } catch {
+    duplicate = true;
+  }
+  if (!duplicate) throw new Error("Duplicate countdown pins should fail.");
+
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/countdown/[year]/page.tsx"), "utf8");
+  const presenter = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/countdown/[year]/presenter.tsx"), "utf8");
+  const handout = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/countdown/[year]/handout.tsx"), "utf8");
+  const redirect = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/countdown/page.tsx"), "utf8");
+  const classroom = fs.readFileSync(path.join(process.cwd(), "app/(site)/classroom/page.tsx"), "utf8");
+  const kidsPage = fs.readFileSync(path.join(process.cwd(), "app/(site)/kids/browse.tsx"), "utf8");
+  const sitemapSource = fs.readFileSync(path.join(process.cwd(), "app/sitemap.ts"), "utf8");
+  for (const needle of [
+    "Kindergarten through grade 8",
+    "10 minutes",
+    "Every story links to its original reporting",
+    "siteConfig.editor.name",
+    "countdownRobots",
+    "COUNTDOWN_SECONDS",
+  ]) {
+    if (!page.includes(needle)) throw new Error(`The countdown page is missing ${needle}.`);
+  }
+  if (page.includes("Jane ") || presenter.includes("Jane ") || handout.includes("Jane ")) {
+    throw new Error("The countdown should use the public masthead, not a personal name.");
+  }
+  if (!presenter.includes("ArrowRight") || !presenter.includes("Timer") || presenter.includes("<audio") || presenter.includes("autoplay") || presenter.includes("speechSynthesis")) {
+    throw new Error("The presenter should advance with the keyboard and keep the timer quiet.");
+  }
+  if (!handout.includes("QrCode") || !handout.includes("Daily Top 5") || !handout.includes("/subscribe")) {
+    throw new Error("The handout should include a QR code and the Daily Top 5 signup.");
+  }
+  if (handout.includes("<footer")) {
+    throw new Error("The handout QR block should not be a footer element. Print styles hide the site footer.");
+  }
+  if (!presenter.includes(BINGO_PATH) && !page.includes("links.bingo")) {
+    throw new Error("The last slide should link to Kindness Bingo.");
+  }
+  if (!page.includes("links.breakPack")) throw new Error("The last slide should link to the Holiday Break pack.");
+  if (!redirect.includes("countdownCurrentPath")) throw new Error("The countdown index should redirect to the current year.");
+  if (!classroom.includes("countdownLinked()") || !kidsPage.includes("countdownLinked()")) {
+    throw new Error("The classroom and kids pages should link the countdown only after the gate opens.");
+  }
+  if (!sitemapSource.includes("countdownIndexable")) throw new Error("The sitemap should gate the countdown.");
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  const listed = urls.has(absoluteUrl(countdownPath(2026)));
+  if (listed !== countdownIndexable(2026)) {
+    throw new Error("The sitemap should include the countdown only after December 14, Mountain Time.");
+  }
+  console.log(`Classroom countdown 2026: ${countdown.stories.map((pick) => `${pick.rank} ${pick.lane} ${pick.story.slug}`).join("; ")}`);
+}
+
 const stories = loadAllStories();
 
 async function main() {
@@ -8012,6 +8178,7 @@ async function main() {
   assertWorldKindnessDay();
   assertAdvent();
   assertYearInReview();
+  assertClassroomCountdown();
   assertKindnessChallenges();
   assertStarterHelpers();
   assertKindnessAmbassadors();

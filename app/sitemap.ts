@@ -27,6 +27,7 @@ import { BINGO_PATH, BREAK_INDEX_PATH, getBreakPack, listBreakEditions } from "@
 
 import { CAREGIVERS_PATH, editionsToPrerender } from "@/lib/caregivers";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "@/lib/classroom-pack";
+import { countdownIndexable, countdownPath, COUNTDOWN_EDITIONS, getClassroomCountdown } from "@/lib/classroom-countdown";
 import { SERVICE_HOURS_PATH, TEENS_INDEX_PATH, teensToPrerender } from "@/lib/teens";
 
 import { COACHES_INDEX_PATH, coachPacksToPrerender } from "@/lib/coaches-pack";
@@ -381,6 +382,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily" as const,
       priority: 0.6,
     },
+    ...COUNTDOWN_EDITIONS.filter((edition) => countdownIndexable(edition.year)).map((edition) => {
+      const countdown = getClassroomCountdown(edition.year);
+      return {
+        url: absoluteUrl(countdownPath(edition.year)),
+        lastModified: countdown.latest ?? siteLatest,
+        changeFrequency: "weekly" as const,
+        priority: 0.6,
+      };
+    }),
     ...packs
       .slice()
       .reverse()
