@@ -380,6 +380,29 @@ import {
   VETERANS_DAY_PATH,
 } from "../lib/veterans-day";
 import {
+  BLACK_HISTORY_MONTH_CALLOUT_END,
+  BLACK_HISTORY_MONTH_CALLOUT_START,
+  BLACK_HISTORY_MONTH_CLASSROOM_COUNT,
+  BLACK_HISTORY_MONTH_PATH,
+  BLACK_HISTORY_MONTH_PER_STATE,
+  BLACK_HISTORY_MONTH_START,
+  BLACK_HISTORY_MONTH_THIN_STATES,
+  BLACK_HISTORY_MONTH_TIME_ZONE,
+  blackHistoryMonthCalloutOn,
+  blackHistoryMonthCalloutVisible,
+  blackHistoryMonthComingSoon,
+  blackHistoryMonthLede,
+  blackHistoryMonthStarted,
+  buildBlackHistoryMonthHub,
+  getBlackHistoryMonthHub,
+  isCommunityStory,
+  isHistoryStory,
+  isOnBlackHistoryMonthHub,
+  loadBlackHistoryMonthPins,
+  parseBlackHistoryMonthPins,
+  type BlackHistoryEditorConfig,
+} from "../lib/black-history-month";
+import {
   activeHomepageBanner,
   emptyBannerFlags,
   GIVING_TUESDAY_BANNER_WINDOW,
@@ -7969,12 +7992,400 @@ function assertLargePrint() {
   console.log(`Large print: ${editions.length} dates, ${indexable.length} indexable, landing ${featured.date}.`);
 }
 
+function bhmStory(partial: Partial<Story> & Pick<Story, "slug" | "title" | "dek">): Story {
+  return {
+    date: "2026-11-01",
+    country: "US",
+    state: "NC",
+    alsoStates: [],
+    tags: [],
+    city: "Gastonia",
+    category: "community",
+    sourceName: "Local Paper",
+    sourceUrl: "https://example.com/story",
+    image: "/images/stories/example.webp",
+    imageAlt: "People gathered outside a church",
+    imageCaption: "A community meal.",
+    body: "",
+    minutes: 1,
+    draft: false,
+    editorApproved: true,
+    howToHelp: [],
+    cheers: 0,
+    featured: false,
+    ...partial,
+  } as Story;
+}
+
+const emptyBlackHistoryPins: BlackHistoryEditorConfig = { exclude: [], pins: {}, history: [] };
+
+function assertBlackHistoryMonth() {
+  if (BLACK_HISTORY_MONTH_TIME_ZONE !== "America/Denver") {
+    throw new Error("Black History Month dates should use America/Denver.");
+  }
+  if (BLACK_HISTORY_MONTH_CALLOUT_START !== "2027-01-25" || BLACK_HISTORY_MONTH_CALLOUT_END !== "2027-02-28") {
+    throw new Error("The homepage callout should run January 25 through February 28, 2027.");
+  }
+  if (BLACK_HISTORY_MONTH_START !== "2027-02-01") throw new Error("The month should start February 1, 2027.");
+  for (const day of ["2027-01-25", "2027-02-01", "2027-02-28"]) {
+    if (!blackHistoryMonthCalloutOn(day)) throw new Error(`The callout should be on for ${day}.`);
+  }
+  for (const day of ["2027-01-24", "2027-03-01", "2026-02-01", "2028-02-01", "February 1"]) {
+    if (blackHistoryMonthCalloutOn(day)) throw new Error(`The callout should be off for ${day}.`);
+  }
+  if (!blackHistoryMonthCalloutVisible(new Date("2027-01-25T07:30:00Z"))) {
+    throw new Error("January 25, 2027 should be on in America/Denver.");
+  }
+  if (blackHistoryMonthCalloutVisible(new Date("2027-01-25T06:30:00Z"))) {
+    throw new Error("Late January 24 in America/Denver should stay off.");
+  }
+  if (!blackHistoryMonthCalloutVisible(new Date("2027-03-01T06:30:00Z"))) {
+    throw new Error("Late February 28 in America/Denver should stay on.");
+  }
+  if (blackHistoryMonthCalloutVisible(new Date("2027-03-01T07:30:00Z"))) {
+    throw new Error("March 1, 2027 in America/Denver should be off.");
+  }
+  if (!blackHistoryMonthStarted("2027-02-01") || blackHistoryMonthStarted("2027-01-31") || blackHistoryMonthStarted("Feb 1")) {
+    throw new Error("The month copy should switch on February 1, 2027.");
+  }
+  if (!blackHistoryMonthComingSoon("2027-01-31", BLACK_HISTORY_MONTH_THIN_STATES - 1)) {
+    throw new Error("A thin list before February 1 should use coming-February-1 copy.");
+  }
+  if (blackHistoryMonthComingSoon("2027-02-01", 1) || blackHistoryMonthComingSoon("2027-01-31", BLACK_HISTORY_MONTH_THIN_STATES)) {
+    throw new Error("Coming-February-1 copy should stop on February 1 and when the list is not thin.");
+  }
+  const thinLede = blackHistoryMonthLede("2026-12-15", 3);
+  if (!thinLede.includes("coming February 1")) throw new Error("The early thin page should say coming February 1.");
+  if (blackHistoryMonthLede("2027-02-01", 3).includes("coming February 1")) {
+    throw new Error("February 1 copy should not say the page is still coming.");
+  }
+  if (blackHistoryMonthLede("2027-01-20", BLACK_HISTORY_MONTH_THIN_STATES).includes("coming February 1")) {
+    throw new Error("A full-enough list should not use the thin coming-soon line.");
+  }
+
+  const clear = bhmStory({
+    slug: "clear-giveaway",
+    title: "101 Black Men served a free meal",
+    dek: "The giveaway was held at a church.",
+    tags: ["community-meals"],
+    body: "101 Black Men of Highland and the church handed out meals.",
+  });
+  if (!isCommunityStory(clear) || isHistoryStory(clear)) {
+    throw new Error("A named Black civic group at a church meal should be a community story, not a landmark story.");
+  }
+  const cemetery = bhmStory({
+    slug: "clear-cemetery",
+    state: "LA",
+    title: "Volunteers cleared a historic cemetery",
+    dek: "Families could find the plots again.",
+    body: "Volunteers cleared a Black, Creole, and Native burial ground that had grown over.",
+  });
+  if (!isCommunityStory(cemetery) || !isHistoryStory(cemetery)) {
+    throw new Error("A community cleanup of a Black burial ground should qualify as both.");
+  }
+  const heritage = bhmStory({
+    slug: "heritage-list",
+    country: "BB",
+    state: undefined,
+    title: "A street game was inscribed on a heritage list",
+    dek: "Black communities built the game after they were shut out of clubs.",
+    body: "The inscription records living heritage.",
+  });
+  if (isCommunityStory(heritage) || !isHistoryStory(heritage)) {
+    throw new Error("A heritage inscription about Black communities should be history, not a state community card.");
+  }
+  const scholarship = bhmStory({
+    slug: "writers-scholarship",
+    country: "CA",
+    state: undefined,
+    title: "Three writers received a scholarship",
+    dek: "The award is for new writers.",
+    tags: ["scholarships"],
+    body: "The scholarship is for Black, Indigenous, and racialized high-school graduates.",
+  });
+  if (!isCommunityStory(scholarship) || isHistoryStory(scholarship)) {
+    throw new Error("A scholarship whose text names Black students should qualify, and it is not a landmark.");
+  }
+  const surname = bhmStory({
+    slug: "surname",
+    title: "A city crew planted a grove",
+    dek: "The trees went in over one weekend.",
+    body: "Sean Black, the manager, said the grove is healthy.",
+  });
+  const hills = bhmStory({
+    slug: "hills",
+    title: "Volunteers delivered spruce trees",
+    dek: "The trees were free.",
+    body: "The trees are Black Hills spruce.",
+  });
+  const nursery = bhmStory({
+    slug: "nursery",
+    title: "Neighbors planted young trees",
+    dek: "The pots were lined up on the curb.",
+    body: "The seedlings sat in black nursery pots.",
+  });
+  const captionOnly = bhmStory({
+    slug: "caption-only",
+    title: "A town opened a small park",
+    dek: "Neighbors cut the ribbon on Saturday.",
+    body: "The park has a bench and a path.",
+    imageCaption: "Illustrative photo of an African American cemetery. This is not the park.",
+  });
+  const old = bhmStory({
+    ...clear,
+    slug: "too-old",
+    date: "2025-06-01",
+  });
+  const violent = bhmStory({
+    ...clear,
+    slug: "violent",
+    body: "101 Black Men of Highland hosted the meal after a shooting nearby.",
+  });
+  for (const story of [surname, hills, nursery, captionOnly, old, violent]) {
+    if (isOnBlackHistoryMonthHub(story)) throw new Error(`${story.slug} should stay off the hub.`);
+  }
+  const unsure = bhmStory({
+    slug: "unsure",
+    title: "Neighbors fixed a porch",
+    dek: "The work took a Saturday.",
+    tags: ["neighbors"],
+    body: "A neighbor brought tools.",
+  });
+  if (isOnBlackHistoryMonthHub(unsure)) throw new Error("A story that never names the community should stay off.");
+
+  const older = bhmStory({
+    slug: "older-meal",
+    date: "2026-06-01",
+    title: "A church hosted 101 Black Men",
+    dek: "The meal was free.",
+    tags: ["community-meals"],
+  });
+  const newest = bhmStory({
+    slug: "newest-meal",
+    date: "2026-12-01",
+    title: "101 Black Men packed another giveaway",
+    dek: "The church opened its hall.",
+    tags: ["community-meals"],
+  });
+  const third = bhmStory({
+    slug: "third-meal",
+    date: "2026-03-01",
+    title: "101 Black Men served breakfast",
+    dek: "The church served the meal.",
+    tags: ["community-meals"],
+  });
+  const kidQuestions = ["What did the group do?", "Who else helped?"];
+  const kids = [clear, older, newest, third].map((story, index) =>
+    bhmStory({
+      ...story,
+      kidFriendly: true,
+      kidSummary: "A class can read that a named group served a meal at a church.",
+      kidQuestions,
+      slug: index === 0 ? "clear-giveaway" : story.slug,
+    }),
+  );
+  const extraKid = bhmStory({
+    slug: "fifth-kid",
+    state: "SC",
+    date: "2026-10-01",
+    title: "A Black church cleared a cemetery",
+    dek: "Volunteers reclaimed the burial ground.",
+    body: "Members of a Black church cleared the historic cemetery.",
+    kidFriendly: true,
+    kidSummary: "A church cleaned a historic cemetery so families could visit.",
+    kidQuestions: ["Why keep a cemetery clear?", "Who did the work?"],
+  });
+  const oneQuestion = bhmStory({
+    ...clear,
+    slug: "one-question",
+    state: "GA",
+    kidFriendly: true,
+    kidSummary: "A group served a meal.",
+    kidQuestions: ["Only one question."],
+  });
+  const fourthKid = bhmStory({
+    slug: "fourth-kid",
+    state: "GA",
+    date: "2026-09-01",
+    title: "Black educators opened a Saturday class",
+    dek: "Teachers ran the class at a church.",
+    body: "Black educators kept the Saturday class free.",
+    kidFriendly: true,
+    kidSummary: "Teachers kept a Saturday class free.",
+    kidQuestions: ["What did the teachers do?", "Where was the class?"],
+  });
+  const picked = buildBlackHistoryMonthHub(
+    [...kids, extraKid, oneQuestion, fourthKid, heritage, scholarship, surname],
+    emptyBlackHistoryPins,
+  );
+  const nc = picked.stateGroups.find((group) => group.state.code === "NC");
+  if (!nc || nc.stories.length !== BLACK_HISTORY_MONTH_PER_STATE) {
+    throw new Error("A state should keep at most two community stories.");
+  }
+  if (nc.stories.some((item) => item.story.slug === "third-meal")) {
+    throw new Error("The oldest story should drop when a state already has two newer ones.");
+  }
+  if (nc.stories[0]?.story.slug !== "newest-meal") throw new Error("The newer story should lead the state.");
+  if (picked.stateGroups.some((group) => group.stories.length > BLACK_HISTORY_MONTH_PER_STATE)) {
+    throw new Error("No state should show more than two stories.");
+  }
+  if (picked.stateGroups.some((group) => group.state.code === "SC") === false) {
+    throw new Error("South Carolina should keep its own cemetery story.");
+  }
+  if (picked.history.some((item) => item.story.slug === "clear-giveaway")) {
+    throw new Error("A church meal should not be filed as a landmark.");
+  }
+  if (!picked.history.some((item) => item.story.slug === "heritage-list")) {
+    throw new Error("The heritage story should appear in History Made Here.");
+  }
+  if (picked.stateGroups.some((group) => group.stories.some((item) => item.story.country !== "US"))) {
+    throw new Error("The state section should stay inside the United States.");
+  }
+  if (picked.classroom.length !== BLACK_HISTORY_MONTH_CLASSROOM_COUNT) {
+    throw new Error("The classroom sheet should hold four kid-safe stories when that many qualify.");
+  }
+  for (const item of picked.classroom) {
+    if (item.question !== item.story.kidQuestions?.[0]) throw new Error("The sheet should use the story's own first question.");
+    if (item.story.slug === "one-question") throw new Error("A story with one classroom question should stay off the sheet.");
+  }
+  const hiddenHistory = buildBlackHistoryMonthHub([clear], emptyBlackHistoryPins);
+  if (hiddenHistory.history.length) throw new Error("History Made Here should be empty when no landmark story qualifies.");
+
+  const pinned = buildBlackHistoryMonthHub(kids, {
+    exclude: [],
+    pins: { NC: "third-meal" },
+    history: [],
+  });
+  const pinnedNc = pinned.stateGroups.find((group) => group.state.code === "NC");
+  if (pinnedNc?.stories.length !== 1 || pinnedNc.stories[0]?.story.slug !== "third-meal" || !pinnedNc.stories[0]?.pinned) {
+    throw new Error("A state pin should replace the automatic picks.");
+  }
+  const excluded = buildBlackHistoryMonthHub(kids, { exclude: ["newest-meal", "older-meal", "third-meal", "clear-giveaway"], pins: {}, history: [] });
+  if (excluded.stateGroups.some((group) => group.state.code === "NC")) {
+    throw new Error("An excluded story should leave the state off the page.");
+  }
+  const bad = buildBlackHistoryMonthHub(kids, { exclude: ["missing-slug"], pins: { ZZ: "newest-meal", NC: "surname" }, history: ["not-history"] });
+  if (bad.pinErrors.length < 3) throw new Error(`Expected pin errors, got ${bad.pinErrors.join(" | ")}`);
+  const fallback = bad.stateGroups.find((group) => group.state.code === "NC");
+  if (!fallback || fallback.stories.some((item) => item.pinned)) {
+    throw new Error("A bad pin should fall back to the automatic pick.");
+  }
+
+  for (const value of [{ exclude: ["Not A Slug"], pins: {}, history: [] }, { pins: { nc: "clear-giveaway" } }, ["exclude"]]) {
+    let threw = false;
+    try {
+      parseBlackHistoryMonthPins(value);
+    } catch {
+      threw = true;
+    }
+    if (!threw) throw new Error(`Pins should reject ${JSON.stringify(value)}`);
+  }
+  if (parseBlackHistoryMonthPins({ exclude: [], pins: {}, history: [] }).pins.NC) {
+    throw new Error("An empty pin file should not invent a pin.");
+  }
+
+  const pins = loadBlackHistoryMonthPins();
+  const live = getBlackHistoryMonthHub();
+  if (live.pinErrors.length) throw new Error(`Black History Month pins: ${live.pinErrors.join("; ")}`);
+  if (live.coveredCount + live.gaps.length !== 51) throw new Error("Every state and Washington, D.C. should be counted once.");
+  if (live.coveredCount !== live.stateGroups.length) throw new Error("The covered count should match the state groups.");
+  const published = getPublishedStories();
+  const bySlug = new Map(published.map((story) => [story.slug, story]));
+  for (const slug of ["gastonia-turkey-giveaway", "lexington-county-cemetery", "lake-charles-chloe-cemetery"]) {
+    const story = bySlug.get(slug);
+    if (!story || !isCommunityStory(story)) throw new Error(`${slug} should qualify as a community story.`);
+  }
+  for (const slug of ["washington-woodson-home", "bridgetown-road-tennis", "lexington-county-cemetery", "lake-charles-chloe-cemetery"]) {
+    const story = bySlug.get(slug);
+    if (!story || !isHistoryStory(story)) throw new Error(`${slug} should qualify as a history story.`);
+  }
+  for (const slug of ["boise-free-trees", "hobart-sequoias", "katoomba-wildlife-recovery", "seligman-black-footed-ferrets", "washington-poppy-kitten"]) {
+    const story = bySlug.get(slug);
+    if (story && isOnBlackHistoryMonthHub(story)) throw new Error(`${slug} should stay off the hub.`);
+  }
+  const giller = bySlug.get("toronto-giller-scholars");
+  if (!giller || !isCommunityStory(giller)) throw new Error("The Giller scholarship story should qualify on its own wording.");
+  if (live.stateGroups.some((group) => group.stories.some((item) => item.story.slug === "toronto-giller-scholars"))) {
+    throw new Error("A story outside the United States should not fill a state card.");
+  }
+  for (const group of live.stateGroups) {
+    if (group.stories.length > BLACK_HISTORY_MONTH_PER_STATE) throw new Error(`${group.state.code} has more than two stories.`);
+    for (const item of group.stories) {
+      if (!isCommunityStory(item.story)) throw new Error(`${item.story.slug} is on a state card without qualifying.`);
+      if (item.story.state !== group.state.code && !item.story.alsoStates.includes(group.state.code)) {
+        throw new Error(`${item.story.slug} is not filed in ${group.state.code}.`);
+      }
+      if (pins.exclude.includes(item.story.slug)) throw new Error(`${item.story.slug} is excluded and still on the page.`);
+    }
+  }
+  for (const item of live.history) {
+    if (!isHistoryStory(item.story)) throw new Error(`${item.story.slug} is in History Made Here without qualifying.`);
+  }
+  if (!live.history.length) throw new Error("History Made Here should stay visible while the archive has a landmark story.");
+  const liveSlugs = new Set<string>();
+  for (const group of live.stateGroups) for (const item of group.stories) liveSlugs.add(item.story.slug);
+  for (const item of live.history) liveSlugs.add(item.story.slug);
+  for (const story of live.kids) {
+    if (!liveSlugs.has(story.slug)) throw new Error(`${story.slug} is in the classroom list without being on the hub.`);
+  }
+  if (live.classroom.length > BLACK_HISTORY_MONTH_CLASSROOM_COUNT) throw new Error("The sheet should stop at four stories.");
+  for (const item of live.classroom) {
+    if (item.question !== item.story.kidQuestions?.[0]) throw new Error(`${item.story.slug} should keep its own discussion question.`);
+  }
+  if (CALENDAR_HUBS["black-history"].path !== BLACK_HISTORY_MONTH_PATH) {
+    throw new Error("The calendar hub should point at the Black History Month page.");
+  }
+  const observance = getObservancePage("black-history-month", "2026-12-15");
+  if (!observance?.hubs.some((hub) => hub.path === BLACK_HISTORY_MONTH_PATH)) {
+    throw new Error("The Black History Month calendar page should link the hub.");
+  }
+  if (observance.stories.some((story) => !isOnBlackHistoryMonthHub(story) || pins.exclude.includes(story.slug))) {
+    throw new Error("The calendar should use the same story rule as the hub.");
+  }
+
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.some((url) => url.endsWith(BLACK_HISTORY_MONTH_PATH))) {
+    throw new Error("The sitemap should include the Black History Month hub.");
+  }
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("BLACK_HISTORY_MONTH_PATH")) throw new Error("IndexNow should ping the Black History Month hub.");
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (!home.includes("BlackHistoryMonthBanner")) throw new Error("The homepage should mount the Black History Month callout.");
+  const banner = fs.readFileSync(path.join(process.cwd(), "components/black-history-month-banner.tsx"), "utf8");
+  if (!banner.includes("blackHistoryMonthCalloutOn") || !banner.includes("America/Denver")) {
+    throw new Error("The callout should use the Denver date window.");
+  }
+  for (const file of ["components/footer.tsx", "app/(site)/kids/browse.tsx", "app/(site)/classroom/page.tsx"]) {
+    const text = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    if (!text.includes("BLACK_HISTORY_MONTH_PATH")) throw new Error(`${file} should link to the Black History Month hub.`);
+  }
+  const seoAudit = fs.readFileSync(path.join(process.cwd(), "lib/seo-audit.ts"), "utf8");
+  if (!seoAudit.includes("BLACK_HISTORY_MONTH_PATH")) {
+    throw new Error("The SEO audit catalog should include the Black History Month hub.");
+  }
+  const guide = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!guide.includes("## Black History Month 2027") || !guide.includes("black-history-month-2027-pins.json")) {
+    throw new Error("ADDING_STORIES.md should explain the Black History Month hub.");
+  }
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/black-history-month/2027/page.tsx"), "utf8");
+  if (!page.includes("bhm-print") || !page.includes("Grades 3 to 8")) {
+    throw new Error("The hub should include a printable grades 3 to 8 sheet.");
+  }
+  if (page.includes("Jane ") || page.includes("By John")) throw new Error("The hub page should not use a personal name.");
+
+  const missing = live.gaps.map((state) => state.name);
+  console.log(
+    `Black History Month 2027: ${live.coveredCount} places, ${live.history.length} history stories, ${live.classroom.length} on the classroom sheet. Still open: ${missing.length}.`,
+  );
+}
+
 const stories = loadAllStories();
 
 async function main() {
   assertImageVariants();
   assertListenText();
   assertVeteransDayHub();
+  assertBlackHistoryMonth();
   assertSchemaRejectsGarbage();
   assertFreshPhotos(stories);
   assertCountryRules();

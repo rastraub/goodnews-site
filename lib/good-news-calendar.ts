@@ -8,6 +8,7 @@ import { OBSERVANCES } from "@/data/good-news-calendar";
 import { CALENDAR_HUBS, CALENDAR_ICS_PATH, CALENDAR_PATH, type CalendarHubId } from "@/lib/calendar-path";
 import { calendarIso, monthName, mountainIsoDay } from "@/lib/calendar-day";
 import { formatLongDate } from "@/lib/format";
+import { isOnBlackHistoryMonthHub, loadBlackHistoryMonthPins } from "@/lib/black-history-month";
 import { loadFirstRespondersEditorConfig, storyQualifies } from "@/lib/first-responders-day";
 import { absoluteUrl, publishedIso } from "@/lib/seo";
 import { getPublishedStories, type Story } from "@/lib/stories";
@@ -85,7 +86,7 @@ const observanceSchema = z
       .optional(),
     infoLabel: z.string().trim().min(3).max(80).optional(),
     hubs: z.array(z.string()).max(3).optional().default([]),
-    storyFilter: z.literal("first-responders").optional(),
+    storyFilter: z.union([z.literal("first-responders"), z.literal("black-history")]).optional(),
   })
   .strict();
 
@@ -104,7 +105,7 @@ export type Observance = {
   infoUrl?: string;
   infoLabel?: string;
   hubs: CalendarHubId[];
-  storyFilter?: "first-responders";
+  storyFilter?: "first-responders" | "black-history";
 };
 
 export type CalendarSpan = { start: string; end: string };
@@ -405,8 +406,14 @@ export function matchObservanceStories(
   responderConfig?: ReturnType<typeof loadFirstRespondersEditorConfig>,
 ): Story[] {
   const ranked: { story: Story; score: number; keywordHits: number }[] = [];
+  const blackHistoryPins = observance.storyFilter === "black-history" ? loadBlackHistoryMonthPins() : undefined;
   for (const story of stories) {
     if (story.draft) continue;
+    if (blackHistoryPins) {
+      if (blackHistoryPins.exclude.includes(story.slug) || !isOnBlackHistoryMonthHub(story)) continue;
+      ranked.push({ story, score: 1, keywordHits: 1 });
+      continue;
+    }
     if (observance.storyFilter === "first-responders") {
       if (!responderConfig || !storyQualifies(story, responderConfig)) continue;
     }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdventBanner } from "@/components/advent-banner";
+import { BlackHistoryMonthBanner } from "@/components/black-history-month-banner";
 import { EmailSignup } from "@/components/email-signup";
 import { GivingTuesdayBanner } from "@/components/giving-tuesday-banner";
 import { NewsBreakBanner } from "@/components/news-break-banner";
@@ -84,6 +85,7 @@ export default function HomePage() {
       <FirstRespondersDayBanner />
       <AdventBanner />
       <YearInReviewBanner />
+      <BlackHistoryMonthBanner />
       {hero ? (
         <Hero story={hero} fridayHref={fridayHref} fridayLabel={fridayLabel} />
       ) : (

@@ -36,7 +36,7 @@ export type ObservanceRecord = {
   infoUrl?: string;
   infoLabel?: string;
   hubs?: string[];
-  storyFilter?: "first-responders";
+  storyFilter?: "first-responders" | "black-history";
 };
 
 const UN_LIST = "https://www.un.org/en/observances/list-days-weeks";
@@ -256,6 +256,27 @@ export const OBSERVANCES: ObservanceRecord[] = [
     ],
     infoUrl: UN_LIST,
     infoLabel: UN_LABEL,
+  },
+  {
+    slug: "black-history-month",
+    name: "Black History Month",
+    description:
+      "Black History Month in the United States runs February 1 through February 28. The Tazzora page links archive stories about communities and historic places.",
+    rule: { type: "fixed", month: 2, day: 1, endMonth: 2, endDay: 28 },
+    tags: ["neighbors"],
+    keywords: ["black history", "african american", "black communities"],
+    kidFriendly: true,
+    classroom:
+      "Read one story on the Black History Month page and ask the question printed under it. The sheet is for grades 3 to 8. Do not ask students for a name, age, school, or email address.",
+    takePart: [
+      "Read one archive story in which the report names a Black community or Black history.",
+      "Ask one question the story can answer. Skip anything the story does not say.",
+      "A teacher can send a thank-you to a museum or community group named in the story. Do not collect student addresses.",
+    ],
+    infoUrl: "https://www.africanamericanhistorymonth.gov/",
+    infoLabel: "Black History Month",
+    hubs: ["black-history"],
+    storyFilter: "black-history",
   },
   {
     slug: "valentines-day",
