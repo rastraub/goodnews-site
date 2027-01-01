@@ -18,6 +18,7 @@ import { ThanksBanner } from "@/components/thanks-banner";
 import { VeteransDayBanner } from "@/components/veterans-day-banner";
 import { ComingUp } from "@/components/coming-up";
 import { WorldKindnessDayBanner } from "@/components/world-kindness-day-banner";
+import { ReadersChoiceStrip } from "@/components/readers-choice-strip";
 import { YearInReviewBanner } from "@/components/year-in-review-banner";
 import { WeekPromo } from "@/components/week-promo";
 import { WorldSpotlight } from "@/components/world-spotlight";
@@ -91,6 +92,7 @@ export default function HomePage() {
           <FridayLink href={fridayHref} label={fridayLabel} />
         </div>
       )}
+      <ReadersChoiceStrip />
       <section className="top5">
         <div className="wrap">
           <ComingUp />

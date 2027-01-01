@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PrintButton } from "@/app/(site)/kids/print-button";
 import { EmailSignup } from "@/components/email-signup";
+import { ReadersChoiceCallout } from "@/components/readers-choice-callout";
 import { JsonLd } from "@/components/json-ld";
 import { ShareButtons } from "@/components/share-buttons";
 import { StoryImage } from "@/components/story-image";
@@ -38,7 +39,7 @@ export const dynamic = "force-dynamic";
 export const dynamicParams = false;
 
 type Params = { year: string };
-type Query = { preview?: string | string[] };
+type Query = { preview?: string | string[]; asOf?: string | string[] };
 
 function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value ?? "").trim();
@@ -195,6 +196,7 @@ export default async function YearInReviewPage({
           <p className="byline">
             By <Link href="/about#masthead">{siteConfig.editor.name}</Link>
           </p>
+          <ReadersChoiceCallout year={year} previewDay={first(query.asOf)} />
           {indexable ? null : (
             <p className="yir-note">
               Preview. This page is readable now. Search engines are asked to skip it until {formatLongDate(edition.publishOn)}.
