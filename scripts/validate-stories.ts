@@ -169,6 +169,7 @@ import {
 import { denverDay, habitSurface, installPromptDue, markMilestone, nextStreak } from "../lib/habit";
 import { assertHomeschoolPacks } from "../lib/homeschool";
 import { assertWordSearches } from "../lib/word-search";
+import { assertCrosswords } from "../lib/crossword";
 import {
   SERVICE_HOURS_DESCRIPTION,
   SERVICE_HOURS_PATH,
@@ -5166,6 +5167,7 @@ function assertCaregiversAndPress() {
 function assertFamilyPuzzles() {
   assertHomeschoolPacks();
   assertWordSearches();
+  assertCrosswords();
   const sitemapSource = fs.readFileSync(path.join(process.cwd(), "app/sitemap.ts"), "utf8");
   const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
   const kids = fs.readFileSync(path.join(process.cwd(), "app/(site)/kids/browse.tsx"), "utf8");
@@ -5174,21 +5176,21 @@ function assertFamilyPuzzles() {
   const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
   const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
   for (const file of [sitemapSource, footer, indexNow]) {
-    if (!file.includes("HOMESCHOOL_INDEX_PATH") || !file.includes("WORD_SEARCH_INDEX_PATH")) {
-      throw new Error("Homeschool and word search should be in the sitemap, footer, and IndexNow list.");
+    if (!file.includes("HOMESCHOOL_INDEX_PATH") || !file.includes("WORD_SEARCH_INDEX_PATH") || !file.includes("CROSSWORD_INDEX_PATH")) {
+      throw new Error("Homeschool, word search, and the crossword should be in the sitemap, footer, and IndexNow list.");
     }
   }
-  if (!kids.includes("HOMESCHOOL_INDEX_PATH") || !kids.includes("WORD_SEARCH_INDEX_PATH")) {
-    throw new Error("The kids page should link to homeschool and the word search.");
+  if (!kids.includes("HOMESCHOOL_INDEX_PATH") || !kids.includes("WORD_SEARCH_INDEX_PATH") || !kids.includes("CROSSWORD_INDEX_PATH")) {
+    throw new Error("The kids page should link to homeschool, the word search, and the crossword.");
   }
-  if (!classroom.includes("HOMESCHOOL_INDEX_PATH") || !classroom.includes("WORD_SEARCH_INDEX_PATH")) {
-    throw new Error("The classroom index should link to homeschool and the word search.");
+  if (!classroom.includes("HOMESCHOOL_INDEX_PATH") || !classroom.includes("WORD_SEARCH_INDEX_PATH") || !classroom.includes("CROSSWORD_INDEX_PATH")) {
+    throw new Error("The classroom index should link to homeschool, the word search, and the crossword.");
   }
   if (!classroomWeek.includes("/homeschool/week/") || !classroomWeek.includes("/word-search/")) {
     throw new Error("A classroom week should link to that week's homeschool pack and word search.");
   }
-  if (home.includes("/homeschool") || home.includes("/word-search")) {
-    throw new Error("The homepage should not grow a new banner for homeschool or word search.");
+  if (home.includes("/homeschool") || home.includes("/word-search") || home.includes("/crossword")) {
+    throw new Error("The homepage should not grow a new banner for homeschool, word search, or the crossword.");
   }
 }
 

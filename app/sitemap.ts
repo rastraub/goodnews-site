@@ -36,6 +36,7 @@ import { GIFT_PATH } from "@/lib/gift";
 
 import { HOMESCHOOL_INDEX_PATH, homeschoolToPrerender } from "@/lib/homeschool";
 import { WORD_SEARCH_INDEX_PATH, wordSearchesToPrerender } from "@/lib/word-search";
+import { CROSSWORD_INDEX_PATH, crosswordsToPrerender } from "@/lib/crossword";
 import { indexesToPrerender } from "@/lib/good-news-index";
 import { allOnThisDayPaths, getOnThisDay, onThisDayLastModified, ON_THIS_DAY_INDEX_PATH, onThisDayUpdated } from "@/lib/on-this-day";
 import { quizzesToPrerender } from "@/lib/quiz";
@@ -479,6 +480,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     },
     ...wordSearchesToPrerender()
+      .slice()
+      .reverse()
+      .map((puzzle) => ({
+        url: absoluteUrl(puzzle.path),
+        lastModified: puzzle.latest,
+        changeFrequency: (puzzle.inProgress ? "daily" : "weekly") as "daily" | "weekly",
+        priority: puzzle.inProgress ? 0.6 : 0.5,
+      })),
+    {
+      url: absoluteUrl(CROSSWORD_INDEX_PATH),
+      lastModified: crosswordsToPrerender().at(-1)?.latest ?? siteLatest,
+      changeFrequency: "daily" as const,
+      priority: 0.6,
+    },
+    ...crosswordsToPrerender()
       .slice()
       .reverse()
       .map((puzzle) => ({

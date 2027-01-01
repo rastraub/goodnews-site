@@ -14,6 +14,7 @@ import {
 import { classroomJsonLd, listingMeta } from "@/lib/seo";
 import { formatLongDate, launchWeekStart } from "@/lib/weeks";
 import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
+import { CROSSWORD_INDEX_PATH } from "@/lib/crossword";
 import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
 import { KINDNESS_INDEX_PATH } from "@/lib/kindness";
 import { MORNING_ANNOUNCEMENTS_PATH } from "@/lib/morning-announcements";
@@ -76,6 +77,7 @@ export default function HomeschoolIndexPage() {
           <Link href="/kids">Stories for kids</Link>
           <Link href={CLASSROOM_INDEX_PATH}>Good News Friday for teachers</Link>
           <Link href={WORD_SEARCH_INDEX_PATH}>Word search</Link>
+          <Link href={CROSSWORD_INDEX_PATH}>Good News Crossword</Link>
           <Link href={MORNING_ANNOUNCEMENTS_PATH}>Morning announcements</Link>
           <Link href={KINDNESS_INDEX_PATH}>Kindness Challenge</Link>
           <Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link>
