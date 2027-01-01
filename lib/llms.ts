@@ -29,6 +29,7 @@ import { stateName } from "./states";
 import { TABLE_TALK_PATH, tableTalkDeck } from "./table-talk";
 import { addDays, mountainDay, weeksToPrerender } from "./weeks";
 import { FIRST_RESPONDERS_DAY_PATH, firstRespondersDescription, getFirstRespondersDayHub } from "./first-responders-day";
+import { RAK_DAY_DESCRIPTION, currentRakPath } from "./rak-day";
 import { WORLD_KINDNESS_DESCRIPTION, WORLD_KINDNESS_PATH } from "./world-kindness-day";
 import { siteConfig } from "@/site.config";
 
@@ -193,6 +194,7 @@ function classroomLines(): string[] {
     );
   }
   lines.push(item("World Kindness Day", WORLD_KINDNESS_PATH, WORLD_KINDNESS_DESCRIPTION));
+  lines.push(item("Random Acts of Kindness Day", currentRakPath(), RAK_DAY_DESCRIPTION));
   return lines;
 }
 

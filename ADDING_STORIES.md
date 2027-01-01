@@ -559,6 +559,42 @@ The banner is eligible November 6 through November 14, America/Denver, every yea
 
 A banner that is the only one in season still shows. The rules live in `lib/homepage-banner.ts`. From November 30 through December 24, 2026, a slim Advent of Good News line can sit under that banner. It does not take the single slot, so Giving Tuesday still leads on December 1 and 2. See the next section.
 
+## Random Acts of Kindness Day hub
+
+`/kindness/2027` is the hub for Wednesday, February 17, 2027. `/kindness` redirects to the edition for the upcoming day. After February 17, if the next year is not published yet, the redirect stays on the latest edition in the repo. The page can be read immediately. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+The Random Acts of Kindness Foundation's public site lists Random Acts of Kindness Week as February 14–20, 2027, and Random Acts of Kindness Day as February 17, 2027. The page links to randomactsofkindness.org as a resource. This site is not affiliated with the foundation. Do not describe the page as official, partnered, or sponsored.
+
+The state section is headed “50 States of Kindness.” A story qualifies when it is a published United States story about an everyday kindness: the title and deck name something a kid, a neighbor, a classmate, or a stranger handed over, made, or invited someone to do, and the story already qualifies for the World Kindness Day filter. Drafts stay off. A story that matches the news-break heavy-news filter stays off, and a pin cannot put it back. Rescues, surgeries, adoption ceremonies, and large-dollar gifts stay off this list. The picker prefers a small act a family could copy.
+
+The state cards use the shared one-story picker in `lib/state-story-hub.ts`. Home state wins, then the everyday-kindness score, then the newest date. A state with no match shows an open card linking to `/submit`. One story can fill a state it lists in `alsoStates` when that state has nothing of its own. The card says where the story was filed.
+
+Editor lists live in `data/rak-day-2027-pins.json`:
+
+```json
+{
+  "exclude": [],
+  "states": {},
+  "kids": []
+}
+```
+
+`exclude` drops a slug even when it would qualify. `states` replaces one card. Keys are USPS codes, including `DC`. Values are story slugs that qualify and are filed in that state. `kids` pins classroom stories, at most 8. A classroom pin has to be kid-friendly, with a read-aloud summary and discussion questions, and it has to qualify. Leave a list empty to keep the automatic pick. A bad pin fails `npm run validate-stories` and the build.
+
+The 7-day challenge is one free, safe prompt for each day from February 14 through February 20. Each prompt links to a real archive story. The prompt text lives in `lib/rak-day.ts`. Do not add a fact, a quote, or a number that the linked story does not already report. The printable checklist is one page. It does not collect a name, an email, or a form post.
+
+The classroom section shows 6 to 8 kid-friendly stories when the archive has them, using the same kid filter as `/kids`. Each card uses that story’s discussion questions. It does not add a new question.
+
+The share line is plain text a reader can copy. The page does not load a share script from another site.
+
+```bash
+npm run rak-day-gaps
+```
+
+The script prints covered states, open states, the seven challenge stories, and whether the classroom shelf is still under 6 stories. Open states do not fail the build. The homepage banner and the kids-page callout run February 8 through February 21, 2027, America/Denver, after a build in that window. The Good News Calendar links the hub from Random Acts of Kindness Day and from Random Acts of Kindness Week.
+
+The year page is in the sitemap. A production deploy pings `/kindness` and `/kindness/2027` through IndexNow.
+
 ## December Advent of Good News
 
 `/advent` redirects to `/advent/2026`. The calendar runs December 1 through December 24. Each door pairs one real archive story with one free kind act a family or a class can do that day. The acts are written in `lib/advent.ts`. They do not ask anyone to buy something or give money.

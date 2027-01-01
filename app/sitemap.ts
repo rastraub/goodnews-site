@@ -51,6 +51,7 @@ import { THANKS_PATH, thanksBoard } from "@/lib/thanks";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
 import { calendarSitemapEntries } from "@/lib/good-news-calendar";
 import { getVeteransDayHub, VETERANS_DAY_PATH } from "@/lib/veterans-day";
+import { getRakDayHub, RAK_EDITIONS, rakDayPath } from "@/lib/rak-day";
 import { getWorldKindnessDayHub, WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
 import { loadSpanishEditions } from "@/lib/spanish-editions";
 import { LIBRARIES_PATH } from "@/lib/libraries";
@@ -166,6 +167,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }, undefined);
   const veterans = getVeteransDayHub();
   const kindnessDay = getWorldKindnessDayHub();
+  const rakDays = RAK_EDITIONS.map((edition) => getRakDayHub(edition.year));
   const responders = getFirstRespondersDayHub();
   const neighborMonths = ballotMonths();
   const neighborCurrent = editionMonth();
@@ -234,6 +236,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     },
+    ...rakDays.map((hub) => ({
+      url: absoluteUrl(rakDayPath(hub.year)),
+      lastModified: hub.latest ?? siteLatest,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
     {
       url: absoluteUrl(FIRST_RESPONDERS_DAY_PATH),
       lastModified: responders.latest ?? siteLatest,

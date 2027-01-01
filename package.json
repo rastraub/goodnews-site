@@ -19,6 +19,7 @@
     "giving-tuesday-coverage": "tsx scripts/giving-tuesday-coverage.ts",
     "veterans-gaps": "tsx scripts/veterans-day-gaps.ts",
     "world-kindness-gaps": "tsx scripts/world-kindness-day-gaps.ts",
+    "rak-day-gaps": "tsx scripts/rak-day-gaps.ts",
     "calendar-coverage": "tsx scripts/calendar-coverage-report.ts",
     "first-responders-gaps": "tsx scripts/first-responders-day-gaps.ts",
     "caregivers-gaps": "tsx scripts/caregivers-gaps.ts",

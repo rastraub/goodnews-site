@@ -385,6 +385,7 @@ import {
   GIVING_TUESDAY_BANNER_WINDOW,
   pickHomepageBanner,
   TABLE_TALK_BANNER_WINDOW as HOME_TABLE_TALK_WINDOW,
+  RAK_BANNER_WINDOW,
   THANKS_BANNER_WINDOW,
   WORLD_KINDNESS_BANNER,
 } from "../lib/homepage-banner";
@@ -406,6 +407,29 @@ import {
   worldKindnessDayInSeason,
   worldKindnessJsonLd,
 } from "../lib/world-kindness-day";
+import {
+  RAK_CALENDAR_SLUG,
+  RAK_CHALLENGE,
+  RAK_DAY_PATH,
+  RAK_DAY_TITLE,
+  RAK_DAY_URL,
+  RAK_EDITIONS,
+  RAK_KIDS_MAX,
+  RAK_WEEK_URL,
+  buildRakDayHub,
+  currentRakPath,
+  currentRakYear,
+  getRakDayHub,
+  isEverydayKindness,
+  parseRakEditorConfig,
+  rakDayInSeason,
+  rakDayJsonLd,
+  rakDayPath,
+  rakDayTitle,
+  rakShareLine,
+  rakWeekday,
+  storyQualifies as rakStoryQualifies,
+} from "../lib/rak-day";
 import {
   ADVENT_ACTS,
   ADVENT_PATH,
@@ -2493,6 +2517,218 @@ function assertVeteransDayHub() {
   );
 }
 
+function assertRakDay() {
+  if (rakDayTitle(2027) !== "Random Acts of Kindness Day 2027") {
+    throw new Error("The 2027 hub title drifted.");
+  }
+  if (RAK_DAY_TITLE !== rakDayTitle(2027)) throw new Error("The hub title constant should match 2027.");
+  if (rakWeekday("2027-02-17") !== "Wednesday") throw new Error("February 17, 2027 is a Wednesday.");
+  if (rakWeekday("2027-02-14") !== "Sunday" || rakWeekday("2027-02-20") !== "Saturday") {
+    throw new Error("RAK Week 2027 runs Sunday, February 14 through Saturday, February 20.");
+  }
+  if (currentRakYear("2026-12-14") !== 2027 || currentRakPath("2026-12-14") !== "/kindness/2027") {
+    throw new Error("/kindness in December 2026 should open the 2027 hub.");
+  }
+  if (currentRakYear("2027-02-17") !== 2027) throw new Error("RAK Day itself should stay on the 2027 hub.");
+  if (currentRakYear("2027-02-18") !== 2027) {
+    throw new Error("After the day, /kindness should stay on the latest published edition.");
+  }
+  if (RAK_BANNER_WINDOW.start !== "2027-02-08" || RAK_BANNER_WINDOW.end !== "2027-02-21" || RAK_BANNER_WINDOW.timeZone !== "America/Denver") {
+    throw new Error("The RAK Day banner should run February 8 through February 21, 2027, America/Denver.");
+  }
+  if (!rakDayInSeason("2027-02-08") || !rakDayInSeason("2027-02-17") || !rakDayInSeason("2027-02-21")) {
+    throw new Error("The RAK Day banner should run February 8 through February 21, 2027.");
+  }
+  if (rakDayInSeason("2027-02-07") || rakDayInSeason("2027-02-22") || rakDayInSeason("2026-02-17")) {
+    throw new Error("The RAK Day banner should stay inside February 8 through 21, 2027.");
+  }
+  if (!isEverydayKindness({
+    tags: ["kindness", "kids"],
+    title: "Students handed out handwritten notes",
+    dek: "Classmates gave flowers to shoppers.",
+    country: "US",
+    category: "community",
+    alsoStates: [],
+    date: "2026-10-08",
+    slug: "sample-notes",
+  })) {
+    throw new Error("A note from students should qualify as everyday kindness.");
+  }
+  if (isEverydayKindness({
+    tags: ["kindness"],
+    title: "A stranger gave her a kidney",
+    dek: "The surgery was a success.",
+    country: "US",
+    category: "heroes",
+    alsoStates: [],
+    date: "2026-10-08",
+    slug: "sample-kidney",
+  })) {
+    throw new Error("A surgery story should stay off the everyday kindness list.");
+  }
+  if (isEverydayKindness({
+    tags: ["students"],
+    title: "A career program gives teens training",
+    dek: "The program gives workplace visits.",
+    country: "US",
+    category: "community",
+    alsoStates: [],
+    date: "2026-10-08",
+    slug: "sample-career",
+  })) {
+    throw new Error("A career program should stay off the everyday kindness list.");
+  }
+
+  const config = parseRakEditorConfig({ exclude: [], states: {}, kids: [] });
+  const note = {
+    slug: "sample-notes",
+    title: "Students handed out handwritten notes",
+    dek: "Classmates gave flowers to shoppers.",
+    date: "2026-10-08",
+    country: "US",
+    state: "VT",
+    alsoStates: [],
+    tags: ["kindness", "kids", "students"],
+    category: "community",
+    draft: false,
+  } as unknown as Story;
+  if (!rakStoryQualifies(note, config)) throw new Error("A handwritten-note story should qualify.");
+  if (rakStoryQualifies(note, { ...config, exclude: [note.slug] })) {
+    throw new Error("An excluded slug should stay off the hub.");
+  }
+  if (rakStoryQualifies({ ...note, country: "CA" }, config)) {
+    throw new Error("The state list is United States stories.");
+  }
+  for (const value of [{ exclude: ["Not A Slug"], states: {}, kids: [] }, { exclude: [], states: {}, kids: ["dup", "dup"] }, { extra: true }]) {
+    let threw = false;
+    try {
+      parseRakEditorConfig(value);
+    } catch {
+      threw = true;
+    }
+    if (!threw) throw new Error(`RAK Day pins should reject ${JSON.stringify(value)}`);
+  }
+  const missing = buildRakDayHub([], { exclude: ["missing-slug"], states: { CO: "missing-slug" }, kids: ["missing-kid"] }, RAK_EDITIONS[0]);
+  if (missing.pinErrors.length < 3) {
+    throw new Error(`Expected pin errors for missing slugs, got ${missing.pinErrors.join(" | ")}`);
+  }
+  if (RAK_CHALLENGE.length !== 7) throw new Error("The challenge needs seven days.");
+  const challengeSlugs = new Set(RAK_CHALLENGE.map((day) => day.slug));
+  if (challengeSlugs.size !== 7) throw new Error("Each challenge day needs its own story.");
+
+  const live = getRakDayHub(2027);
+  if (live.pinErrors.length) throw new Error(`RAK Day pins:\n- ${live.pinErrors.join("\n- ")}`);
+  if (live.year !== 2027 || live.date !== "2027-02-17" || live.weekStart !== "2027-02-14" || live.weekEnd !== "2027-02-20") {
+    throw new Error("The 2027 hub should use February 17 and the February 14–20 week.");
+  }
+  if (live.slots.length !== 51 || live.covered.length + live.gaps.length !== 51) {
+    throw new Error("The hub should have one slot for every state and Washington, D.C.");
+  }
+  for (const slot of live.covered) {
+    const story = slot.story;
+    if (!story) throw new Error(`${slot.state.code} is marked covered without a story.`);
+    if (!rakStoryQualifies(story, config)) throw new Error(`${story.slug} does not qualify for ${slot.state.code}.`);
+    if (story.state !== slot.state.code && !story.alsoStates.includes(slot.state.code)) {
+      throw new Error(`${story.slug} is filed on ${slot.state.code} without a matching state.`);
+    }
+  }
+  if (live.days.length !== 7) throw new Error("The challenge should list seven days.");
+  for (const day of live.days) {
+    if (!day.story) throw new Error(`${day.date} is missing its inspiring story.`);
+    if (!day.story.kidFriendly || (day.story.kidQuestions?.length ?? 0) < 2) {
+      throw new Error(`${day.story.slug} is on the challenge without the kid filter.`);
+    }
+    if (!rakStoryQualifies(day.story, config)) throw new Error(`${day.story.slug} is not an everyday kindness story.`);
+    if (day.date < live.weekStart || day.date > live.weekEnd) {
+      throw new Error(`${day.date} falls outside Random Acts of Kindness Week.`);
+    }
+  }
+  if (live.days[3]?.date !== "2027-02-17") throw new Error("The fourth challenge day should be Random Acts of Kindness Day.");
+  if (live.kids.length > RAK_KIDS_MAX) throw new Error("The classroom shelf should not pass 8 stories.");
+  for (const item of live.kids) {
+    if (!item.story.kidFriendly || !item.story.kidSummary || (item.story.kidQuestions?.length ?? 0) < 2) {
+      throw new Error(`${item.story.slug} is on the classroom shelf without the kid filter.`);
+    }
+    if (!rakStoryQualifies(item.story, config)) throw new Error(`${item.story.slug} is not an everyday kindness story.`);
+  }
+  const markup = JSON.stringify(rakDayJsonLd(live));
+  if (!markup.includes("CollectionPage") || !markup.includes("ItemList")) {
+    throw new Error("RAK Day JSON-LD should be a CollectionPage with an ItemList.");
+  }
+  const share = rakShareLine(2027);
+  if (!share.includes("Wednesday, February 17, 2027") || !share.includes(`${siteConfig.url}/kindness/2027`)) {
+    throw new Error("The share line should name the day and the hub URL.");
+  }
+  if (/facebook|twitter\.com|pinterest/i.test(share)) throw new Error("The share line should not name a third-party network.");
+
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/kindness/[year]/page.tsx"), "utf8");
+  for (const phrase of [
+    "50 States of Kindness",
+    "7-Day Kindness Challenge",
+    "not affiliated",
+    "Copy this line",
+    "Discussion questions",
+    "print-kindness-checklist",
+    "RAK_WEEK_URL",
+    "RAK_DAY_URL",
+    "RAK_CALENDAR_SLUG",
+    "siteConfig.editor.name",
+  ]) {
+    if (!page.includes(phrase)) throw new Error(`The RAK Day page should include ${phrase}.`);
+  }
+  if (page.includes("<iframe") || page.includes("twitter.com/intent") || page.includes("facebook.com/sharer") || page.includes("<script")) {
+    throw new Error("The RAK Day page should not embed a widget or a third-party share script.");
+  }
+  if (!page.includes(RAK_WEEK_URL) && !page.includes("RAK_WEEK_URL")) {
+    throw new Error("The page should link the foundation's week page.");
+  }
+  if (!page.includes(RAK_DAY_URL) && !page.includes("RAK_DAY_URL")) {
+    throw new Error("The page should link the foundation's day page.");
+  }
+  const route = fs.readFileSync(path.join(process.cwd(), "app/(site)/kindness/route.ts"), "utf8");
+  if (!route.includes("currentRakPath")) throw new Error("/kindness should redirect to the current edition.");
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.includes(absoluteUrl(rakDayPath(2027)))) throw new Error("The sitemap should include /kindness/2027.");
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("RAK_DAY_PATH") || !indexNow.includes("rakDayPath")) {
+    throw new Error("IndexNow should ping the Random Acts of Kindness Day hub.");
+  }
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (!home.includes("RakDayBanner")) throw new Error("The homepage should mount the RAK Day banner.");
+  const kids = fs.readFileSync(path.join(process.cwd(), "app/(site)/kids/browse.tsx"), "utf8");
+  if (!kids.includes("RakDayKidsCallout")) throw new Error("The kids page should mount the RAK Day callout.");
+  const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
+  if (!footer.includes("RAK_DAY_PATH")) throw new Error("The footer should link to the Random Acts of Kindness Day hub.");
+  const guide = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!guide.includes("data/rak-day-2027-pins.json") || !guide.includes("npm run rak-day-gaps")) {
+    throw new Error("ADDING_STORIES.md should explain RAK Day pins.");
+  }
+  if (!fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8").includes("rak-day-gaps")) {
+    throw new Error("package.json should expose rak-day-gaps.");
+  }
+  const observance = getObservancePage(RAK_CALENDAR_SLUG, "2026-12-14");
+  if (!observance || observance.start !== "2027-02-17") {
+    throw new Error("On December 14, 2026 the calendar should next show Random Acts of Kindness Day on February 17, 2027.");
+  }
+  if (!observance.hubs.some((hub) => hub.path === RAK_DAY_PATH)) {
+    throw new Error("The calendar page should link the Random Acts of Kindness Day hub.");
+  }
+  const week = getObservancePage("random-acts-of-kindness-week", "2026-12-14");
+  if (!week || week.start !== "2027-02-14" || week.end !== "2027-02-20") {
+    throw new Error("The calendar should show Random Acts of Kindness Week as February 14 through 20, 2027.");
+  }
+  if (!week.hubs.some((hub) => hub.path === RAK_DAY_PATH)) {
+    throw new Error("The week page on the calendar should link the hub.");
+  }
+
+  const missingStates = live.gaps.map((item) => item.state.name);
+  console.log(
+    missingStates.length
+      ? `RAK Day 2027: ${live.covered.length} of ${live.slots.length} places covered. Classroom stories: ${live.kids.length}. Still open: ${missingStates.join(", ")}`
+      : `RAK Day 2027: all ${live.slots.length} places covered. Classroom stories: ${live.kids.length}.`,
+  );
+}
+
 function assertFirstRespondersDay() {
   const cardiac = {
     title: "A deputy is home after cardiac arrest",
@@ -2994,6 +3230,11 @@ function assertWorldKindnessDay() {
     ["2026-11-27T19:00:00Z", "giving-tuesday"],
     ["2026-12-02T19:00:00Z", "giving-tuesday"],
     ["2026-12-03T19:00:00Z", null],
+    ["2027-02-08T06:30:00Z", null],
+    ["2027-02-08T07:30:00Z", "rak-day"],
+    ["2027-02-17T19:00:00Z", "rak-day"],
+    ["2027-02-22T06:30:00Z", "rak-day"],
+    ["2027-02-22T07:30:00Z", null],
   ];
   for (const [iso, expected] of bannerCases) {
     const actual = activeHomepageBanner(new Date(iso));
@@ -6722,6 +6963,7 @@ function assertGoodNewsCalendar() {
   if (CALENDAR_HUBS.thanks.path !== THANKS_PATH) throw new Error("Calendar thanks hub drifted.");
   if (CALENDAR_HUBS["table-talk"].path !== TABLE_TALK_PATH) throw new Error("Calendar table-talk hub drifted.");
   if (CALENDAR_HUBS.kindness.path !== KINDNESS_INDEX_PATH) throw new Error("Calendar kindness hub drifted.");
+  if (CALENDAR_HUBS.rak.path !== RAK_DAY_PATH) throw new Error("Calendar RAK Day hub drifted.");
   if (CALENDAR_HUBS["world-kindness"].path !== WORLD_KINDNESS_PATH) throw new Error("Calendar world-kindness hub drifted.");
   if (CALENDAR_HUBS.neighbor.path !== "/good-neighbor") throw new Error("Calendar neighbor hub drifted.");
   const kindnessOnCalendar = getObservancePage("world-kindness-day", "2026-10-31");
@@ -8010,6 +8252,7 @@ async function main() {
   assertGivingTuesday(stories);
   assertFirstRespondersDay();
   assertWorldKindnessDay();
+  assertRakDay();
   assertAdvent();
   assertYearInReview();
   assertKindnessChallenges();

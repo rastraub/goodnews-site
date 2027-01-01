@@ -62,6 +62,7 @@ import { getByCategory, getByCountry, getByState, getPublishedStories, relatedSt
 import { STATES } from "./states";
 import { TABLE_TALK_PATH } from "./table-talk";
 import { THANKS_PATH } from "./thanks";
+import { currentRakPath, RAK_DAY_PATH, RAK_EDITIONS, rakDayPath } from "./rak-day";
 import { VETERANS_DAY_PATH } from "./veterans-day";
 import { listWebStories, renderWebStoryDocument } from "./web-stories";
 import { weeksToPrerender } from "./weeks";
@@ -443,6 +444,15 @@ function buildRoutes(): RouteSpec[] {
     { path: GIVING_TUESDAY_PATH, kind: "giving-tuesday", expect: "index", file: "app/(site)/giving-tuesday/page.tsx", schema: "listing", sourceFile: "app/(site)/giving-tuesday/page.tsx" },
     { path: VETERANS_DAY_PATH, kind: "veterans", expect: "index", file: "app/(site)/veterans-day/page.tsx", schema: "listing", sourceFile: "app/(site)/veterans-day/page.tsx" },
     { path: WORLD_KINDNESS_PATH, kind: "world-kindness", expect: "index", file: "app/(site)/world-kindness-day/page.tsx", schema: "entity", sourceFile: "app/(site)/world-kindness-day/page.tsx" },
+    ...RAK_EDITIONS.map((edition) => ({
+      path: rakDayPath(edition.year),
+      kind: "rak-day",
+      expect: "index" as const,
+      file: "app/(site)/kindness/[year]/page.tsx",
+      params: { year: String(edition.year) },
+      schema: "listing" as const,
+      sourceFile: "app/(site)/kindness/[year]/page.tsx",
+    })),
     { path: FIRST_RESPONDERS_DAY_PATH, kind: "responders", expect: "index", file: "app/(site)/first-responders-day/page.tsx", schema: "listing", sourceFile: "app/(site)/first-responders-day/page.tsx" },
     { path: THANKS_PATH, kind: "thanks", expect: "index", file: "app/(site)/50-states-of-thanks/page.tsx", schema: "listing", sourceFile: "app/(site)/50-states-of-thanks/page.tsx" },
     { path: TABLE_TALK_PATH, kind: "table-talk", expect: "index", file: "app/(site)/table-talk/page.tsx", schema: "listing", sourceFile: "app/(site)/table-talk/page.tsx" },
@@ -957,6 +967,7 @@ function redirectSources(): Map<string, string> {
     const target = `/country/${country.slug}`;
     if (source !== target) redirects.set(source, target);
   }
+  redirects.set(RAK_DAY_PATH, currentRakPath());
   return redirects;
 }
 
@@ -1265,6 +1276,8 @@ function contentEdges(link: (from: string, href: string) => void) {
     AMBASSADORS_PATH,
     WORLD_KINDNESS_PATH,
     VETERANS_DAY_PATH,
+    RAK_DAY_PATH,
+    ...RAK_EDITIONS.map((edition) => rakDayPath(edition.year)),
     FIRST_RESPONDERS_DAY_PATH,
     "/rss.xml",
     "/feeds",
