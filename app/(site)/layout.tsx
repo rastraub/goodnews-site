@@ -5,6 +5,7 @@ import { latestQuiz } from "@/lib/quiz";
 import { fontClassName } from "../fonts";
 import { FAVICON_SIZES, faviconPath } from "@/lib/brand";
 import { pageAlternates, xHandle } from "@/lib/seo";
+import { siteVerification } from "@/lib/verification";
 import { yearInReviewPromo } from "@/lib/year-in-review";
 import { siteConfig } from "@/site.config";
 import "../globals.css";
@@ -13,8 +14,7 @@ export const viewport: Viewport = {
   themeColor: siteConfig.theme.color,
 };
 
-const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
-const bingVerification = process.env.BING_SITE_VERIFICATION?.trim();
+const verification = siteVerification();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -50,14 +50,7 @@ export const metadata: Metadata = {
     "max-snippet": -1,
     "max-video-preview": -1,
   },
-  ...(googleVerification || bingVerification
-    ? {
-        verification: {
-          ...(googleVerification ? { google: googleVerification } : {}),
-          ...(bingVerification ? { other: { "msvalidate.01": bingVerification } } : {}),
-        },
-      }
-    : {}),
+  ...(verification ? { verification } : {}),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

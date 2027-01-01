@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EmailSignup } from "@/components/email-signup";
 import { JsonLd } from "@/components/json-ld";
 import { ShareButtons } from "@/components/share-buttons";
+import { applyPinMeta, pinterestSaveHref, tableTalkPin } from "@/lib/pins";
 import { listingJsonLd, listingMeta } from "@/lib/seo";
 import { THANKS_PATH } from "@/lib/thanks";
 import {
@@ -30,25 +31,24 @@ const CRUMBS = [
 export function generateMetadata(): Metadata {
   const deck = tableTalkDeck();
   const description = tableTalkDescription(deck.year, deck.cards.length);
-  return {
-    ...listingMeta({
-      title: TABLE_TALK_TITLE,
-      description,
-      base: TABLE_TALK_PATH,
-      page: 1,
-      total: 1,
-    }),
-    openGraph: {
-      url: TABLE_TALK_PATH,
-      title: TABLE_TALK_TITLE,
-      description,
+  const pin = tableTalkPin();
+  return applyPinMeta(
+    {
+      ...listingMeta({
+        title: TABLE_TALK_TITLE,
+        description,
+        base: TABLE_TALK_PATH,
+        page: 1,
+        total: 1,
+      }),
+      twitter: {
+        card: "summary_large_image",
+        title: TABLE_TALK_TITLE,
+        description,
+      },
     },
-    twitter: {
-      card: "summary_large_image",
-      title: TABLE_TALK_TITLE,
-      description,
-    },
-  };
+    pin,
+  );
 }
 
 export default function TableTalkPage() {
@@ -136,7 +136,7 @@ export default function TableTalkPage() {
         </section>
         <div className="tt-share">
           <h2>Share the cards</h2>
-          <ShareButtons title={TABLE_TALK_TITLE} path={TABLE_TALK_PATH} text={TABLE_TALK_SHARE} />
+          <ShareButtons title={TABLE_TALK_TITLE} path={TABLE_TALK_PATH} text={TABLE_TALK_SHARE} pinterestHref={pinterestSaveHref(tableTalkPin())} />
         </div>
       </div>
       <div className="wrap">

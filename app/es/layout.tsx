@@ -4,6 +4,7 @@ import { fontClassName } from "../fonts";
 import { editionLabel } from "@/lib/format";
 import { FAVICON_SIZES, faviconPath } from "@/lib/brand";
 import { pageAlternates, xHandle } from "@/lib/seo";
+import { siteVerification } from "@/lib/verification";
 import { latestQuiz } from "@/lib/quiz";
 import { spanishLandingDescription } from "@/lib/spanish-editions";
 import { yearInReviewPromo } from "@/lib/year-in-review";
@@ -11,6 +12,7 @@ import { siteConfig } from "@/site.config";
 import "../globals.css";
 
 const description = spanishLandingDescription();
+const verification = siteVerification();
 
 export const viewport: Viewport = {
   themeColor: siteConfig.theme.color,
@@ -49,6 +51,7 @@ export const metadata: Metadata = {
     "max-snippet": -1,
     "max-video-preview": -1,
   },
+  ...(verification ? { verification } : {}),
 };
 
 export default function SpanishLayout({ children }: { children: React.ReactNode }) {

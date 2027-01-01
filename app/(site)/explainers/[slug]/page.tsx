@@ -14,6 +14,8 @@ import {
   getPublishedExplainers,
   storiesForExplainer,
 } from "@/lib/explainers";
+import { PinterestSave } from "@/components/pinterest-save";
+import { applyPinMeta, explainerPinBySlug, pinterestSaveHref } from "@/lib/pins";
 import { pageAlternates, xHandle } from "@/lib/seo";
 import { siteConfig } from "@/site.config";
 
@@ -28,31 +30,35 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const explainer = getExplainer(slug);
-  if (!explainer) return {};
+  const pin = explainerPinBySlug(slug);
+  if (!explainer || !pin) return {};
   const path = explainerPath(explainer.slug);
-  return {
-    title: explainer.title,
-    description: explainer.dek,
-    authors: [{ name: siteConfig.editor.name, url: "/about#masthead" }],
-    alternates: pageAlternates(path),
-    openGraph: {
-      type: "article",
-      url: path,
+  return applyPinMeta(
+    {
       title: explainer.title,
       description: explainer.dek,
-      publishedTime: `${explainer.date}T09:00:00.000Z`,
-      modifiedTime: `${explainer.updated ?? explainer.date}T09:00:00.000Z`,
-      authors: [siteConfig.editor.name],
-      section: "Explainers",
-      tags: explainer.keywords,
+      authors: [{ name: siteConfig.editor.name, url: "/about#masthead" }],
+      alternates: pageAlternates(path),
+      openGraph: {
+        type: "article",
+        url: path,
+        title: explainer.title,
+        description: explainer.dek,
+        publishedTime: `${explainer.date}T09:00:00.000Z`,
+        modifiedTime: `${explainer.updated ?? explainer.date}T09:00:00.000Z`,
+        authors: [siteConfig.editor.name],
+        section: "Explainers",
+        tags: explainer.keywords,
+      },
+      twitter: {
+        card: "summary_large_image",
+        site: xHandle(),
+        title: explainer.title,
+        description: explainer.dek,
+      },
     },
-    twitter: {
-      card: "summary_large_image",
-      site: xHandle(),
-      title: explainer.title,
-      description: explainer.dek,
-    },
-  };
+    pin,
+  );
 }
 
 export default async function ExplainerPage({ params }: Props) {
@@ -61,6 +67,7 @@ export default async function ExplainerPage({ params }: Props) {
   if (!explainer) notFound();
   const stories = storiesForExplainer(explainer);
   const others = getPublishedExplainers().filter((item) => item.slug !== explainer.slug);
+  const pin = explainerPinBySlug(explainer.slug);
 
   return (
     <article className="story-page">
@@ -85,6 +92,11 @@ export default async function ExplainerPage({ params }: Props) {
               {formatStoryDate(explainer.updated ?? explainer.date)} · {explainer.minutes} min read
             </span>
           </div>
+          {pin ? (
+            <div className="share">
+              <PinterestSave href={pinterestSaveHref(pin)} />
+            </div>
+          ) : null}
           <ExplainerBody markdown={explainer.body} />
           {explainer.steps?.length ? (
             <div className="steps" style={{ marginTop: 8 }}>

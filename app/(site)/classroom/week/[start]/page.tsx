@@ -19,7 +19,9 @@ import { formatStoryDate } from "@/lib/format";
 import { KUDOS_PATH } from "@/lib/kudos";
 
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
+import { PinterestSave } from "@/components/pinterest-save";
 import { openGraphImage } from "@/lib/feed-image";
+import { applyPinMeta, classroomPinByStart, pinterestSaveHref } from "@/lib/pins";
 import { classroomJsonLd, listingMeta } from "@/lib/seo";
 import type { Story } from "@/lib/stories";
 import { ambassadorReportHref, AMBASSADORS_PATH } from "@/lib/ambassador-tip";
@@ -41,15 +43,21 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { start } = await params;
   const pack = packsToPrerender().find((item) => item.start === start);
-  if (!pack) return {};
-  return listingMeta({
-    title: pack.title,
-    description: pack.description,
-    base: pack.path,
-    page: 1,
-    total: 1,
-    image: openGraphImage(pack),
-  });
+  const pin = classroomPinByStart(start);
+  if (!pack || !pin) return {};
+  const image = openGraphImage(pack);
+  return applyPinMeta(
+    listingMeta({
+      title: pack.title,
+      description: pack.description,
+      base: pack.path,
+      page: 1,
+      total: 1,
+      image,
+    }),
+    pin,
+    [image],
+  );
 }
 
 function PackNav({ previous, next }: { previous?: ClassroomPack<Story>; next?: ClassroomPack<Story> }) {
@@ -68,6 +76,7 @@ export default async function ClassroomPackPage({ params }: Props) {
   const index = packs.findIndex((pack) => pack.start === start);
   if (index < 0) notFound();
   const pack = packs[index];
+  const pin = classroomPinByStart(pack.start);
   const latest = packs[packs.length - 1];
   const previous = index > 0 ? packs[index - 1] : undefined;
   const next = index < packs.length - 1 ? packs[index + 1] : undefined;
@@ -115,6 +124,7 @@ export default async function ClassroomPackPage({ params }: Props) {
         </p>
         <div className="pack-actions no-print">
           <PrintButton label="Print this pack" pdfLabel="Download PDF" />
+          {pin ? <PinterestSave href={pinterestSaveHref(pin)} /> : null}
           <Link href={LARGE_PRINT_PATH}>Large-print edition</Link>
           <p className="hint" id="pdf-hint">
             Download PDF opens the print dialog. Choose Save as PDF. Nothing is sent to a print service.

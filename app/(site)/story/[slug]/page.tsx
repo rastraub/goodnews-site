@@ -25,6 +25,7 @@ import { HELP_KIND_LABEL } from "@/lib/help";
 import { kidListenSegments, storyListenSegments } from "@/lib/listen-text";
 import { placeLabel, toCard } from "@/lib/present";
 import { openGraphImage } from "@/lib/feed-image";
+import { applyPinMeta, kidStoryPin, pinterestSaveHref, storyPin } from "@/lib/pins";
 import { pageAlternates, storyJsonLd, storyModifiedIso, storyPublishedIso, xHandle } from "@/lib/seo";
 import { getCountry } from "@/lib/countries";
 import { explainerPath, explainersForStory } from "@/lib/explainers";
@@ -58,31 +59,35 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const modified = storyModifiedIso(story);
   const socialImage = openGraphImage(story);
   const tags = [story.country === "US" ? state?.name : country?.name, story.city, category?.label].filter((tag): tag is string => Boolean(tag));
-  return {
-    title: story.title,
-    description,
-    authors: [{ name: siteConfig.editor.name, url: "/about#masthead" }],
-    alternates: pageAlternates(`/story/${story.slug}`),
-    openGraph: {
-      type: "article",
-      url: `/story/${story.slug}`,
+  const pin = kidStoryPin(story.slug) ?? storyPin(story);
+  return applyPinMeta(
+    {
       title: story.title,
       description,
-      publishedTime: published,
-      modifiedTime: modified,
-      authors: [siteConfig.editor.name],
-      section: category?.label,
-      tags,
-      images: [socialImage],
+      authors: [{ name: siteConfig.editor.name, url: "/about#masthead" }],
+      alternates: pageAlternates(`/story/${story.slug}`),
+      openGraph: {
+        type: "article",
+        url: `/story/${story.slug}`,
+        title: story.title,
+        description,
+        publishedTime: published,
+        modifiedTime: modified,
+        authors: [siteConfig.editor.name],
+        section: category?.label,
+        tags,
+      },
+      twitter: {
+        card: "summary_large_image",
+        site: xHandle(),
+        title: story.title,
+        description,
+        images: [socialImage.url],
+      },
     },
-    twitter: {
-      card: "summary_large_image",
-      site: xHandle(),
-      title: story.title,
-      description,
-      images: [socialImage.url],
-    },
-  };
+    pin,
+    [socialImage],
+  );
 }
 
 export default async function StoryPage({ params }: Props) {
@@ -103,6 +108,7 @@ export default async function StoryPage({ params }: Props) {
   });
   const friday = packByStart(weekStart(story.date));
   const explainers = explainersForStory(story);
+  const pin = kidStoryPin(story.slug) ?? storyPin(story);
   const followUp = latestUpdate(story);
   const help = currentHelp(story);
   const anniversary = monthDayFromIso(story.date);
@@ -287,7 +293,7 @@ export default async function StoryPage({ params }: Props) {
           </section>
           <section className="side-card">
             <h2>Share this story</h2>
-            <ShareButtons title={story.title} path={`/story/${story.slug}`} />
+            <ShareButtons title={story.title} path={`/story/${story.slug}`} pinterestHref={pinterestSaveHref(pin)} />
             <PreferredSourceLink location="story" />
             <p className="featured-kit-link">
               <Link href={`/featured/${story.slug}`}>Featured in this story? Get your badge</Link>

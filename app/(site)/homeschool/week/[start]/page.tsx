@@ -8,7 +8,9 @@ import { CopyLink } from "@/components/copy-link";
 import { PrintButton } from "@/app/(site)/kids/print-button";
 import { getCategory } from "@/lib/categories";
 import { CLASSROOM_INDEX_PATH, packQuestions, packVocabulary, whereInTheWorld } from "@/lib/classroom-pack";
+import { PinterestSave } from "@/components/pinterest-save";
 import { openGraphImage } from "@/lib/feed-image";
+import { applyPinMeta, homeschoolPinByStart, pinterestSaveHref } from "@/lib/pins";
 import { formatStoryDate } from "@/lib/format";
 import {
   HOMESCHOOL_INDEX_PATH,
@@ -35,15 +37,21 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { start } = await params;
   const pack = homeschoolToPrerender().find((item) => item.start === start);
-  if (!pack) return {};
-  return listingMeta({
-    title: pack.title,
-    description: pack.description,
-    base: pack.path,
-    page: 1,
-    total: 1,
-    image: openGraphImage(pack),
-  });
+  const pin = homeschoolPinByStart(start);
+  if (!pack || !pin) return {};
+  const image = openGraphImage(pack);
+  return applyPinMeta(
+    listingMeta({
+      title: pack.title,
+      description: pack.description,
+      base: pack.path,
+      page: 1,
+      total: 1,
+      image,
+    }),
+    pin,
+    [image],
+  );
 }
 
 function PackNav({ previous, next }: { previous?: HomeschoolPack<Story>; next?: HomeschoolPack<Story> }) {
@@ -63,6 +71,7 @@ export default async function HomeschoolPackPage({ params }: Props) {
   if (index < 0) notFound();
   const pack = packs[index];
   if (!pack) notFound();
+  const pin = homeschoolPinByStart(pack.start);
   const previous = index > 0 ? packs[index - 1] : undefined;
   const next = index < packs.length - 1 ? packs[index + 1] : undefined;
   const puzzle = wordSearchByStart(pack.start);
@@ -113,6 +122,7 @@ export default async function HomeschoolPackPage({ params }: Props) {
         </p>
         <div className="pack-actions no-print">
           <PrintButton label="Print this pack" pdfLabel="Download PDF" />
+          {pin ? <PinterestSave href={pinterestSaveHref(pin)} /> : null}
           <p className="hint" id="pdf-hint">
             Download PDF opens the print dialog. Choose Save as PDF. Nothing is sent to a print service.
           </p>

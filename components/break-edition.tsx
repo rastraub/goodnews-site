@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { PrintButton } from "@/app/(site)/kids/print-button";
+import { PinterestSave } from "@/components/pinterest-save";
+import { breakPinBySlug, pinterestSaveHref } from "@/lib/pins";
 import { KindnessBingo } from "@/components/kindness-bingo";
 import { ListenControls } from "@/components/listen-controls";
 import { StoryImage } from "@/components/story-image";
@@ -37,6 +39,7 @@ export function BreakEditionView({
   const Section = nested ? "h3" : "h2";
   const StoryTitle = nested ? "h4" : "h3";
   const seed = cardSeed(pack.edition.slug);
+  const pin = breakPinBySlug(pack.edition.slug);
 
   return (
     <article className="break-pack pack print-sheet">
@@ -52,6 +55,7 @@ export function BreakEditionView({
       </p>
       <div className="pack-actions no-print">
         <PrintButton label="Print this pack" />
+        {pin ? <PinterestSave href={pinterestSaveHref(pin)} /> : null}
       </div>
       <section className="pack-teacher" aria-labelledby={`${pack.edition.slug}-note`}>
         <Section id={`${pack.edition.slug}-note`}>A note for parents</Section>

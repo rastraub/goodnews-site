@@ -3,7 +3,17 @@
 import { useState } from "react";
 import { siteConfig } from "@/site.config";
 
-export function ShareButtons({ title, path, text }: { title: string; path: string; text?: string }) {
+export function ShareButtons({
+  title,
+  path,
+  text,
+  pinterestHref,
+}: {
+  title: string;
+  path: string;
+  text?: string;
+  pinterestHref?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const url = `${siteConfig.url}${path}`;
   const shareText = text ?? `${title} — ${siteConfig.name}`;
@@ -47,6 +57,11 @@ export function ShareButtons({ title, path, text }: { title: string; path: strin
       <a href={`mailto:?subject=${encodeURIComponent(shareText)}&body=${encodeURIComponent(`${shareText}\n${url}`)}`}>
         Email
       </a>
+      {pinterestHref ? (
+        <a href={pinterestHref} target="_blank" rel="noopener noreferrer">
+          Save to Pinterest
+        </a>
+      ) : null}
     </div>
   );
 }
