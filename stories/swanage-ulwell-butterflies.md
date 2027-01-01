@@ -29,7 +29,6 @@ howToHelp:
     url: "https://butterfly-conservation.org/"
     kind: learn
 featured: false
-worldPick: true
 kidFriendly: true
 kidSummary: "BBC News reported on December 30, 2026, that butterflies are doing well on two hills in Swanage, a town on the south coast of England. Volunteers have counted butterflies there since 1976. Overall numbers are up 60 percent. The rare Adonis blue lives on the site, along with the common blue, brown argus, and other species. The gatekeeper butterfly had a record year in 2026. Dr Martin Warren said the mix of slopes, short grass, scrub, and woodland helps. Volunteers from the Purbeck Natural History Forum do the counting. The National Trust works with a tenant farmer on grazing."
 kidQuestions:
