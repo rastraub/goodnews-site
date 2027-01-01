@@ -51,6 +51,7 @@ import { mountainDay, weeksToPrerender } from "../lib/weeks";
 import { listWebStories } from "../lib/web-stories";
 import { PRESS_PATH } from "../lib/press";
 import { newsBreakBanner, siteConfig } from "../site.config";
+import { yearNumbersPath } from "../lib/year-numbers";
 import { YEAR_IN_REVIEW_EDITIONS, YEAR_IN_REVIEW_INDEX_PATH, yearInReviewIndexable, yearInReviewIndexPublic, yearInReviewPath } from "../lib/year-in-review";
 import { GOOD_NEWS_MAP_PATH } from "../lib/map-path";
 
@@ -66,7 +67,10 @@ async function main() {
   if (yearInReviewIndexPublic()) {
     urls.add(`${siteConfig.url}${YEAR_IN_REVIEW_INDEX_PATH}`);
     for (const edition of YEAR_IN_REVIEW_EDITIONS) {
-      if (yearInReviewIndexable(edition.year)) urls.add(`${siteConfig.url}${yearInReviewPath(edition.year)}`);
+      if (yearInReviewIndexable(edition.year)) {
+        urls.add(`${siteConfig.url}${yearInReviewPath(edition.year)}`);
+        urls.add(`${siteConfig.url}${yearNumbersPath(edition.year)}`);
+      }
     }
   }
   for (const path of explainerPaths()) urls.add(`${siteConfig.url}${path}`);

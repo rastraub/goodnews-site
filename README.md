@@ -73,7 +73,7 @@ Story pages and classroom pages can read aloud in the browser, using the device'
 
 ## Good News Year in Review
 
-`/year-in-review/2026` is the year-end roundup. It can be read now and stays out of search until December 15, 2026 (America/Denver). Editor pins live in `data/year-in-review-2026.json`. See [ADDING_STORIES.md](ADDING_STORIES.md).
+`/year-in-review/2026` is the year-end roundup. It can be read now and stays out of search until December 15, 2026 (America/Denver). Editor pins live in `data/year-in-review-2026.json`. `/year-in-review/2026/numbers` is the sourced impact sheet, on the same gate. See [ADDING_STORIES.md](ADDING_STORIES.md).
 
 ## Good news on this day
 
