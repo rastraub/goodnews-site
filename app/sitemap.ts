@@ -67,6 +67,7 @@ import {
   yearInReviewIndexPublic,
   yearInReviewPath,
 } from "@/lib/year-in-review";
+import { getNewYear, NEW_YEAR_PATH } from "@/lib/new-year";
 
 const STATIC_PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
   { path: "/", changeFrequency: "daily", priority: 1 },
@@ -190,6 +191,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const yearReviews = YEAR_IN_REVIEW_EDITIONS.filter((edition) => yearInReviewIndexable(edition.year)).map((edition) =>
     getYearInReview(edition.year),
   );
+  const newYear = getNewYear();
 
   return [
     ...STATIC_PAGES.map((page) => ({
@@ -264,6 +266,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(worldLatest ? { lastModified: worldLatest } : {}),
       changeFrequency: "daily" as const,
       priority: 0.8,
+    },
+    {
+      url: absoluteUrl(NEW_YEAR_PATH),
+      lastModified: newYear.latest ?? siteLatest,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
     },
     {
       url: absoluteUrl("/good-neighbor"),

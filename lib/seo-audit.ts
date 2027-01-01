@@ -18,6 +18,7 @@ import path from "path";
 import { pathToFileURL } from "url";
 import type { Metadata } from "next";
 import { AMBASSADOR_CERTIFICATE_PATH, AMBASSADORS_PATH, shoutoutsPath } from "./ambassador-tip";
+import { NEW_YEAR_PATH, NEW_YEAR_YEAR } from "./new-year";
 import { CATEGORIES } from "./categories";
 import { CALENDAR_ICS_PATH, CALENDAR_PATH } from "./calendar-path";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "./classroom-pack";
@@ -66,6 +67,7 @@ import { VETERANS_DAY_PATH } from "./veterans-day";
 import { listWebStories, renderWebStoryDocument } from "./web-stories";
 import { weeksToPrerender } from "./weeks";
 import { WORLD_KINDNESS_PATH } from "./world-kindness-day";
+import { YEAR_IN_REVIEW_EDITIONS, YEAR_IN_REVIEW_INDEX_PATH, yearInReviewIndexable, yearInReviewIndexPublic, yearInReviewPath } from "./year-in-review";
 import { newsBreakBanner, siteConfig } from "@/site.config";
 
 const NEWS_WINDOW_HOURS = 48;
@@ -400,6 +402,15 @@ function buildRoutes(): RouteSpec[] {
 
   const pages: Array<Omit<RouteSpec, "kind"> & { kind?: string }> = [
     { path: "/", kind: "home", expect: "index", home: true, schema: "listing", sourceFile: "components/site-frame.tsx" },
+    {
+      path: NEW_YEAR_PATH,
+      kind: "new-year",
+      expect: "index",
+      file: "app/(site)/new-year/[year]/page.tsx",
+      params: { year: String(NEW_YEAR_YEAR) },
+      schema: "listing",
+      sourceFile: "app/(site)/new-year/[year]/page.tsx",
+    },
     { path: "/about", kind: "about", expect: "index", file: "app/(site)/about/page.tsx" },
     { path: "/editorial-standards", kind: "standards", expect: "index", file: "app/(site)/editorial-standards/page.tsx" },
     { path: "/corrections", kind: "corrections", expect: "index", file: "app/(site)/corrections/page.tsx" },
@@ -449,7 +460,27 @@ function buildRoutes(): RouteSpec[] {
     { path: GOOD_NEWS_MAP_PATH, kind: "map", expect: "index", file: "app/(site)/map/page.tsx", schema: "listing", sourceFile: "app/(site)/map/page.tsx" },
     { path: "/es", kind: "spanish-home", expect: "index", file: "app/es/page.tsx", schema: "entity", sourceFile: "app/es/page.tsx" },
     { path: "/es/buenas-noticias", kind: "spanish-index", expect: "index", file: "app/es/buenas-noticias/page.tsx", schema: "listing", sourceFile: "app/es/buenas-noticias/page.tsx" },
+    {
+      path: YEAR_IN_REVIEW_INDEX_PATH,
+      kind: "year-in-review-index",
+      expect: yearInReviewIndexPublic() ? "index" : "noindex",
+      file: "app/(site)/year-in-review/page.tsx",
+      schema: "listing",
+      sourceFile: "app/(site)/year-in-review/page.tsx",
+    },
   ];
+  for (const edition of YEAR_IN_REVIEW_EDITIONS) {
+    const indexable = yearInReviewIndexable(edition.year);
+    add({
+      path: yearInReviewPath(edition.year),
+      kind: "year-in-review",
+      expect: indexable ? "index" : "noindex",
+      file: "app/(site)/year-in-review/[year]/page.tsx",
+      params: { year: String(edition.year) },
+      schema: "listing",
+      sourceFile: "app/(site)/year-in-review/[year]/page.tsx",
+    });
+  }
   for (const page of pages) add({ kind: page.kind ?? "page", ...page });
 
   for (const story of getPublishedStories()) {
@@ -947,6 +978,7 @@ function resourcePaths(): Set<string> {
 
 function redirectSources(): Map<string, string> {
   const redirects = new Map<string, string>();
+  redirects.set("/new-year", NEW_YEAR_PATH);
   for (const state of STATES) {
     const source = `/state/${state.code.toLowerCase()}`;
     const target = `/state/${state.slug}`;
@@ -1281,6 +1313,7 @@ function contentEdges(link: (from: string, href: string) => void) {
     "/privacy",
     "/terms",
     "/contact",
+    NEW_YEAR_PATH,
     ...CATEGORIES.map((category) => `/category/${category.slug}`),
   ];
   const quiz = quizzesToPrerender().at(-1);

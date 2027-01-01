@@ -452,6 +452,28 @@ import {
   yearInReviewRobots,
   type YearReviewStory,
 } from "../lib/year-in-review";
+import {
+  buildNewYear,
+  buildNewYearLive,
+  formatNewYearGapReport,
+  formatUtcOffset,
+  getNewYear,
+  hasPeopleMomentPhoto,
+  NEW_YEAR_BANNER_WINDOW,
+  NEW_YEAR_DESCRIPTION,
+  NEW_YEAR_LIVE_NOTE,
+  NEW_YEAR_PATH,
+  NEW_YEAR_TITLE,
+  NEW_YEAR_YEAR,
+  newYearBannerVisible,
+  newYearBlockReason,
+  newYearInstant,
+  newYearIntro,
+  newYearJsonLd,
+  parseNewYearEditorConfig,
+  timeZoneOffsetMs,
+  type NewYearSource,
+} from "../lib/new-year";
 import { editionLanguageAlternates, weekIndexLanguageAlternates } from "../lib/i18n";
 import {
   SPANISH_TRANSLATION_NOTE,
@@ -3005,6 +3027,7 @@ function assertWorldKindnessDay() {
     if (!picked) continue;
     const ny = editionDay(now);
     const inSeason =
+      (picked === "new-year" && newYearBannerVisible(now)) ||
       (picked === "news-break" && isNewsBreakBannerActive(now)) ||
       (picked === "veterans" && veteransDayInSeason(ny)) ||
       (picked === "world-kindness" && worldKindnessDayInSeason(mountainDay(now))) ||
@@ -3101,6 +3124,7 @@ function assertWorldKindnessDay() {
     throw new Error("The hub page should use the public masthead, not a personal name.");
   }
   for (const file of [
+    "components/new-year-banner.tsx",
     "components/news-break-banner.tsx",
     "components/thanks-banner.tsx",
     "components/giving-tuesday-banner.tsx",
@@ -7969,6 +7993,212 @@ function assertLargePrint() {
   console.log(`Large print: ${editions.length} dates, ${indexable.length} indexable, landing ${featured.date}.`);
 }
 
+function newYearFixture(partial: Partial<NewYearSource> & Pick<NewYearSource, "slug" | "country">): NewYearSource {
+  return {
+    title: "Neighbors opened a reading room for children",
+    dek: "A verified account of people helping, with the original report linked for anyone who wants the details.",
+    date: "2026-08-04",
+    tags: ["kindness"],
+    kidFriendly: true,
+    imageAlt: "Children and a librarian smile over a stack of new books",
+    ...partial,
+  };
+}
+
+function assertNewYear() {
+  if (NEW_YEAR_YEAR !== 2027 || NEW_YEAR_PATH !== "/new-year/2027") {
+    throw new Error("The New Year edition should be 2027 at /new-year/2027.");
+  }
+  if (
+    NEW_YEAR_BANNER_WINDOW.start !== "2026-12-30" ||
+    NEW_YEAR_BANNER_WINDOW.end !== "2027-01-02" ||
+    NEW_YEAR_BANNER_WINDOW.timeZone !== "America/Denver"
+  ) {
+    throw new Error("The New Year banner should run December 30, 2026 through January 2, 2027, America/Denver.");
+  }
+  if (newYearBannerVisible(new Date("2026-12-29T19:00:00Z")) || newYearBannerVisible(new Date("2026-12-30T06:59:00Z"))) {
+    throw new Error("The New Year banner should stay off on December 29 in Denver.");
+  }
+  if (!newYearBannerVisible(new Date("2026-12-30T07:00:00Z")) || !newYearBannerVisible(new Date("2027-01-02T19:00:00Z"))) {
+    throw new Error("The New Year banner should be on from December 30 through January 2 in Denver.");
+  }
+  if (newYearBannerVisible(new Date("2027-01-03T06:59:00Z")) === false || newYearBannerVisible(new Date("2027-01-03T07:00:00Z"))) {
+    throw new Error("The New Year banner should stay up through January 2 and turn off on January 3 in Denver.");
+  }
+  const bannerCases: [string, string | null][] = [
+    ["2026-12-29T19:00:00Z", null],
+    ["2026-12-30T07:00:00Z", "new-year"],
+    ["2027-01-01T19:00:00Z", "new-year"],
+    ["2027-01-02T19:00:00Z", "new-year"],
+    ["2027-01-03T07:00:00Z", null],
+  ];
+  for (const [iso, expected] of bannerCases) {
+    const actual = activeHomepageBanner(new Date(iso));
+    if (actual !== expected) throw new Error(`Homepage banner at ${iso}: expected ${expected}, got ${actual}.`);
+  }
+  if (NEW_YEAR_DESCRIPTION.length > 180) throw new Error("The New Year description should stay short enough for a search result.");
+  if (NEW_YEAR_LIVE_NOTE !== "Check back as midnight moves around the world") {
+    throw new Error("The pre-January note should invite readers to check back as midnight moves.");
+  }
+
+  const kiritimati = newYearInstant("Pacific/Kiritimati");
+  const kiritimatiOffset = Math.round(timeZoneOffsetMs("Pacific/Kiritimati", kiritimati) / 60000);
+  if (kiritimatiOffset !== 14 * 60) throw new Error(`Kiritimati should be UTC+14 at the new year. Got ${formatUtcOffset(kiritimatiOffset)}.`);
+  if (kiritimati.toISOString() !== "2026-12-31T10:00:00.000Z") {
+    throw new Error(`Kiritimati midnight should be 10:00 UTC on December 31. Got ${kiritimati.toISOString()}.`);
+  }
+  const aucklandOffset = Math.round(timeZoneOffsetMs("Pacific/Auckland", newYearInstant("Pacific/Auckland")) / 60000);
+  if (aucklandOffset !== 13 * 60) throw new Error(`Auckland should be on NZDT (UTC+13) in January. Got ${formatUtcOffset(aucklandOffset)}.`);
+  const sydneyOffset = Math.round(timeZoneOffsetMs("Australia/Sydney", newYearInstant("Australia/Sydney")) / 60000);
+  if (sydneyOffset !== 11 * 60) throw new Error(`Sydney should be on AEDT (UTC+11) in January. Got ${formatUtcOffset(sydneyOffset)}.`);
+  const londonOffset = Math.round(timeZoneOffsetMs("Europe/London", newYearInstant("Europe/London")) / 60000);
+  if (londonOffset !== 0) throw new Error(`London should be on GMT in January. Got ${formatUtcOffset(londonOffset)}.`);
+
+  const empty = { exclude: [], order: [], pins: {} };
+  if (Object.keys(parseNewYearEditorConfig(empty)).length !== 3) throw new Error("An empty New Year file should keep exclude, order, and pins.");
+  for (const value of [
+    { exclude: ["Not A Slug"], order: [], pins: {} },
+    { exclude: [], order: ["auckland", "auckland"], pins: {} },
+    { exclude: [], order: [], pins: { noplace: "some-slug" } },
+    { extra: true },
+  ]) {
+    let threw = false;
+    try {
+      parseNewYearEditorConfig(value);
+    } catch {
+      threw = true;
+    }
+    if (!threw) throw new Error(`New Year config should reject ${JSON.stringify(value)}`);
+  }
+
+  const photo = newYearFixture({ slug: "nz-library", country: "NZ", city: "Auckland" });
+  if (!hasPeopleMomentPhoto(photo)) throw new Error("A photo of children and a librarian should count as a people moment.");
+  const shooting = newYearFixture({ slug: "nz-shooting", country: "NZ", city: "Auckland", title: "A shooting was stopped near the library" });
+  const russia = newYearFixture({ slug: "ru-library", country: "RU", city: "Moscow", title: "A Moscow library stayed open for readers" });
+  if (!newYearBlockReason(shooting) || newYearBlockReason(russia) !== "conflict-zone") {
+    throw new Error("A shooting and a Russia story should stay off the New Year page.");
+  }
+
+  const older = newYearFixture({ slug: "nz-older", country: "NZ", city: "Auckland", date: "2025-06-01", kidFriendly: false, imageAlt: "A building" });
+  const picked = buildNewYear([photo, older, shooting, russia], empty, new Date("2026-12-11T19:00:00Z"));
+  const nz = picked.allStops.find((stop) => stop.id === "auckland");
+  if (nz?.story?.slug !== "nz-library") throw new Error("The New Zealand stop should prefer the 2026 kid-friendly story.");
+  if (picked.stories.some((story) => story.slug === "nz-shooting" || story.country === "RU")) {
+    throw new Error("Blocked stories should not appear on the New Year page.");
+  }
+  const times = picked.allStops.map((stop) => Date.parse(stop.instant));
+  for (let index = 1; index < times.length; index += 1) {
+    const previous = times[index - 1] ?? 0;
+    const current = times[index] ?? 0;
+    if (!(current > previous)) throw new Error("Default New Year stops should stay in midnight order.");
+  }
+  const first = picked.allStops[0];
+  if (first?.id !== "kiritimati" || first.mountain !== "Dec 31, 3:00 a.m. MT" || first.utc !== "Dec 31, 10:00 a.m. UTC") {
+    throw new Error(`Kiritimati should read Dec 31, 3:00 a.m. MT and Dec 31, 10:00 a.m. UTC. Got ${first?.mountain} / ${first?.utc}.`);
+  }
+  if (picked.live.open || picked.live.note !== NEW_YEAR_LIVE_NOTE) {
+    throw new Error("Before January 1 the live section should show the check-back note.");
+  }
+  if (picked.live.groups.length) throw new Error("Before January 1 the live section should not list stories.");
+
+  const jan1ke = newYearFixture({ slug: "ke-jan1", country: "KE", city: "Nairobi", date: "2027-01-01", title: "Kenya neighbors planted trees on New Year's Day" });
+  const jan2ke = newYearFixture({ slug: "ke-jan2", country: "KE", city: "Nairobi", date: "2027-01-02", title: "More Kenya neighbors planted trees the next day" });
+  const jan1nz = newYearFixture({ slug: "nz-jan1", country: "NZ", city: "Wellington", date: "2027-01-01", title: "Wellington readers opened a free shelf" });
+  const janShooting = newYearFixture({ slug: "ke-shooting", country: "KE", date: "2027-01-01", title: "A shooting was stopped in Nairobi" });
+  const janRussia = newYearFixture({ slug: "ru-jan1", country: "RU", date: "2027-01-01", title: "A library stayed open on New Year's Day" });
+  const live = buildNewYearLive([jan2ke, jan1nz, jan1ke, janShooting, janRussia], new Date("2027-01-01T19:00:00Z"));
+  if (!live.open) throw new Error("The live section should open on January 1 in Denver.");
+  if (live.groups.map((group) => group.code).join(",") !== "KE,NZ") {
+    throw new Error(`January stories should group by country, newest first. Got ${live.groups.map((group) => group.code).join(",")}.`);
+  }
+  if (live.groups[0]?.stories.map((story) => story.slug).join(",") !== "ke-jan2,ke-jan1") {
+    throw new Error("Kenya should list January 2 before January 1.");
+  }
+  if (live.groups.some((group) => group.stories.some((story) => story.slug === "ke-shooting" || story.country === "RU"))) {
+    throw new Error("The live section should drop a shooting and a conflict-zone story.");
+  }
+  const before = buildNewYearLive([jan1ke], new Date("2026-12-31T19:00:00Z"));
+  if (before.open || before.note !== NEW_YEAR_LIVE_NOTE || before.groups.length) {
+    throw new Error("December 31 in Denver should still show the check-back note.");
+  }
+  const opened = buildNewYearLive([jan1ke], new Date("2027-01-01T07:00:00Z"));
+  if (!opened.open || opened.groups[0]?.stories[0]?.slug !== "ke-jan1") {
+    throw new Error("The live section should list a January 1 story once Denver reaches January 1.");
+  }
+
+  const badPin = buildNewYear([photo], { exclude: [], order: [], pins: { auckland: "missing", tokyo: "nz-library" } });
+  if (!badPin.pinErrors.some((error) => error.includes("missing")) || !badPin.pinErrors.some((error) => error.includes("does not belong"))) {
+    throw new Error(`Pin errors should name a missing slug and a story on the wrong stop. Got ${badPin.pinErrors.join(" | ")}`);
+  }
+  const blockedPin = buildNewYear([shooting], { exclude: [], order: [], pins: { auckland: "nz-shooting" } });
+  if (!blockedPin.pinErrors.some((error) => error.includes("content filter"))) {
+    throw new Error("A pin should not put a blocked story back.");
+  }
+
+  const page = getNewYear();
+  if (page.stops.length < 12) throw new Error(`The New Year page should render at least 12 archive stories. Got ${page.stops.length}.`);
+  const seen = new Set<string>();
+  for (const stop of page.stops) {
+    if (!stop.story) throw new Error(`${stop.place} is on the page without a story.`);
+    if (seen.has(stop.story.slug)) throw new Error(`${stop.story.slug} is repeated on the New Year page.`);
+    seen.add(stop.story.slug);
+    if (newYearBlockReason(stop.story)) throw new Error(`${stop.story.slug} is on the page but matches the content filter.`);
+    if (stop.story.draft) throw new Error(`${stop.story.slug} is a draft.`);
+  }
+  const archiveKi = page.allStops.find((stop) => stop.id === "kiritimati");
+  if (archiveKi?.offsetMinutes !== 14 * 60) throw new Error("The Kiritimati stop should stay at UTC+14.");
+  const intro = newYearIntro(page);
+  if (!intro.includes("UTC+14") || !intro.includes("Kiritimati")) throw new Error("The intro should name Kiritimati at UTC+14.");
+  if (page.dropped.length && !intro.includes("left off")) throw new Error("The intro should say when a stop was left off.");
+
+  const schema = newYearJsonLd(page);
+  const node = schema["@graph"][0] as { "@type": string | string[]; mainEntity?: { "@type"?: string; numberOfItems?: number } };
+  const types = Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]];
+  if (!types.includes("Article") || !types.includes("CollectionPage") || node.mainEntity?.["@type"] !== "ItemList") {
+    throw new Error("New Year schema should be an Article and a CollectionPage with an ItemList.");
+  }
+  if (node.mainEntity.numberOfItems !== page.stories.length) throw new Error("The New Year ItemList should count the stories on the page.");
+
+  const report = formatNewYearGapReport(page);
+  if (!report.includes("Dropped stops:")) throw new Error("The New Year gap report should list dropped stops.");
+  for (const stop of page.allStops) {
+    if (!report.includes(stop.place) || !report.includes(stop.mountain)) throw new Error(`The gap report should name ${stop.place} and its Mountain Time.`);
+    if (!stop.story && !report.includes(`${stop.place} — ${stop.mountain} / ${stop.utc} / ${formatUtcOffset(stop.offsetMinutes)} — no candidate`)) {
+      throw new Error(`${stop.place} has no story and the gap report should say so.`);
+    }
+  }
+  console.log(report);
+
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.some((url) => url.endsWith(NEW_YEAR_PATH))) throw new Error("The sitemap should include /new-year/2027.");
+  if (urls.some((url) => url.endsWith("/new-year") && !url.endsWith(NEW_YEAR_PATH))) {
+    throw new Error("The /new-year redirect should stay out of the sitemap.");
+  }
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("NEW_YEAR_PATH")) throw new Error("IndexNow should ping the New Year page.");
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (!home.includes("NewYearBanner")) throw new Error("The homepage should mount the New Year banner.");
+  const world = fs.readFileSync(path.join(process.cwd(), "app/(site)/world/page.tsx"), "utf8");
+  if (!world.includes('href="/new-year/2027"') || !world.includes("NewYearBanner")) {
+    throw new Error("The world page should link the New Year page all year and mount its callout.");
+  }
+  const redirect = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+  if (!redirect.includes('source: "/new-year"') || !redirect.includes('destination: "/new-year/2027"')) {
+    throw new Error("The /new-year redirect should point at /new-year/2027.");
+  }
+  const docs = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!docs.includes("## New Year: Midnight Around the World") || !docs.includes("data/new-year-2027.json") || !docs.includes("npm run new-year-gaps")) {
+    throw new Error("ADDING_STORIES.md should document the New Year pins and the gap script.");
+  }
+  const source = fs.readFileSync(path.join(process.cwd(), "app/(site)/new-year/[year]/page.tsx"), "utf8");
+  if (!source.includes("siteConfig.editor.name") || !source.includes("newYearJsonLd") || !source.includes("EmailSignup") || !source.includes("/year-in-review/2026")) {
+    throw new Error("The New Year page should use the masthead byline, schema, the signup, and the year-in-review link.");
+  }
+  if (source.includes("Jane ") || source.includes("By John")) throw new Error("The New Year page should use the public masthead, not a personal name.");
+  const banner = fs.readFileSync(path.join(process.cwd(), "components/new-year-banner.tsx"), "utf8");
+  if (!banner.includes("activeHomepageBanner")) throw new Error("The New Year banner should use the single homepage banner.");
+}
+
 const stories = loadAllStories();
 
 async function main() {
@@ -8013,6 +8243,7 @@ async function main() {
   assertAdvent();
   assertYearInReview();
   assertKindnessChallenges();
+  assertNewYear();
   assertStarterHelpers();
   assertKindnessAmbassadors();
   assertSpanishEditions();
