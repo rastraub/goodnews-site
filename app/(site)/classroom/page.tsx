@@ -14,6 +14,7 @@ import { classroomJsonLd, listingMeta } from "@/lib/seo";
 import { formatLongDate, launchWeekStart } from "@/lib/weeks";
 import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
 import { KUDOS_PATH } from "@/lib/kudos";
+import { PEN_PALS_PATH } from "@/lib/pen-pals";
 
 import { COACHES_INDEX_PATH } from "@/lib/coaches-pack";
 
@@ -83,6 +84,7 @@ export default function ClassroomIndexPage() {
 
           <Link href={COACHES_INDEX_PATH}>For coaches</Link>
           <Link href="/kids/print">Story of the day</Link>
+          <Link href={PEN_PALS_PATH}>Pen pals</Link>
           <Link href={KUDOS_PATH}>Good News Kudos cards</Link>
 
           <Link href={FAITH_INDEX_PATH}>Faith community bulletins</Link>
