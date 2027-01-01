@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "./logo";
 import { CATEGORIES } from "@/lib/categories";
+import { BEDTIME_PATH } from "@/lib/bedtime-path";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
 import { STARTERS_INDEX_PATH } from "@/lib/starter-path";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
@@ -37,6 +38,7 @@ export function Header({
     { href: STARTERS_INDEX_PATH, label: "Starters" },
     { href: "/morning-announcements", label: "Announcements" },
     { href: "/kids", label: "Kids" },
+    { href: BEDTIME_PATH, label: "Bedtime" },
     { href: "/teens", label: "Teens" },
     { href: "/topics", label: "Topics" },
     { href: "/explainers", label: "Explainers" },

@@ -21,6 +21,7 @@ import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
 import { HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
 import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
 
+import { BEDTIME_PATH } from "@/lib/bedtime";
 import { BRIEFING_PATH } from "@/lib/briefing";
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
@@ -82,6 +83,7 @@ export function Footer() {
               <li><Link href={CALENDAR_PATH}>Good News Calendar</Link></li>
               <li><Link href="/heroes">Hometown Heroes</Link></li>
               <li><Link href="/kids">For classrooms</Link></li>
+              <li><Link href={BEDTIME_PATH}>Tonight&apos;s Good News</Link></li>
               <li><Link href={TEENS_INDEX_PATH}>Good News for Teens</Link></li>
 
               <li><Link href={CAREGIVERS_PATH}>For caregivers</Link></li>
