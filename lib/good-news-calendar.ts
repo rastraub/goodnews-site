@@ -328,6 +328,9 @@ function expectSpan(rows: Observance[], slug: string, year: number, start: strin
 }
 
 function assertKnownDates(rows: Observance[]) {
+  expectSpan(rows, "mlk-day", 2026, "2026-01-19");
+  expectSpan(rows, "mlk-day", 2027, "2027-01-18");
+  expectSpan(rows, "mlk-day", 2028, "2028-01-17");
   expectSpan(rows, "veterans-day", 2026, "2026-11-11");
   expectSpan(rows, "world-kindness-day", 2026, "2026-11-13");
   expectSpan(rows, "thanksgiving", 2026, "2026-11-26");

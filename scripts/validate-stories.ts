@@ -380,6 +380,26 @@ import {
   VETERANS_DAY_PATH,
 } from "../lib/veterans-day";
 import {
+  MLK_CALENDAR_SLUG,
+  MLK_DAY_PATH,
+  MLK_DAY_TITLE,
+  MLK_EDITIONS,
+  MLK_KIDS_MAX,
+  SERVICE_FINDERS,
+  buildMlkDayHub,
+  currentMlkPath,
+  currentMlkYear,
+  getMlkDayHub,
+  isServiceStory,
+  mlkDayInSeason,
+  mlkDayJsonLd,
+  mlkDayPath,
+  mlkDayTitle,
+  parseMlkEditorConfig,
+  storyQualifies as mlkStoryQualifies,
+  thirdMondayOfJanuary,
+} from "../lib/mlk-day";
+import {
   activeHomepageBanner,
   emptyBannerFlags,
   GIVING_TUESDAY_BANNER_WINDOW,
@@ -2493,6 +2513,184 @@ function assertVeteransDayHub() {
   );
 }
 
+function assertMlkDay() {
+  if (mlkDayTitle(2027) !== "MLK Day of Service 2027: A Day On, Not a Day Off") {
+    throw new Error("The 2027 hub title drifted.");
+  }
+  if (MLK_DAY_TITLE !== mlkDayTitle(2027)) throw new Error("The hub title constant should match 2027.");
+  if (thirdMondayOfJanuary(2026) !== "2026-01-19") throw new Error("MLK Day 2026 is January 19.");
+  if (thirdMondayOfJanuary(2027) !== "2027-01-18") throw new Error("MLK Day 2027 is January 18.");
+  if (thirdMondayOfJanuary(2028) !== "2028-01-17") throw new Error("MLK Day 2028 is January 17.");
+  if (currentMlkYear("2026-12-13") !== 2027 || currentMlkPath("2026-12-13") !== "/mlk-day/2027") {
+    throw new Error("/mlk-day in December 2026 should open the 2027 hub.");
+  }
+  if (currentMlkYear("2027-01-18") !== 2027) throw new Error("MLK Day itself should stay on the 2027 hub.");
+  if (currentMlkYear("2027-01-19") !== 2027) {
+    throw new Error("After the holiday, /mlk-day should stay on the latest published edition.");
+  }
+  if (!mlkDayInSeason("2027-01-04") || !mlkDayInSeason("2027-01-18")) {
+    throw new Error("The MLK Day banner should run January 4 through January 18, 2027.");
+  }
+  if (mlkDayInSeason("2027-01-03") || mlkDayInSeason("2027-01-19") || mlkDayInSeason("2026-01-18")) {
+    throw new Error("The MLK Day banner should stay inside January 4 through 18, 2027.");
+  }
+  if (!isServiceStory({ tags: ["volunteers"], title: "A town fair", dek: "People came." })) {
+    throw new Error("A volunteers tag should qualify.");
+  }
+  if (!isServiceStory({ tags: [], title: "Neighbors held a food drive", dek: "The pantry was full." })) {
+    throw new Error("A food drive in the headline should qualify.");
+  }
+  if (!isServiceStory({ tags: ["kids"], title: "Students started mentoring", dek: "The program meets after school." })) {
+    throw new Error("Mentoring in the headline should qualify.");
+  }
+  if (isServiceStory({ tags: ["dogs"], title: "A puppy found a home", dek: "The shelter posted a photo." })) {
+    throw new Error("A pet story without a service tag or phrase should stay off the hub.");
+  }
+
+  const config = parseMlkEditorConfig({ exclude: [], states: {}, kids: [] });
+  const service = {
+    slug: "sample-food-drive",
+    title: "Neighbors held a food drive",
+    dek: "Volunteers packed boxes on a Saturday.",
+    date: "2026-11-02",
+    country: "US",
+    state: "CO",
+    alsoStates: [],
+    tags: ["kindness"],
+    draft: false,
+    howToHelp: [],
+  } as unknown as Story;
+  if (!mlkStoryQualifies(service, config, 2026)) throw new Error("A 2026 food-drive story should qualify.");
+  if (mlkStoryQualifies({ ...service, date: "2025-11-02" }, config, 2026)) {
+    throw new Error("The state list is 2026 only.");
+  }
+  if (mlkStoryQualifies({ ...service, country: "CA" }, config, 2026)) {
+    throw new Error("The state list is United States stories.");
+  }
+  if (mlkStoryQualifies({ ...service, title: "The election night food drive", dek: "Volunteers packed boxes." }, config, 2026)) {
+    throw new Error("A heavy-news story should stay off the hub.");
+  }
+  if (mlkStoryQualifies(service, { ...config, exclude: [service.slug] }, 2026)) {
+    throw new Error("An excluded slug should stay off the hub.");
+  }
+  for (const value of [{ exclude: ["Not A Slug"], states: {}, kids: [] }, { exclude: [], states: {}, kids: ["dup", "dup"] }, { extra: true }]) {
+    let threw = false;
+    try {
+      parseMlkEditorConfig(value);
+    } catch {
+      threw = true;
+    }
+    if (!threw) throw new Error(`MLK Day pins should reject ${JSON.stringify(value)}`);
+  }
+  const missing = buildMlkDayHub([], { exclude: ["missing-slug"], states: { CO: "missing-slug" }, kids: ["missing-kid"] }, MLK_EDITIONS[0]);
+  if (missing.pinErrors.length < 3) {
+    throw new Error(`Expected pin errors for missing slugs, got ${missing.pinErrors.join(" | ")}`);
+  }
+
+  const finderIds = new Set<string>();
+  if (SERVICE_FINDERS.length < 4) throw new Error("The finder list should keep the directories that answered.");
+  for (const finder of SERVICE_FINDERS) {
+    if (finderIds.has(finder.id)) throw new Error(`Duplicate finder ${finder.id}`);
+    finderIds.add(finder.id);
+    if (!finder.href.startsWith("https://")) throw new Error(`${finder.label} should use https.`);
+    if (/volunteermatch/i.test(finder.href)) throw new Error("VolunteerMatch did not answer and should stay off the page.");
+    if (finder.note.length < 20) throw new Error(`${finder.label} needs a short note.`);
+  }
+
+  const live = getMlkDayHub(2027);
+  if (live.pinErrors.length) throw new Error(`MLK Day pins:\n- ${live.pinErrors.join("\n- ")}`);
+  if (live.year !== 2027 || live.date !== "2027-01-18" || live.archiveYear !== 2026) {
+    throw new Error("The 2027 hub should use the January 18 date and the 2026 archive.");
+  }
+  if (live.slots.length !== 51 || live.covered.length + live.gaps.length !== 51) {
+    throw new Error("The hub should have one slot for every state and Washington, D.C.");
+  }
+  for (const slot of live.covered) {
+    const story = slot.story;
+    if (!story) throw new Error(`${slot.state.code} is marked covered without a story.`);
+    if (!mlkStoryQualifies(story, config, 2026)) throw new Error(`${story.slug} does not qualify for ${slot.state.code}.`);
+    if (story.state !== slot.state.code && !story.alsoStates.includes(slot.state.code)) {
+      throw new Error(`${story.slug} is filed on ${slot.state.code} without a matching state.`);
+    }
+  }
+  if (live.kids.length > MLK_KIDS_MAX) throw new Error("The classroom shelf should not pass 8 stories.");
+  for (const item of live.kids) {
+    if (!item.story.kidFriendly || !item.story.kidSummary || (item.story.kidQuestions?.length ?? 0) < 2) {
+      throw new Error(`${item.story.slug} is on the classroom shelf without the kid filter.`);
+    }
+    if (!item.story.kidQuestions?.[0]) throw new Error(`${item.story.slug} is missing its discussion question.`);
+    if (!mlkStoryQualifies(item.story, config, 2026)) throw new Error(`${item.story.slug} is not a 2026 service story.`);
+  }
+  const markup = JSON.stringify(mlkDayJsonLd(live));
+  if (!markup.includes("CollectionPage") || !markup.includes("ItemList")) {
+    throw new Error("MLK Day JSON-LD should be a CollectionPage with an ItemList.");
+  }
+  if (markup.includes('"@type":"Event"') || markup.includes('"@type":["Event"')) {
+    throw new Error("MLK Day JSON-LD should not use an Event type.");
+  }
+
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/mlk-day/[year]/page.tsx"), "utf8");
+  for (const phrase of [
+    "mlkDayTitle",
+    "Find a service project near you",
+    "For schools and families",
+    "Our Day of Service",
+    "everybody can be great, because everybody can serve.",
+    "The Drum Major Instinct",
+    "February 4, 1968",
+    "Public Law 103-304",
+    "SERVICE_FINDERS",
+    "StarterBox",
+    "How to help",
+    "siteConfig.editor.name",
+    "print-service-plan",
+    MLK_CALENDAR_SLUG,
+  ]) {
+    if (!page.includes(phrase)) throw new Error(`The MLK Day page should include ${phrase}.`);
+  }
+  if (page.includes("<iframe") || page.includes("volunteermatch") || page.includes("<script")) {
+    throw new Error("The MLK Day page should not embed a widget, a script, or VolunteerMatch.");
+  }
+  const route = fs.readFileSync(path.join(process.cwd(), "app/(site)/mlk-day/route.ts"), "utf8");
+  if (!route.includes("currentMlkPath")) throw new Error("/mlk-day should redirect to the current edition.");
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.includes(absoluteUrl(mlkDayPath(2027)))) throw new Error("The sitemap should include /mlk-day/2027.");
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("MLK_DAY_PATH") || !indexNow.includes("mlkDayPath")) {
+    throw new Error("IndexNow should ping the MLK Day hub.");
+  }
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (!home.includes("MlkDayBanner")) throw new Error("The homepage should mount the MLK Day banner.");
+  const kids = fs.readFileSync(path.join(process.cwd(), "app/(site)/kids/browse.tsx"), "utf8");
+  if (!kids.includes("MlkDayKidsCallout")) throw new Error("The kids page should mount the MLK Day callout.");
+  const footer = fs.readFileSync(path.join(process.cwd(), "components/footer.tsx"), "utf8");
+  if (!footer.includes("MLK_DAY_PATH")) throw new Error("The footer should link to the MLK Day hub.");
+  const guide = fs.readFileSync(path.join(process.cwd(), "ADDING_STORIES.md"), "utf8");
+  if (!guide.includes("data/mlk-day-2027-pins.json") || !guide.includes("npm run mlk-day-gaps")) {
+    throw new Error("ADDING_STORIES.md should explain MLK Day pins.");
+  }
+  if (!fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8").includes("mlk-day-gaps")) {
+    throw new Error("package.json should expose mlk-day-gaps.");
+  }
+  const observance = getObservancePage(MLK_CALENDAR_SLUG, "2026-12-13");
+  if (!observance || observance.start !== "2027-01-18") {
+    throw new Error("On December 13, 2026 the calendar should next show MLK Day on January 18, 2027.");
+  }
+  if (!observance.hubs.some((hub) => hub.path === MLK_DAY_PATH)) {
+    throw new Error("The calendar page should link the MLK Day hub.");
+  }
+  if (calendarObservancePath(MLK_CALENDAR_SLUG) !== observance.path) {
+    throw new Error("The hub should use the calendar path for this observance.");
+  }
+
+  const missingStates = live.gaps.map((item) => item.state.name);
+  console.log(
+    missingStates.length
+      ? `MLK Day 2027: ${live.covered.length} of ${live.slots.length} places covered from 2026. Classroom stories: ${live.kids.length}. Still open: ${missingStates.join(", ")}`
+      : `MLK Day 2027: all ${live.slots.length} places covered. Classroom stories: ${live.kids.length}.`,
+  );
+}
+
 function assertFirstRespondersDay() {
   const cardiac = {
     title: "A deputy is home after cardiac arrest",
@@ -2994,6 +3192,12 @@ function assertWorldKindnessDay() {
     ["2026-11-27T19:00:00Z", "giving-tuesday"],
     ["2026-12-02T19:00:00Z", "giving-tuesday"],
     ["2026-12-03T19:00:00Z", null],
+    ["2027-01-03T19:00:00Z", null],
+    ["2027-01-04T06:30:00Z", null],
+    ["2027-01-04T07:30:00Z", "mlk-day"],
+    ["2027-01-18T19:00:00Z", "mlk-day"],
+    ["2027-01-19T06:30:00Z", "mlk-day"],
+    ["2027-01-19T07:30:00Z", null],
   ];
   for (const [iso, expected] of bannerCases) {
     const actual = activeHomepageBanner(new Date(iso));
@@ -6724,6 +6928,7 @@ function assertGoodNewsCalendar() {
   if (CALENDAR_HUBS.kindness.path !== KINDNESS_INDEX_PATH) throw new Error("Calendar kindness hub drifted.");
   if (CALENDAR_HUBS["world-kindness"].path !== WORLD_KINDNESS_PATH) throw new Error("Calendar world-kindness hub drifted.");
   if (CALENDAR_HUBS.neighbor.path !== "/good-neighbor") throw new Error("Calendar neighbor hub drifted.");
+  if (CALENDAR_HUBS.mlk.path !== MLK_DAY_PATH) throw new Error("Calendar MLK Day hub drifted.");
   const kindnessOnCalendar = getObservancePage("world-kindness-day", "2026-10-31");
   if (!kindnessOnCalendar?.hubs.some((hub) => hub.path === WORLD_KINDNESS_PATH)) {
     throw new Error("The calendar page for World Kindness Day should link the hub.");
@@ -8010,6 +8215,7 @@ async function main() {
   assertGivingTuesday(stories);
   assertFirstRespondersDay();
   assertWorldKindnessDay();
+  assertMlkDay();
   assertAdvent();
   assertYearInReview();
   assertKindnessChallenges();

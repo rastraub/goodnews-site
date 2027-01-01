@@ -1555,3 +1555,27 @@ img.signature-badge{width:180px;height:40px;object-fit:contain;background:transp
   .yir-class-story{break-inside:avoid;page-break-inside:avoid}
   .yir-class-story h3,.yir-print h2{color:#000}
 }
+.card[id^="mlk-"]{scroll-margin-top:24px}
+.service-plan{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-top:28px;max-width:720px}
+.service-plan h2{font-family:var(--font-serif);font-size:32px;margin:0 0 8px;font-weight:600}
+.service-plan h3{font-family:var(--font-serif);font-size:22px;margin:16px 0 8px;font-weight:600}
+.service-plan p,.service-plan li{line-height:1.55}
+.plan-choices{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:8px}
+.plan-box{display:inline-block;width:0.9em;height:0.9em;border:1.5px solid var(--ink);margin-right:8px;vertical-align:-0.1em}
+.plan-line{display:inline-block;border-bottom:1px solid var(--ink);min-width:14em;height:1.15em;vertical-align:baseline}
+.plan-line-long{min-width:min(100%,28em)}
+@media print {
+  body.print-service-plan *{visibility:hidden}
+  body.print-service-plan .service-plan,
+  body.print-service-plan .service-plan *{visibility:visible}
+  body.print-service-plan .service-plan{position:absolute;left:0;top:0;width:100%;max-width:none;border:0;margin:0;padding:0;background:#fff;color:#000}
+  body.print-service-plan .service-plan .no-print,
+  body.print-service-plan .service-plan .no-print *{visibility:hidden !important;display:none !important}
+  .service-plan,.service-plan p,.service-plan li,.service-plan h2,.service-plan h3{color:#000 !important}
+  .service-plan h2{font-size:18pt}
+  .service-plan h3{font-size:13pt}
+  .service-plan p,.service-plan li{font-size:11pt;line-height:1.35}
+  .plan-line{border-bottom:1pt solid #000}
+  .plan-box{border:1pt solid #000}
+  .service-plan{break-inside:avoid;page-break-inside:avoid}
+}

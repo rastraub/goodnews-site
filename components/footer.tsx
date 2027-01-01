@@ -14,6 +14,7 @@ import { ON_THIS_DAY_TODAY_PATH } from "@/lib/on-this-day";
 import { latestQuiz } from "@/lib/quiz";
 import { TABLE_TALK_PATH } from "@/lib/table-talk";
 import { THANKS_PATH } from "@/lib/thanks";
+import { MLK_DAY_PATH } from "@/lib/mlk-day";
 import { VETERANS_DAY_PATH } from "@/lib/veterans-day";
 import { WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
 import { newsBreakBanner, siteConfig, socialLinks } from "@/site.config";
@@ -104,6 +105,7 @@ export function Footer() {
               <li><Link href="/morning-announcements">Morning announcements</Link></li>
               <li><Link href={BRIEFING_PATH}>Daily briefing</Link></li>
               <li><Link href={LARGE_PRINT_PATH}>Large print</Link></li>
+              <li><Link href={MLK_DAY_PATH}>MLK Day of Service</Link></li>
               <li><Link href={VETERANS_DAY_PATH}>Veterans Day</Link></li>
               <li><Link href={FIRST_RESPONDERS_DAY_PATH}>First Responders Day</Link></li>
               <li><Link href="/topics">Topics</Link></li>

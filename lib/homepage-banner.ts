@@ -20,6 +20,10 @@ import { calendarDay, isNewsBreakBannerActive } from "./news-break-banner";
  * The December Advent line is not in this list. From November 30 through
  * December 24, 2026 it can sit under whichever banner this function picks,
  * including Giving Tuesday on December 1 and 2.
+ *
+ * January 4 through January 18, 2027 (America/Denver): MLK Day of Service.
+ * That window does not overlap the November banners. The year-in-review
+ * line can sit beside it through January 10. It is not in this picker.
  */
 export const HOMEPAGE_BANNER_IDS = [
   "news-break",
@@ -29,6 +33,7 @@ export const HOMEPAGE_BANNER_IDS = [
   "table-talk",
   "thanks",
   "first-responders",
+  "mlk-day",
 ] as const;
 
 export type HomepageBannerId = (typeof HOMEPAGE_BANNER_IDS)[number];
@@ -62,6 +67,13 @@ export const GIVING_TUESDAY_BANNER_WINDOW = {
 /** Kept in step with `TABLE_TALK_BANNER_WINDOW` in lib/table-talk.ts. */
 export const TABLE_TALK_BANNER_WINDOW = { start: "11-16", end: "11-27", timeZone: "America/Denver" } as const;
 
+/** Inclusive America/Denver dates. The hub page stays up outside this window. */
+export const MLK_BANNER_WINDOW = {
+  start: "2027-01-04",
+  end: "2027-01-18",
+  timeZone: "America/Denver",
+} as const;
+
 const NEW_YORK = "America/New_York";
 
 export function monthDayInRange(day: string, start: string, end: string): boolean {
@@ -83,6 +95,7 @@ export function emptyBannerFlags(): HomepageBannerFlags {
     "giving-tuesday": false,
     "table-talk": false,
     "first-responders": false,
+    "mlk-day": false,
   };
 }
 
@@ -105,6 +118,7 @@ export function pickHomepageBanner(flags: HomepageBannerFlags, nyDay: string): H
   if (flags["table-talk"]) return "table-talk";
   if (flags.thanks) return "thanks";
   if (flags["first-responders"]) return "first-responders";
+  if (flags["mlk-day"]) return "mlk-day";
   return active[0] ?? null;
 }
 
@@ -119,6 +133,7 @@ export function homepageBannerFlags(now = new Date()): HomepageBannerFlags {
     "giving-tuesday": dateInRange(ny, GIVING_TUESDAY_BANNER_WINDOW.start, GIVING_TUESDAY_BANNER_WINDOW.end),
     "table-talk": monthDayInRange(denver, TABLE_TALK_BANNER_WINDOW.start, TABLE_TALK_BANNER_WINDOW.end),
     "first-responders": monthDayInRange(ny, FIRST_RESPONDERS_BANNER_WINDOW.start, FIRST_RESPONDERS_BANNER_WINDOW.end),
+    "mlk-day": dateInRange(calendarDay(MLK_BANNER_WINDOW.timeZone, now), MLK_BANNER_WINDOW.start, MLK_BANNER_WINDOW.end),
   };
 }
 

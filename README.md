@@ -17,6 +17,7 @@ npm run seo:audit          # internal links, metadata, sitemap, feeds, JSON-LD
 npm run credited-outlets-report   # CSV of newsrooms credited in published stories
 npm run photo-reuse-report   # groups of stories that share a photo
 npm run giving-tuesday-coverage   # states still missing a Giving Tuesday pick
+npm run mlk-day-gaps   # states and classroom slots still open on the MLK Day hub
 npm run year-in-review-gaps   # 2026 months below the daily-publishing minimum, and states still open
 npm run calendar-coverage   # observances in the next 60 days with fewer than 2 stories
 npm run lint
@@ -69,7 +70,7 @@ Story pages and classroom pages can read aloud in the browser, using the device'
 
 ## Good News Calendar
 
-`/calendar` lists kindness days and other positive observances for the next 12 months in America/Denver. Each date links to archive stories and, when one exists, a hub such as Veterans Day or Giving Tuesday. `/calendar/{slug}` is one observance. A page with fewer than two matching stories stays up and is left out of the sitemap. `/calendar/good-news.ics` is a static calendar file. Dates and classroom lines live in `data/good-news-calendar.ts`. See [ADDING_STORIES.md](ADDING_STORIES.md).
+`/calendar` lists kindness days and other positive observances for the next 12 months in America/Denver. Each date links to archive stories and, when one exists, a hub such as Veterans Day, Giving Tuesday, or MLK Day of Service. `/calendar/{slug}` is one observance. A page with fewer than two matching stories stays up and is left out of the sitemap. `/calendar/good-news.ics` is a static calendar file. Dates and classroom lines live in `data/good-news-calendar.ts`. See [ADDING_STORIES.md](ADDING_STORIES.md).
 
 ## Good News Year in Review
 

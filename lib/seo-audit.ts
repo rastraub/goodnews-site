@@ -62,6 +62,7 @@ import { getByCategory, getByCountry, getByState, getPublishedStories, relatedSt
 import { STATES } from "./states";
 import { TABLE_TALK_PATH } from "./table-talk";
 import { THANKS_PATH } from "./thanks";
+import { currentMlkPath, MLK_DAY_PATH, MLK_EDITIONS, mlkDayPath } from "./mlk-day";
 import { VETERANS_DAY_PATH } from "./veterans-day";
 import { listWebStories, renderWebStoryDocument } from "./web-stories";
 import { weeksToPrerender } from "./weeks";
@@ -442,6 +443,15 @@ function buildRoutes(): RouteSpec[] {
     { path: FOLLOW_UPS_PATH, kind: "follow-ups", expect: "index", file: "app/(site)/follow-ups/page.tsx", schema: "listing", sourceFile: "app/(site)/follow-ups/page.tsx" },
     { path: GIVING_TUESDAY_PATH, kind: "giving-tuesday", expect: "index", file: "app/(site)/giving-tuesday/page.tsx", schema: "listing", sourceFile: "app/(site)/giving-tuesday/page.tsx" },
     { path: VETERANS_DAY_PATH, kind: "veterans", expect: "index", file: "app/(site)/veterans-day/page.tsx", schema: "listing", sourceFile: "app/(site)/veterans-day/page.tsx" },
+    ...MLK_EDITIONS.map((edition) => ({
+      path: mlkDayPath(edition.year),
+      kind: "mlk-day",
+      expect: "index" as const,
+      file: "app/(site)/mlk-day/[year]/page.tsx",
+      params: { year: String(edition.year) },
+      schema: "listing" as const,
+      sourceFile: "app/(site)/mlk-day/[year]/page.tsx",
+    })),
     { path: WORLD_KINDNESS_PATH, kind: "world-kindness", expect: "index", file: "app/(site)/world-kindness-day/page.tsx", schema: "entity", sourceFile: "app/(site)/world-kindness-day/page.tsx" },
     { path: FIRST_RESPONDERS_DAY_PATH, kind: "responders", expect: "index", file: "app/(site)/first-responders-day/page.tsx", schema: "listing", sourceFile: "app/(site)/first-responders-day/page.tsx" },
     { path: THANKS_PATH, kind: "thanks", expect: "index", file: "app/(site)/50-states-of-thanks/page.tsx", schema: "listing", sourceFile: "app/(site)/50-states-of-thanks/page.tsx" },
@@ -957,6 +967,7 @@ function redirectSources(): Map<string, string> {
     const target = `/country/${country.slug}`;
     if (source !== target) redirects.set(source, target);
   }
+  redirects.set(MLK_DAY_PATH, currentMlkPath());
   return redirects;
 }
 
