@@ -311,6 +311,12 @@ export const TAGS = [
     intro: "Murals, yarn in the trees, painted plows, and other work a town can see.",
   },
   {
+    slug: "first-baby-2027",
+    label: "First babies of 2027",
+    title: "First baby of 2027",
+    intro: "Hospital and local news reports of the first baby born in 2027, credited to the hospital and the outlet.",
+  },
+  {
     slug: "first-responders",
     label: "First responders",
     title: "Good news about first responders",

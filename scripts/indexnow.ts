@@ -31,6 +31,7 @@ import { allOnThisDayPaths, ON_THIS_DAY_INDEX_PATH } from "../lib/on-this-day";
 import { quizzesToPrerender } from "../lib/quiz";
 import { TABLE_TALK_PATH } from "../lib/table-talk";
 import { THANKS_PATH } from "../lib/thanks";
+import { FIRST_BABIES_2027_PATH, getFirstBabies2027Hub } from "../lib/first-babies-2027";
 import { FIRST_RESPONDERS_DAY_PATH } from "../lib/first-responders-day";
 import { AMBASSADOR_CERTIFICATE_PATH, AMBASSADORS_PATH, shoutoutsPath } from "../lib/ambassador-tip";
 import { indexableShoutoutMonths } from "../lib/kindness-ambassadors";
@@ -69,6 +70,7 @@ async function main() {
       if (yearInReviewIndexable(edition.year)) urls.add(`${siteConfig.url}${yearInReviewPath(edition.year)}`);
     }
   }
+  if (getFirstBabies2027Hub().indexable) urls.add(`${siteConfig.url}${FIRST_BABIES_2027_PATH}`);
   for (const path of explainerPaths()) urls.add(`${siteConfig.url}${path}`);
   for (const week of weeksToPrerender()) urls.add(`${siteConfig.url}${week.path}`);
   for (const digest of digestsToPrerender()) urls.add(`${siteConfig.url}${digest.path}`);
