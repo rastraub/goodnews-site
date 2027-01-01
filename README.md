@@ -18,6 +18,7 @@ npm run credited-outlets-report   # CSV of newsrooms credited in published stori
 npm run photo-reuse-report   # groups of stories that share a photo
 npm run giving-tuesday-coverage   # states still missing a Giving Tuesday pick
 npm run year-in-review-gaps   # 2026 months below the daily-publishing minimum, and states still open
+npm run valentines-gaps   # states and kid-safe stories on the Valentine's 2027 hub
 npm run calendar-coverage   # observances in the next 60 days with fewer than 2 stories
 npm run lint
 npm run build
@@ -70,6 +71,10 @@ Story pages and classroom pages can read aloud in the browser, using the device'
 ## Good News Calendar
 
 `/calendar` lists kindness days and other positive observances for the next 12 months in America/Denver. Each date links to archive stories and, when one exists, a hub such as Veterans Day or Giving Tuesday. `/calendar/{slug}` is one observance. A page with fewer than two matching stories stays up and is left out of the sitemap. `/calendar/good-news.ics` is a static calendar file. Dates and classroom lines live in `data/good-news-calendar.ts`. See [ADDING_STORIES.md](ADDING_STORIES.md).
+
+## Valentine's week 2027
+
+`/valentines/2027` is Love Thy Neighbor: Good News from Next Door, for February 8–14, 2027. Stories are chosen from the archive. Pins and excludes live in `data/valentines-2027.json`. `/valentines/2027/print` is the senior-center card kit. The homepage callout runs February 1–15, 2027, America/Denver. See [ADDING_STORIES.md](ADDING_STORIES.md).
 
 ## Good News Year in Review
 

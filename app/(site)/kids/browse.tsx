@@ -101,6 +101,7 @@ export function KidsBrowse({ page }: { page: number }) {
           <Link href="/on-this-day/today">Good news on this day</Link>
           <Link href={CALENDAR_PATH}>Good News Calendar</Link>
           <Link href={ADVENT_PATH}>Advent of Good News</Link>
+          <Link href="/valentines/2027">Love Thy Neighbor</Link>
           <Link href="/morning-announcements">Morning announcements</Link>
           <a href="#teachers">Teacher email</a>
         </p>

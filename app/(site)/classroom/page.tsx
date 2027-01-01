@@ -83,6 +83,7 @@ export default function ClassroomIndexPage() {
 
           <Link href={COACHES_INDEX_PATH}>For coaches</Link>
           <Link href="/kids/print">Story of the day</Link>
+          <Link href="/valentines/2027">Love Thy Neighbor</Link>
           <Link href={KUDOS_PATH}>Good News Kudos cards</Link>
 
           <Link href={FAITH_INDEX_PATH}>Faith community bulletins</Link>

@@ -557,7 +557,28 @@ The banner is eligible November 6 through November 14, America/Denver, every yea
 - November 16 through November 23: Good News Table Talk
 - November 24 through December 2: Giving Tuesday. Table Talk is still eligible through November 27 and does not stack on top of Giving Tuesday.
 
-A banner that is the only one in season still shows. The rules live in `lib/homepage-banner.ts`. From November 30 through December 24, 2026, a slim Advent of Good News line can sit under that banner. It does not take the single slot, so Giving Tuesday still leads on December 1 and 2. See the next section.
+A banner that is the only one in season still shows. The rules live in `lib/homepage-banner.ts`. From November 30 through December 24, 2026, a slim Advent of Good News line can sit under that banner. It does not take the single slot, so Giving Tuesday still leads on December 1 and 2. See the December Advent section.
+
+## Valentine's week 2027
+
+`/valentines/2027` is Love Thy Neighbor: Good News from Next Door, for February 8–14, 2027. The page stays up after that week. Stories come only from the archive. The matcher in `lib/valentines-2027.ts` uses tags and the title, short title, and deck. It looks for a shoveled walk, yard work, a repaired roof or porch, a meal taken to someone nearby, or neighbors stepping in for a family. A pin cannot put back a story the content filter rejected (violence, politics, a tragedy headline, an on-duty rescue, or a wildlife story).
+
+Editor lists live in `data/valentines-2027.json`.
+
+```json
+{
+  "pin": [],
+  "exclude": []
+}
+```
+
+`pin` forces a published story onto the page. `exclude` drops a slug even when it would qualify. Do not list a slug in both arrays. A bad slug fails `npm run validate-stories` and the build.
+
+Stories are grouped by state. The page shows how many states have a match. Kid-safe stories are the ones already marked `kidFriendly`. Each one shows that story's first discussion question. Do not write a new question or a new summary.
+
+`/valentines/2027/print` is Valentines for a Senior Center: a one-page how-to and four to six cards. Each card uses a fill-in prompt and a verbatim kid summary from a story on the hub. The how-to tells teachers, families, scouts, and faith groups to call the senior center or care home first and ask about their rules, including whether they accept cards, no glitter or food, and first names only. Kids sign first names only. The site does not contact any facility.
+
+`npm run valentines-gaps` prints how many states and how many kid-safe stories qualify. The page is in the sitemap. A production deploy pings it, and the print page, through IndexNow. `/kids` and `/classroom` link here. The homepage banner is eligible February 1 through February 15, 2027, America/Denver, and only after a build during that window. It uses the single banner slot in `lib/homepage-banner.ts`. The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
 
 ## December Advent of Good News
 

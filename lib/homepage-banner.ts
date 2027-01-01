@@ -17,6 +17,9 @@ import { calendarDay, isNewsBreakBannerActive } from "./news-break-banner";
  * A banner that is the only one in season still shows, including Veterans Day
  * on a year when the others are off.
  *
+ * February 1–15, 2027 (America/Denver) is the Love Thy Neighbor callout.
+ * That window does not overlap the dates above.
+ *
  * The December Advent line is not in this list. From November 30 through
  * December 24, 2026 it can sit under whichever banner this function picks,
  * including Giving Tuesday on December 1 and 2.
@@ -29,6 +32,7 @@ export const HOMEPAGE_BANNER_IDS = [
   "table-talk",
   "thanks",
   "first-responders",
+  "valentines",
 ] as const;
 
 export type HomepageBannerId = (typeof HOMEPAGE_BANNER_IDS)[number];
@@ -62,6 +66,13 @@ export const GIVING_TUESDAY_BANNER_WINDOW = {
 /** Kept in step with `TABLE_TALK_BANNER_WINDOW` in lib/table-talk.ts. */
 export const TABLE_TALK_BANNER_WINDOW = { start: "11-16", end: "11-27", timeZone: "America/Denver" } as const;
 
+/** Valentine's week callout. Inclusive, America/Denver, 2027 only. */
+export const VALENTINES_BANNER_WINDOW = {
+  start: "2027-02-01",
+  end: "2027-02-15",
+  timeZone: "America/Denver",
+} as const;
+
 const NEW_YORK = "America/New_York";
 
 export function monthDayInRange(day: string, start: string, end: string): boolean {
@@ -83,6 +94,7 @@ export function emptyBannerFlags(): HomepageBannerFlags {
     "giving-tuesday": false,
     "table-talk": false,
     "first-responders": false,
+    valentines: false,
   };
 }
 
@@ -105,6 +117,7 @@ export function pickHomepageBanner(flags: HomepageBannerFlags, nyDay: string): H
   if (flags["table-talk"]) return "table-talk";
   if (flags.thanks) return "thanks";
   if (flags["first-responders"]) return "first-responders";
+  if (flags.valentines) return "valentines";
   return active[0] ?? null;
 }
 
@@ -119,6 +132,7 @@ export function homepageBannerFlags(now = new Date()): HomepageBannerFlags {
     "giving-tuesday": dateInRange(ny, GIVING_TUESDAY_BANNER_WINDOW.start, GIVING_TUESDAY_BANNER_WINDOW.end),
     "table-talk": monthDayInRange(denver, TABLE_TALK_BANNER_WINDOW.start, TABLE_TALK_BANNER_WINDOW.end),
     "first-responders": monthDayInRange(ny, FIRST_RESPONDERS_BANNER_WINDOW.start, FIRST_RESPONDERS_BANNER_WINDOW.end),
+    valentines: dateInRange(denver, VALENTINES_BANNER_WINDOW.start, VALENTINES_BANNER_WINDOW.end),
   };
 }
 

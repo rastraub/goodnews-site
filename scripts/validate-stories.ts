@@ -406,6 +406,8 @@ import {
   worldKindnessDayInSeason,
   worldKindnessJsonLd,
 } from "../lib/world-kindness-day";
+import { valentinesBannerVisible } from "../lib/valentines-2027";
+import { assertValentines2027 } from "./assert-valentines-2027";
 import {
   ADVENT_ACTS,
   ADVENT_PATH,
@@ -3011,7 +3013,8 @@ function assertWorldKindnessDay() {
       (picked === "thanks" && thanksBannerVisible(now)) ||
       (picked === "giving-tuesday" && isGivingTuesdaySeason(ny)) ||
       (picked === "table-talk" && tableTalkBannerVisible(now)) ||
-      (picked === "first-responders" && ny.slice(5) >= "10-21" && ny.slice(5) <= "10-29");
+      (picked === "first-responders" && ny.slice(5) >= "10-21" && ny.slice(5) <= "10-29") ||
+      (picked === "valentines" && valentinesBannerVisible(now));
     if (!inSeason) throw new Error(`${picked} was chosen on ${ny} outside its season.`);
   }
 
@@ -3108,6 +3111,7 @@ function assertWorldKindnessDay() {
     "components/first-responders-day-banner.tsx",
     "components/world-kindness-day-banner.tsx",
     "components/table-talk-banner.tsx",
+    "components/valentines-banner.tsx",
   ]) {
     const source = fs.readFileSync(path.join(process.cwd(), file), "utf8");
     if (!source.includes("activeHomepageBanner")) throw new Error(`${file} should use the single homepage banner.`);
@@ -8010,6 +8014,7 @@ async function main() {
   assertGivingTuesday(stories);
   assertFirstRespondersDay();
   assertWorldKindnessDay();
+  assertValentines2027();
   assertAdvent();
   assertYearInReview();
   assertKindnessChallenges();

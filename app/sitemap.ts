@@ -51,6 +51,7 @@ import { THANKS_PATH, thanksBoard } from "@/lib/thanks";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
 import { calendarSitemapEntries } from "@/lib/good-news-calendar";
 import { getVeteransDayHub, VETERANS_DAY_PATH } from "@/lib/veterans-day";
+import { getValentinesHub, VALENTINES_PATH, VALENTINES_PRINT_PATH } from "@/lib/valentines-2027";
 import { getWorldKindnessDayHub, WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
 import { loadSpanishEditions } from "@/lib/spanish-editions";
 import { LIBRARIES_PATH } from "@/lib/libraries";
@@ -166,6 +167,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }, undefined);
   const veterans = getVeteransDayHub();
   const kindnessDay = getWorldKindnessDayHub();
+  const valentines = getValentinesHub();
   const responders = getFirstRespondersDayHub();
   const neighborMonths = ballotMonths();
   const neighborCurrent = editionMonth();
@@ -233,6 +235,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: kindnessDay.latest ?? siteLatest,
       changeFrequency: "weekly" as const,
       priority: 0.7,
+    },
+    {
+      url: absoluteUrl(VALENTINES_PATH),
+      lastModified: valentines.latest ?? siteLatest,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    },
+    {
+      url: absoluteUrl(VALENTINES_PRINT_PATH),
+      lastModified: valentines.latest ?? siteLatest,
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
     },
     {
       url: absoluteUrl(FIRST_RESPONDERS_DAY_PATH),
