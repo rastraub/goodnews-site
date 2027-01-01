@@ -383,6 +383,8 @@ import {
   activeHomepageBanner,
   emptyBannerFlags,
   GIVING_TUESDAY_BANNER_WINDOW,
+  LUNAR_NEW_YEAR_BANNER_WINDOW as HOME_LUNAR_WINDOW,
+  lunarNewYearBannerVisible,
   pickHomepageBanner,
   TABLE_TALK_BANNER_WINDOW as HOME_TABLE_TALK_WINDOW,
   THANKS_BANNER_WINDOW,
@@ -406,6 +408,22 @@ import {
   worldKindnessDayInSeason,
   worldKindnessJsonLd,
 } from "../lib/world-kindness-day";
+import {
+  buildLunarNewYear,
+  celebratingHereGaps,
+  formatLunarNewYearGapReport,
+  getLunarNewYear,
+  isDiasporaStory,
+  LUNAR_NEW_YEAR_PATH,
+  LUNAR_NEW_YEAR_YEAR,
+  LUNAR_PLACES,
+  lunarBlockReason,
+  lunarIntro,
+  lunarNewYearJsonLd,
+  LUNAR_NEW_YEAR_BANNER_WINDOW,
+  parseLunarEditorConfig,
+  type LunarEditorConfig,
+} from "../lib/lunar-new-year";
 import {
   ADVENT_ACTS,
   ADVENT_PATH,
@@ -3107,6 +3125,7 @@ function assertWorldKindnessDay() {
     "components/veterans-day-banner.tsx",
     "components/first-responders-day-banner.tsx",
     "components/world-kindness-day-banner.tsx",
+    "components/lunar-new-year-banner.tsx",
     "components/table-talk-banner.tsx",
   ]) {
     const source = fs.readFileSync(path.join(process.cwd(), file), "utf8");
@@ -3118,6 +3137,276 @@ function assertWorldKindnessDay() {
     open.length
       ? `World Kindness Day: ${live.covered.length} of ${live.slots.length} places covered. Still open: ${open.join(", ")}`
       : `World Kindness Day: all ${live.slots.length} places covered. World stories: ${live.world.length}. Kids stories: ${live.kids.length}.`,
+  );
+}
+
+const EMPTY_LUNAR_CONFIG: LunarEditorConfig = { exclude: [], places: {}, celebratingHere: [], kids: [] };
+
+function assertLunarNewYear() {
+  const published = getPublishedStories();
+  const base = published.find((story) => story.country === "US" && story.state);
+  if (!base) throw new Error("Expected a US story to clone for the Lunar New Year checks.");
+
+  function fixture(extra: Partial<Story> & Pick<Story, "slug" | "title" | "dek" | "country">): Story {
+    return {
+      ...base,
+      draft: false,
+      state: extra.country === "US" ? "CA" : undefined,
+      alsoStates: [],
+      category: "community",
+      tags: [],
+      body: "Neighbors shared a meal and nobody was asked for money.",
+      kidFriendly: false,
+      kidSummary: undefined,
+      kidQuestions: undefined,
+      featured: false,
+      top5: undefined,
+      worldPick: false,
+      date: "2026-06-01",
+      imageAlt: "Neighbors sitting together at a long table",
+      imageReuseReason: undefined,
+      ...extra,
+    } as Story;
+  }
+
+  const kidQuestions = ["What did the neighbors share with each other?", "Who would you invite?"];
+  const chinaKid = fixture({
+    slug: "cn-kid",
+    country: "CN",
+    title: "A Beijing library opened a reading room",
+    dek: "Children can sit and read after school.",
+    date: "2026-02-01",
+    kidFriendly: true,
+    kidSummary: "A Beijing library opened a room where children can sit and read after school.",
+    kidQuestions,
+  });
+  const chinaNew = fixture({
+    slug: "cn-new",
+    country: "CN",
+    title: "A Shanghai park added new benches",
+    dek: "The benches went in along the path this month.",
+    date: "2026-12-01",
+  });
+  const vietnam = fixture({
+    slug: "vn-story",
+    country: "VN",
+    title: "Students in Da Nang planted street trees",
+    dek: "The class planted the trees on a Saturday.",
+    kidFriendly: true,
+    kidSummary: "Students in Da Nang planted street trees on a Saturday.",
+    kidQuestions: ["Why plant a tree on a city street?", "Where could your class plant something?"],
+  });
+  const mongolia = fixture({
+    slug: "mn-story",
+    country: "MN",
+    title: "A library in Ulaanbaatar stayed open late",
+    dek: "Readers could stay after the usual closing time.",
+  });
+  const chinatown = fixture({
+    slug: "us-chinatown",
+    country: "US",
+    state: "CA",
+    title: "A Chinatown library stayed open for families",
+    dek: "Volunteers read with children in San Francisco.",
+    kidFriendly: true,
+    kidSummary: "A Chinatown library stayed open so families could read together.",
+    kidQuestions: ["What did the volunteers do at the library?", "What would you read with a younger child?"],
+  });
+  const pheasant = fixture({
+    slug: "gb-pheasant",
+    country: "GB",
+    title: "A foster mum and a rubber glove helped two rare pheasant chicks",
+    dek: "Keepers in Chester raised the chicks by hand.",
+  });
+  const shooting = fixture({
+    slug: "cn-shooting",
+    country: "CN",
+    title: "Officers shot a suspect after a pursuit",
+    dek: "Police shot and killed a suspect after a chase.",
+    body: "The department described the use of force.",
+  });
+
+  if (lunarBlockReason(chinaKid)) throw new Error("A library story should not be blocked.");
+  if (!lunarBlockReason(shooting)) throw new Error("A shooting should be excluded.");
+  if (!isDiasporaStory(chinatown)) throw new Error("A Chinatown story should qualify for Celebrating Here.");
+  if (isDiasporaStory(pheasant)) throw new Error("A wildlife story should not qualify as a diaspora story.");
+  if (isDiasporaStory(chinaKid)) throw new Error("A story filed in China is not the Celebrating Here section.");
+
+  const picked = buildLunarNewYear([chinaKid, chinaNew, vietnam, chinatown, pheasant], EMPTY_LUNAR_CONFIG);
+  const china = picked.places.find((place) => place.code === "CN");
+  if (china?.story.slug !== "cn-kid") throw new Error("A kid-friendly China story should outrank a newer bench story.");
+  if (picked.places.some((place) => place.code === "VN") === false) throw new Error("Vietnam should be covered.");
+  if (!picked.missing.some((place) => place.code === "MN")) throw new Error("Mongolia should be listed as missing.");
+  if (picked.celebratingHere.length !== 1 || picked.celebratingHere[0]?.story.slug !== "us-chinatown") {
+    throw new Error("Celebrating Here should keep the Chinatown story and leave the pheasant story off.");
+  }
+  if (picked.celebratingHere.some((pick) => pick.story.slug === "gb-pheasant")) {
+    throw new Error("The pheasant story should not be on Celebrating Here.");
+  }
+  const chinaKids = picked.kids.find((pick) => pick.story.slug === "cn-kid");
+  if (chinaKids?.question !== kidQuestions[0]) throw new Error("The kids section should use the first discussion question only.");
+  if (picked.kids.some((pick) => pick.story.slug === "cn-new")) throw new Error("A story without classroom questions should stay off the kids section.");
+  const report = formatLunarNewYearGapReport(picked);
+  if (!report.includes("MN Mongolia")) throw new Error("The gap report should name Mongolia.");
+  if (!report.includes("CA Canada") || !report.includes("GB United Kingdom") || !report.includes("AU Australia")) {
+    throw new Error(`The gap report should name the open Celebrating Here countries. Got:\n${report}`);
+  }
+  if (celebratingHereGaps(picked).some((place) => place.code === "US")) {
+    throw new Error("The United States should not be an open Celebrating Here country when a Chinatown story is on the page.");
+  }
+
+  const excluded = buildLunarNewYear([chinaKid, chinaNew], { ...EMPTY_LUNAR_CONFIG, exclude: ["cn-kid"] });
+  if (excluded.places.find((place) => place.code === "CN")?.story.slug !== "cn-new") {
+    throw new Error("An exclude slug should leave the next China story.");
+  }
+
+  const blockedPin = buildLunarNewYear([shooting, chinaKid], { ...EMPTY_LUNAR_CONFIG, places: { CN: "cn-shooting" } });
+  if (!blockedPin.pinErrors.some((error) => error.includes("cn-shooting") && error.includes("content filter"))) {
+    throw new Error("A pin should not put a blocked story back on the hub.");
+  }
+  if (blockedPin.places.find((place) => place.code === "CN")?.story.slug === "cn-shooting") {
+    throw new Error("The blocked pin should not fill China.");
+  }
+
+  const wrongCountry = buildLunarNewYear([chinatown], { ...EMPTY_LUNAR_CONFIG, places: { CN: "us-chinatown" } });
+  if (!wrongCountry.pinErrors.some((error) => error.includes("us-chinatown") && error.includes("does not qualify"))) {
+    throw new Error("A place pin should reject a story filed in another country.");
+  }
+
+  const kidPin = buildLunarNewYear([chinaNew], { ...EMPTY_LUNAR_CONFIG, kids: ["cn-new"] });
+  if (!kidPin.pinErrors.some((error) => error.includes("cn-new") && error.includes("does not qualify"))) {
+    throw new Error("A kids pin should reject a story that is not kid-friendly.");
+  }
+
+  const withMongolia = buildLunarNewYear([chinaKid, mongolia], EMPTY_LUNAR_CONFIG);
+  if (withMongolia.missing.some((place) => place.code === "MN")) throw new Error("A Mongolia story should fill that place.");
+  const filledReport = formatLunarNewYearGapReport(withMongolia);
+  const missingBlock = filledReport.split("Celebrating Here")[0] ?? "";
+  if (missingBlock.includes("MN Mongolia")) throw new Error("The gap report should not list Mongolia as missing once it has a story.");
+
+  const intro = lunarIntro().join("\n");
+  for (const word of ["fortune", "horoscope", "lucky", "personality", "destined", "omen"]) {
+    if (intro.toLowerCase().includes(word)) throw new Error(`The explainer should not make a fortune-telling claim (${word}).`);
+  }
+  if (!intro.includes("February 6") || !intro.includes("Ding-wei") || !intro.includes("Fire Goat")) {
+    throw new Error("The explainer should name the verified date and the year.");
+  }
+  if (!intro.includes("Tsagaan Sar") || !intro.includes("Tết") || !intro.includes("Seollal")) {
+    throw new Error("The explainer should name Tết, Seollal, and Tsagaan Sar.");
+  }
+  if (!intro.includes("can fall on a different day")) throw new Error("The explainer should note that Tsagaan Sar can fall on a different day.");
+
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", weekday: "long" }).format(
+    new Date("2027-02-06T19:00:00Z"),
+  );
+  if (weekday !== "Saturday") throw new Error(`February 6, 2027 should be a Saturday in Denver. Got ${weekday}.`);
+
+  if (
+    HOME_LUNAR_WINDOW.start !== LUNAR_NEW_YEAR_BANNER_WINDOW.start ||
+    HOME_LUNAR_WINDOW.end !== LUNAR_NEW_YEAR_BANNER_WINDOW.end ||
+    HOME_LUNAR_WINDOW.timeZone !== LUNAR_NEW_YEAR_BANNER_WINDOW.timeZone ||
+    HOME_LUNAR_WINDOW.timeZone !== "America/Denver"
+  ) {
+    throw new Error("The homepage banner window should match the Lunar New Year window, America/Denver.");
+  }
+  const on = new Date("2027-02-01T19:00:00Z");
+  const before = new Date("2027-01-29T19:00:00Z");
+  const after = new Date("2027-02-09T19:00:00Z");
+  if (!lunarNewYearBannerVisible(on) || lunarNewYearBannerVisible(before) || lunarNewYearBannerVisible(after)) {
+    throw new Error("The callout should run January 30 through February 8, 2027, America/Denver.");
+  }
+  if (activeHomepageBanner(on) !== "lunar-new-year") throw new Error("Lunar New Year should be the homepage banner on February 1, 2027.");
+  if (activeHomepageBanner(before) === "lunar-new-year" || activeHomepageBanner(after) === "lunar-new-year") {
+    throw new Error("The Lunar New Year banner should stay off outside its window.");
+  }
+
+  for (const value of [
+    { exclude: ["Not A Slug"], places: {}, celebratingHere: [], kids: [] },
+    { exclude: [], places: { ZZ: "cn-kid" }, celebratingHere: [], kids: [] },
+    { exclude: [], places: {}, celebratingHere: ["dup", "dup"], kids: [] },
+    { extra: true },
+  ]) {
+    let threw = false;
+    try {
+      parseLunarEditorConfig(value);
+    } catch {
+      threw = true;
+    }
+    if (!threw) throw new Error(`Lunar New Year config should reject ${JSON.stringify(value)}`);
+  }
+  if (Object.keys(parseLunarEditorConfig(EMPTY_LUNAR_CONFIG)).length !== 4) {
+    throw new Error("An empty editor file should keep the four fields.");
+  }
+
+  const live = getLunarNewYear();
+  const seen = new Set<string>();
+  for (const place of live.places) {
+    if (place.story.country !== place.code) throw new Error(`${place.story.slug} is filed on ${place.code} without that country.`);
+    if (seen.has(place.story.slug)) throw new Error(`${place.story.slug} is used for more than one place.`);
+    seen.add(place.story.slug);
+    if (lunarBlockReason(place.story)) throw new Error(`${place.story.slug} is on the hub but matches the content filter.`);
+  }
+  if (live.places.length < 8) throw new Error(`Expected most Lunar New Year places to have a story. Got ${live.places.length}.`);
+  for (const pick of live.celebratingHere) {
+    if (!isDiasporaStory(pick.story)) throw new Error(`${pick.story.slug} is on Celebrating Here without qualifying.`);
+  }
+  const selected = new Set([...live.places.map((place) => place.story.slug), ...live.celebratingHere.map((pick) => pick.story.slug)]);
+  for (const pick of live.kids) {
+    if (!pick.story.kidFriendly || !pick.question) throw new Error(`${pick.story.slug} is in the kids section without a question.`);
+    if (pick.question !== pick.story.kidQuestions?.[0]) throw new Error(`${pick.story.slug} should show its first discussion question.`);
+    if (!selected.has(pick.story.slug)) throw new Error(`${pick.story.slug} is in the kids section but not on the roundup.`);
+  }
+  const countryCodes = new Set(live.countries.map((country) => country.code));
+  if (countryCodes.size !== live.countries.length) throw new Error("The country count should be one per country.");
+  for (const place of live.missing) {
+    if (!formatLunarNewYearGapReport(live).includes(`${place.code} ${place.name}`)) {
+      throw new Error(`The gap report should name ${place.name}.`);
+    }
+  }
+  if (live.places.length + live.missing.length !== LUNAR_PLACES.length) {
+    throw new Error("Every listed place should be either covered or missing.");
+  }
+
+  const schema = lunarNewYearJsonLd(live);
+  const node = schema["@graph"][0] as { "@type": string; mainEntity?: { "@type"?: string } };
+  if (node["@type"] !== "CollectionPage" || node.mainEntity?.["@type"] !== "ItemList") {
+    throw new Error("Lunar New Year schema should be a CollectionPage with an ItemList.");
+  }
+
+  const urls = sitemap().map((entry) => entry.url);
+  if (!urls.some((url) => url.endsWith(LUNAR_NEW_YEAR_PATH))) throw new Error("The sitemap should include the Lunar New Year hub.");
+  if (urls.some((url) => url.endsWith("/lunar-new-year"))) throw new Error("The sitemap should not include the /lunar-new-year redirect.");
+  const indexNow = fs.readFileSync(path.join(process.cwd(), "scripts/indexnow.ts"), "utf8");
+  if (!indexNow.includes("LUNAR_NEW_YEAR_PATH")) throw new Error("IndexNow should ping the Lunar New Year hub.");
+  const home = fs.readFileSync(path.join(process.cwd(), "app/(site)/page.tsx"), "utf8");
+  if (!home.includes("LunarNewYearBanner")) throw new Error("The homepage should render the Lunar New Year banner.");
+  const world = fs.readFileSync(path.join(process.cwd(), "app/(site)/world/page.tsx"), "utf8");
+  if (!world.includes('href="/lunar-new-year/2027"') || !world.includes("LunarNewYearBanner")) {
+    throw new Error("The world page should link /lunar-new-year/2027 as a plain href and render the callout.");
+  }
+  const page = fs.readFileSync(path.join(process.cwd(), "app/(site)/lunar-new-year/[year]/page.tsx"), "utf8");
+  if (!page.includes("page.places.length") || !page.includes("page.celebratingHere.length") || !page.includes("page.kids.length")) {
+    throw new Error("Empty Lunar New Year sections should stay off the page.");
+  }
+  if (!page.includes('href="/kids"') || !page.includes("siteConfig.editor.name") || !page.includes("lunarNewYearJsonLd")) {
+    throw new Error("The hub page should link /kids, use the masthead byline, and render schema.");
+  }
+  if (page.includes("Jane ") || page.includes("By John")) throw new Error("The hub page should use the public masthead, not a personal name.");
+  const banner = fs.readFileSync(path.join(process.cwd(), "components/lunar-new-year-banner.tsx"), "utf8");
+  if (!banner.includes("activeHomepageBanner") || !banner.includes('href="/lunar-new-year/2027"')) {
+    throw new Error("The Lunar New Year banner should use the single homepage slot and a plain href.");
+  }
+  const redirects = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+  if (!redirects.includes('source: "/lunar-new-year"') || !redirects.includes('destination: "/lunar-new-year/2027"')) {
+    throw new Error("/lunar-new-year should redirect to the 2027 edition.");
+  }
+  if (LUNAR_NEW_YEAR_YEAR !== 2027) throw new Error("This edition is 2027.");
+
+  const open = live.missing.map((place) => place.name);
+  console.log(
+    open.length
+      ? `Lunar New Year: ${live.places.length} of ${LUNAR_PLACES.length} places covered. Still open: ${open.join(", ")}. Celebrating Here: ${live.celebratingHere.length}. Kids: ${live.kids.length}.`
+      : `Lunar New Year: all ${LUNAR_PLACES.length} places covered. Celebrating Here: ${live.celebratingHere.length}. Kids: ${live.kids.length}.`,
   );
 }
 
@@ -8010,6 +8299,7 @@ async function main() {
   assertGivingTuesday(stories);
   assertFirstRespondersDay();
   assertWorldKindnessDay();
+  assertLunarNewYear();
   assertAdvent();
   assertYearInReview();
   assertKindnessChallenges();

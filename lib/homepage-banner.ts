@@ -14,6 +14,7 @@ import { calendarDay, isNewsBreakBannerActive } from "./news-break-banner";
  * - Nov 15: 50 States of Thanks
  * - Nov 16–23: Good News Table Talk
  * - Nov 24–Dec 2: Giving Tuesday (Table Talk stays eligible through Nov 27 and does not stack)
+ * - Jan 30–Feb 8, 2027: Lunar New Year roundup (America/Denver)
  * A banner that is the only one in season still shows, including Veterans Day
  * on a year when the others are off.
  *
@@ -29,6 +30,7 @@ export const HOMEPAGE_BANNER_IDS = [
   "table-talk",
   "thanks",
   "first-responders",
+  "lunar-new-year",
 ] as const;
 
 export type HomepageBannerId = (typeof HOMEPAGE_BANNER_IDS)[number];
@@ -62,6 +64,16 @@ export const GIVING_TUESDAY_BANNER_WINDOW = {
 /** Kept in step with `TABLE_TALK_BANNER_WINDOW` in lib/table-talk.ts. */
 export const TABLE_TALK_BANNER_WINDOW = { start: "11-16", end: "11-27", timeZone: "America/Denver" } as const;
 
+/**
+ * January 30 through February 8, 2027, America/Denver.
+ * Kept in step with `LUNAR_NEW_YEAR_BANNER_WINDOW` in lib/lunar-new-year.ts.
+ */
+export const LUNAR_NEW_YEAR_BANNER_WINDOW = {
+  start: "2027-01-30",
+  end: "2027-02-08",
+  timeZone: "America/Denver",
+} as const;
+
 const NEW_YORK = "America/New_York";
 
 export function monthDayInRange(day: string, start: string, end: string): boolean {
@@ -83,6 +95,7 @@ export function emptyBannerFlags(): HomepageBannerFlags {
     "giving-tuesday": false,
     "table-talk": false,
     "first-responders": false,
+    "lunar-new-year": false,
   };
 }
 
@@ -105,6 +118,7 @@ export function pickHomepageBanner(flags: HomepageBannerFlags, nyDay: string): H
   if (flags["table-talk"]) return "table-talk";
   if (flags.thanks) return "thanks";
   if (flags["first-responders"]) return "first-responders";
+  if (flags["lunar-new-year"]) return "lunar-new-year";
   return active[0] ?? null;
 }
 
@@ -119,7 +133,14 @@ export function homepageBannerFlags(now = new Date()): HomepageBannerFlags {
     "giving-tuesday": dateInRange(ny, GIVING_TUESDAY_BANNER_WINDOW.start, GIVING_TUESDAY_BANNER_WINDOW.end),
     "table-talk": monthDayInRange(denver, TABLE_TALK_BANNER_WINDOW.start, TABLE_TALK_BANNER_WINDOW.end),
     "first-responders": monthDayInRange(ny, FIRST_RESPONDERS_BANNER_WINDOW.start, FIRST_RESPONDERS_BANNER_WINDOW.end),
+    "lunar-new-year": lunarNewYearBannerVisible(now),
   };
+}
+
+/** True from January 30 through February 8, 2027, on the America/Denver calendar. */
+export function lunarNewYearBannerVisible(now = new Date()): boolean {
+  const day = calendarDay(LUNAR_NEW_YEAR_BANNER_WINDOW.timeZone, now);
+  return dateInRange(day, LUNAR_NEW_YEAR_BANNER_WINDOW.start, LUNAR_NEW_YEAR_BANNER_WINDOW.end);
 }
 
 /** The one banner the homepage should render, or null when none are in season. */

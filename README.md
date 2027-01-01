@@ -19,6 +19,7 @@ npm run photo-reuse-report   # groups of stories that share a photo
 npm run giving-tuesday-coverage   # states still missing a Giving Tuesday pick
 npm run year-in-review-gaps   # 2026 months below the daily-publishing minimum, and states still open
 npm run calendar-coverage   # observances in the next 60 days with fewer than 2 stories
+npm run lunar-new-year-gaps   # Lunar New Year 2027 places with no matching story
 npm run lint
 npm run build
 npm start

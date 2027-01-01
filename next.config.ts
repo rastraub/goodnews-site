@@ -65,6 +65,7 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
       { source: "/advent", destination: "/advent/2026", permanent: false },
+      { source: "/lunar-new-year", destination: "/lunar-new-year/2027", permanent: false },
     ];
   },
   // No middleware.ts. A middleware function runs on every request, including static

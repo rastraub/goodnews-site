@@ -559,6 +559,37 @@ The banner is eligible November 6 through November 14, America/Denver, every yea
 
 A banner that is the only one in season still shows. The rules live in `lib/homepage-banner.ts`. From November 30 through December 24, 2026, a slim Advent of Good News line can sit under that banner. It does not take the single slot, so Giving Tuesday still leads on December 1 and 2. See the next section.
 
+## Lunar New Year 2027
+
+`/lunar-new-year` redirects to `/lunar-new-year/2027`. The page is titled "Year of the Goat: Good News from Across Asia and Beyond". The byline is `siteConfig.editor.name`. Do not put a personal name on this page.
+
+Saturday, February 6, 2027 is the first day of the lunar year. The Hong Kong Observatory's 2027 calendar calls the year Ding-wei, the year of the Goat, and lists that Saturday as the first day of the first lunar month. English-language calendars also call it the Fire Goat. The page states those calendar facts and does not assign fortunes or personalities to the year. timeanddate lists Tết on Friday, February 5, 2027 and Seollal on Sunday, February 7, 2027. Mongolia's Tsagaan Sar can fall on a different day. The explainer names the holidays and says customs are not the same in every place.
+
+The hub is built from stories already in the archive. Nothing on the page is invented.
+
+- Across Asia and beyond: one story from each of China, Taiwan, Hong Kong, Macao, Vietnam, South Korea, Singapore, Malaysia, Indonesia, the Philippines, Thailand, and Mongolia. A place with no qualifying story is left off the page.
+- Celebrating Here: stories from the United States, Canada, the United Kingdom, and Australia about Asian-American and other diaspora communities, Chinatowns, festivals, and cultural groups. The matcher looks for phrases such as Lunar New Year, Chinese New Year, Chinatown, Seollal, Tết, lion dance, and a community named in the story. A generic festival does not qualify. The section is omitted when nothing matches.
+- For kids and families: the kid-friendly stories from those two sections, each with the first discussion question already on the story, plus a link to `/kids`. The section is omitted when none of the chosen stories are kid-friendly.
+
+Drafts stay off. The news-break heavy-news filter reads the title, deck, body, and classroom fields. A match rejects the story. A tragedy-centered headline stays off. A pin cannot put a blocked story back.
+
+The editor file is `data/lunar-new-year-2027.json`.
+
+```json
+{
+  "exclude": [],
+  "places": {},
+  "celebratingHere": [],
+  "kids": []
+}
+```
+
+`exclude` drops a slug. `places` pins one story to a country code (`CN`, `TW`, `HK`, `MO`, `VN`, `KR`, `SG`, `MY`, `ID`, `PH`, `TH`, `MN`). The story must be published in that country and clear the content filter. `celebratingHere` pins diaspora stories, at most 8. `kids` pins kid-friendly stories, at most 12. A kids pin can repeat a story already used above. A bad pin or a bad exclude slug fails `npm run validate-stories` and the build. The card says "Pinned" when a pin is in use.
+
+`npm run lunar-new-year-gaps` prints every listed place with no matching story, then the Celebrating Here countries that are still open. Open places do not fail the build. The world-stories job can use that list.
+
+The page is in the sitemap at `/lunar-new-year/2027`, not the redirect. A production deploy pings it through IndexNow with the other static pages. `/world` links here all year. The homepage and `/world` show the callout from January 30 through February 8, 2027, America/Denver, using the single-banner slot. A static build picks that day up on the next deploy.
+
 ## December Advent of Good News
 
 `/advent` redirects to `/advent/2026`. The calendar runs December 1 through December 24. Each door pairs one real archive story with one free kind act a family or a class can do that day. The acts are written in `lib/advent.ts`. They do not ask anyone to buy something or give money.

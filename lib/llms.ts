@@ -30,6 +30,7 @@ import { TABLE_TALK_PATH, tableTalkDeck } from "./table-talk";
 import { addDays, mountainDay, weeksToPrerender } from "./weeks";
 import { FIRST_RESPONDERS_DAY_PATH, firstRespondersDescription, getFirstRespondersDayHub } from "./first-responders-day";
 import { WORLD_KINDNESS_DESCRIPTION, WORLD_KINDNESS_PATH } from "./world-kindness-day";
+import { LUNAR_NEW_YEAR_DESCRIPTION, LUNAR_NEW_YEAR_PATH, LUNAR_NEW_YEAR_TITLE } from "./lunar-new-year";
 import { siteConfig } from "@/site.config";
 
 export const LLMS_PATH = "/llms.txt";
@@ -118,6 +119,7 @@ function latestLines(): string[] {
       "/world",
       "Verified, uplifting stories from countries outside the United States. Every story is checked and linked to its original source.",
     ),
+    item(LUNAR_NEW_YEAR_TITLE, LUNAR_NEW_YEAR_PATH, LUNAR_NEW_YEAR_DESCRIPTION),
     item("Good news near you", "/local", "Stories from all 50 states and Washington, D.C."),
     item(
       "Good News Map",

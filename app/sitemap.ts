@@ -52,6 +52,7 @@ import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
 import { calendarSitemapEntries } from "@/lib/good-news-calendar";
 import { getVeteransDayHub, VETERANS_DAY_PATH } from "@/lib/veterans-day";
 import { getWorldKindnessDayHub, WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
+import { getLunarNewYear, LUNAR_NEW_YEAR_PATH } from "@/lib/lunar-new-year";
 import { loadSpanishEditions } from "@/lib/spanish-editions";
 import { LIBRARIES_PATH } from "@/lib/libraries";
 import { digestsToPrerender, WORKPLACE_PATH } from "@/lib/workplace";
@@ -166,6 +167,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }, undefined);
   const veterans = getVeteransDayHub();
   const kindnessDay = getWorldKindnessDayHub();
+  const lunarNewYear = getLunarNewYear();
   const responders = getFirstRespondersDayHub();
   const neighborMonths = ballotMonths();
   const neighborCurrent = editionMonth();
@@ -231,6 +233,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: absoluteUrl(WORLD_KINDNESS_PATH),
       lastModified: kindnessDay.latest ?? siteLatest,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    },
+    {
+      url: absoluteUrl(LUNAR_NEW_YEAR_PATH),
+      lastModified: lunarNewYear.latest ?? siteLatest,
       changeFrequency: "weekly" as const,
       priority: 0.7,
     },
