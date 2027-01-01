@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { seasonalHubSelected } from "@/lib/seasonal-callouts";
 import { yearInReviewPromo } from "@/lib/year-in-review";
 
 /**
@@ -7,7 +8,7 @@ import { yearInReviewPromo } from "@/lib/year-in-review";
  */
 export function YearInReviewBanner() {
   const promo = yearInReviewPromo();
-  if (!promo) return null;
+  if (!promo || !seasonalHubSelected("year-in-review")) return null;
   return (
     <aside className="season-banner">
       <div className="wrap">

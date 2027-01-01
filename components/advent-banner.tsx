@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ADVENT_PATH, adventBannerOnDay, adventDayPath, adventIso, adventToday } from "@/lib/advent";
+import { seasonalHubSelected } from "@/lib/seasonal-callouts";
 
 /**
  * A slim line from November 30 through December 24, America/Denver.
@@ -9,7 +10,7 @@ import { ADVENT_PATH, adventBannerOnDay, adventDayPath, adventIso, adventToday }
  */
 export function AdventBanner() {
   const today = adventToday();
-  if (!adventBannerOnDay(today)) return null;
+  if (!adventBannerOnDay(today) || !seasonalHubSelected("advent")) return null;
   const during = today >= adventIso(1) && today <= adventIso(24);
   const day = during ? Number(today.slice(8, 10)) : 0;
   return (

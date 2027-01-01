@@ -28,8 +28,8 @@ import { getPublishedStories, type Story } from "./stories";
 import { stateName } from "./states";
 import { TABLE_TALK_PATH, tableTalkDeck } from "./table-talk";
 import { addDays, mountainDay, weeksToPrerender } from "./weeks";
-import { FIRST_RESPONDERS_DAY_PATH, firstRespondersDescription, getFirstRespondersDayHub } from "./first-responders-day";
-import { WORLD_KINDNESS_DESCRIPTION, WORLD_KINDNESS_PATH } from "./world-kindness-day";
+import { getSeasonalHubs, type SeasonalHub } from "@/data/seasonal-hubs";
+import { firstRespondersDescription, getFirstRespondersDayHub } from "./first-responders-day";
 import { siteConfig } from "@/site.config";
 
 export const LLMS_PATH = "/llms.txt";
@@ -58,6 +58,27 @@ function mdLink(label: string, url: string): string {
 
 function item(title: string, path: string, description: string): string {
   return `- ${mdLink(title, absoluteUrl(path))}: ${oneLine(description)}`;
+}
+
+const llmsEmitted = new Set<string>();
+
+function hubLlmsDescription(hub: SeasonalHub): string {
+  // The page sentence names the edition year. Keep that sentence year-aware.
+  if (hub.slug === "first-responders-day") return firstRespondersDescription(getFirstRespondersDayHub().year);
+  return hub.description;
+}
+
+function hubLlmsItem(slug: string): string {
+  const hub = getSeasonalHubs().find((item) => item.slug === slug);
+  if (!hub) throw new Error(`llms.txt is missing seasonal hub ${slug}.`);
+  llmsEmitted.add(hub.slug);
+  return item(hub.llmsTitle ?? hub.title, hub.path, hubLlmsDescription(hub));
+}
+
+function extraLlms(section: "latest" | "classroom"): string[] {
+  return getSeasonalHubs()
+    .filter((hub) => hub.llms && (hub.llmsSection ?? "latest") === section && !llmsEmitted.has(hub.slug))
+    .map((hub) => hubLlmsItem(hub.slug));
 }
 
 function section(heading: string, lines: string[]): string {
@@ -108,11 +129,7 @@ function latestLines(): string[] {
       "/heroes",
       "Rescues, medical saves, and kindness from firefighters, police officers, EMTs, paramedics, 911 dispatchers, and search-and-rescue teams.",
     ),
-    item(
-      "Thank you, first responders",
-      FIRST_RESPONDERS_DAY_PATH,
-      firstRespondersDescription(getFirstRespondersDayHub().year),
-    ),
+    hubLlmsItem("first-responders-day"),
     item(
       "Good news around the world",
       "/world",
@@ -129,6 +146,7 @@ function latestLines(): string[] {
       "/topics",
       "Browse verified good news by topic, from animal rescue and libraries to schools, veterans, and wildlife.",
     ),
+    ...extraLlms("latest"),
   );
   const explainers = getPublishedExplainers();
   if (explainers.length) {
@@ -192,7 +210,8 @@ function classroomLines(): string[] {
       ),
     );
   }
-  lines.push(item("World Kindness Day", WORLD_KINDNESS_PATH, WORLD_KINDNESS_DESCRIPTION));
+  lines.push(hubLlmsItem("world-kindness-day"));
+  lines.push(...extraLlms("classroom"));
   return lines;
 }
 
@@ -229,6 +248,7 @@ function feedLines(): string[] {
 }
 
 export function renderLlmsTxt(): string {
+  llmsEmitted.clear();
   const blocks = [
     `# ${siteConfig.name}`,
     `> ${oneLine(SUMMARY)}`,

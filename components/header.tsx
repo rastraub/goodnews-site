@@ -20,10 +20,12 @@ export function Header({
   edition,
   quizHref,
   yearInReviewHref,
+  seasonalNav = [],
 }: {
   edition: string;
   quizHref?: string;
   yearInReviewHref?: string;
+  seasonalNav?: { href: string; label: string }[];
 }) {
   const pathname = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
@@ -44,6 +46,7 @@ export function Header({
     { href: CALENDAR_PATH, label: "Calendar" },
     { href: "/good-neighbor", label: "Good Neighbor" },
     ...(yearInReviewHref ? [{ href: yearInReviewHref, label: "Year in Review" }] : []),
+    ...seasonalNav,
   ];
 
   function active(href: string) {

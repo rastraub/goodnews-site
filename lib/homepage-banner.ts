@@ -1,4 +1,16 @@
+import { calloutActive, requireSeasonalHub } from "@/data/seasonal-hubs";
 import { calendarDay, isNewsBreakBannerActive } from "./news-break-banner";
+
+const veteransCallout = requireSeasonalHub("veterans-day").callout;
+const kindnessCallout = requireSeasonalHub("world-kindness-day").callout;
+const respondersCallout = requireSeasonalHub("first-responders-day").callout;
+const thanksCallout = requireSeasonalHub("thanks").callout;
+const givingCallout = requireSeasonalHub("giving-tuesday").callout;
+const tableTalkCallout = requireSeasonalHub("table-talk").callout;
+
+if (!veteransCallout || !kindnessCallout || !respondersCallout || !thanksCallout || !givingCallout || !tableTalkCallout) {
+  throw new Error("A homepage banner hub is missing its callout window.");
+}
 
 /**
  * One homepage banner at a time.
@@ -36,11 +48,23 @@ export type HomepageBannerId = (typeof HOMEPAGE_BANNER_IDS)[number];
 export type HomepageBannerFlags = Record<HomepageBannerId, boolean>;
 
 /** Month-day window. `start` and `end` are MM-DD. The year does not matter. */
-export const VETERANS_BANNER_WINDOW = { start: "11-01", end: "11-12", timeZone: "America/New_York" } as const;
+export const VETERANS_BANNER_WINDOW = {
+  start: veteransCallout.start,
+  end: veteransCallout.end,
+  timeZone: veteransCallout.timeZone ?? "America/Denver",
+} as const;
 
-export const WORLD_KINDNESS_BANNER = { start: "11-06", end: "11-14", timeZone: "America/Denver" } as const;
+export const WORLD_KINDNESS_BANNER = {
+  start: kindnessCallout.start,
+  end: kindnessCallout.end,
+  timeZone: kindnessCallout.timeZone ?? "America/Denver",
+} as const;
 
-export const FIRST_RESPONDERS_BANNER_WINDOW = { start: "10-21", end: "10-29", timeZone: "America/New_York" } as const;
+export const FIRST_RESPONDERS_BANNER_WINDOW = {
+  start: respondersCallout.start,
+  end: respondersCallout.end,
+  timeZone: respondersCallout.timeZone ?? "America/Denver",
+} as const;
 
 /**
  * Kept in step with `thanksSeason` and the Giving Tuesday banner constants.
@@ -48,19 +72,23 @@ export const FIRST_RESPONDERS_BANNER_WINDOW = { start: "10-21", end: "10-29", ti
  */
 export const THANKS_BANNER_WINDOW = {
   enabled: true,
-  start: "2026-11-01",
-  end: "2026-11-30",
-  timeZone: "America/Denver",
+  start: thanksCallout.start,
+  end: thanksCallout.end,
+  timeZone: thanksCallout.timeZone ?? "America/Denver",
 } as const;
 
 export const GIVING_TUESDAY_BANNER_WINDOW = {
-  start: "2026-11-24",
-  end: "2026-12-02",
-  timeZone: "America/New_York",
+  start: givingCallout.start,
+  end: givingCallout.end,
+  timeZone: givingCallout.timeZone ?? "America/Denver",
 } as const;
 
 /** Kept in step with `TABLE_TALK_BANNER_WINDOW` in lib/table-talk.ts. */
-export const TABLE_TALK_BANNER_WINDOW = { start: "11-16", end: "11-27", timeZone: "America/Denver" } as const;
+export const TABLE_TALK_BANNER_WINDOW = {
+  start: tableTalkCallout.start,
+  end: tableTalkCallout.end,
+  timeZone: tableTalkCallout.timeZone ?? "America/Denver",
+} as const;
 
 const NEW_YORK = "America/New_York";
 
@@ -109,16 +137,15 @@ export function pickHomepageBanner(flags: HomepageBannerFlags, nyDay: string): H
 }
 
 export function homepageBannerFlags(now = new Date()): HomepageBannerFlags {
-  const ny = calendarDay(NEW_YORK, now);
   const denver = calendarDay(WORLD_KINDNESS_BANNER.timeZone, now);
   return {
     "news-break": isNewsBreakBannerActive(now),
-    veterans: monthDayInRange(ny, VETERANS_BANNER_WINDOW.start, VETERANS_BANNER_WINDOW.end),
-    "world-kindness": monthDayInRange(denver, WORLD_KINDNESS_BANNER.start, WORLD_KINDNESS_BANNER.end),
-    thanks: THANKS_BANNER_WINDOW.enabled && dateInRange(denver, THANKS_BANNER_WINDOW.start, THANKS_BANNER_WINDOW.end),
-    "giving-tuesday": dateInRange(ny, GIVING_TUESDAY_BANNER_WINDOW.start, GIVING_TUESDAY_BANNER_WINDOW.end),
-    "table-talk": monthDayInRange(denver, TABLE_TALK_BANNER_WINDOW.start, TABLE_TALK_BANNER_WINDOW.end),
-    "first-responders": monthDayInRange(ny, FIRST_RESPONDERS_BANNER_WINDOW.start, FIRST_RESPONDERS_BANNER_WINDOW.end),
+    veterans: calloutActive(requireSeasonalHub("veterans-day"), now),
+    "world-kindness": calloutActive(requireSeasonalHub("world-kindness-day"), now),
+    thanks: THANKS_BANNER_WINDOW.enabled && calloutActive(requireSeasonalHub("thanks"), now) && dateInRange(denver, THANKS_BANNER_WINDOW.start, THANKS_BANNER_WINDOW.end),
+    "giving-tuesday": calloutActive(requireSeasonalHub("giving-tuesday"), now),
+    "table-talk": calloutActive(requireSeasonalHub("table-talk"), now),
+    "first-responders": calloutActive(requireSeasonalHub("first-responders-day"), now),
   };
 }
 

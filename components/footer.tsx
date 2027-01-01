@@ -3,6 +3,7 @@ import { Logo } from "./logo";
 import { PreferredSourceLink } from "./preferred-source-link";
 import { CATEGORIES } from "@/lib/categories";
 import { CAREGIVERS_PATH } from "@/lib/caregivers";
+import { footerSeasonalLinks } from "@/data/seasonal-hubs";
 import { FIRST_RESPONDERS_DAY_PATH } from "@/lib/first-responders-day";
 import { SERVICE_HOURS_PATH, TEENS_INDEX_PATH } from "@/lib/teens";
 
@@ -106,6 +107,11 @@ export function Footer() {
               <li><Link href={LARGE_PRINT_PATH}>Large print</Link></li>
               <li><Link href={VETERANS_DAY_PATH}>Veterans Day</Link></li>
               <li><Link href={FIRST_RESPONDERS_DAY_PATH}>First Responders Day</Link></li>
+              {footerSeasonalLinks().map((hub) => (
+                <li key={hub.slug}>
+                  <Link href={hub.path}>{hub.footerLabel}</Link>
+                </li>
+              ))}
               <li><Link href="/topics">Topics</Link></li>
               <li><Link href="/explainers">Explainers</Link></li>
               {CATEGORIES.map((category) => (

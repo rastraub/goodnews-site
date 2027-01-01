@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { requireSeasonalHub } from "@/data/seasonal-hubs";
 import { GIVING_TUESDAY_PINS, type GivingPin } from "./giving-tuesday-pins";
 import { getStateByCode, STATES, type StateInfo } from "./states";
 import { getPublishedStories } from "./stories";
@@ -9,9 +10,11 @@ export const GIVING_TUESDAY_PATH = "/giving-tuesday";
 
 export const GIVING_TUESDAY_TITLE = "50 states, 50 ways to help";
 
-/** Homepage banner only. The guide itself stays up. */
-export const GIVING_TUESDAY_BANNER_START = "2026-11-24";
-export const GIVING_TUESDAY_BANNER_END = "2026-12-02";
+/** Homepage banner only. The guide itself stays up. Dates live in the seasonal hub registry. */
+const givingCallout = requireSeasonalHub("giving-tuesday").callout;
+if (!givingCallout) throw new Error("The Giving Tuesday hub is missing its callout window.");
+export const GIVING_TUESDAY_BANNER_START = givingCallout.start;
+export const GIVING_TUESDAY_BANNER_END = givingCallout.end;
 
 /**
  * Cause filters. A story is placed in a cause only from its tags, its

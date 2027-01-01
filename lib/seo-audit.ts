@@ -25,7 +25,7 @@ import { COUNTRIES } from "./countries";
 import { EXPLAINER_INDEX_PATH, explainerJsonLd, explainerPath, explainersForStory, getPublishedExplainers, storiesForExplainer } from "./explainers";
 import { storyFeedImage } from "./feed-image";
 import { FOLLOW_UPS_PATH } from "./follow-ups";
-import { GIVING_TUESDAY_PATH } from "./giving-tuesday";
+import { getSeasonalHubs } from "@/data/seasonal-hubs";
 import { ballotJsonLd, ballotMonths, getBallot } from "./good-neighbor-data";
 import { editionMonth } from "./good-neighbor";
 import {
@@ -50,7 +50,6 @@ import {
   MORNING_ANNOUNCEMENTS_PATH,
   previousSchoolDay,
 } from "./morning-announcements";
-import { FIRST_RESPONDERS_DAY_PATH } from "./first-responders-day";
 import { allOnThisDayPaths, onThisDayJsonLd, ON_THIS_DAY_INDEX_PATH, ON_THIS_DAY_TODAY_PATH, storiesForMonthDay } from "./on-this-day";
 import { parseMonthDaySlug } from "./calendar-day";
 import { getOutletForStory, getOutlets } from "./outlets";
@@ -60,12 +59,8 @@ import { absoluteUrl, isWithinHours, listingJsonLd, siteGraphJsonLd, storyJsonLd
 import { getSpanishEdition, loadSpanishEditions, spanishEditionJsonLd } from "./spanish-editions";
 import { getByCategory, getByCountry, getByState, getPublishedStories, relatedStories } from "./stories";
 import { STATES } from "./states";
-import { TABLE_TALK_PATH } from "./table-talk";
-import { THANKS_PATH } from "./thanks";
-import { VETERANS_DAY_PATH } from "./veterans-day";
 import { listWebStories, renderWebStoryDocument } from "./web-stories";
 import { weeksToPrerender } from "./weeks";
-import { WORLD_KINDNESS_PATH } from "./world-kindness-day";
 import { newsBreakBanner, siteConfig } from "@/site.config";
 
 const NEWS_WINDOW_HOURS = 48;
@@ -440,12 +435,17 @@ function buildRoutes(): RouteSpec[] {
     { path: "/good-news-index", kind: "index-home", expect: "index", file: "app/(site)/good-news-index/page.tsx", schema: "listing", sourceFile: "app/(site)/good-news-index/page.tsx" },
     { path: "/sources", kind: "sources", expect: "index", file: "app/(site)/sources/page.tsx", schema: "listing", sourceFile: "app/(site)/sources/page.tsx" },
     { path: FOLLOW_UPS_PATH, kind: "follow-ups", expect: "index", file: "app/(site)/follow-ups/page.tsx", schema: "listing", sourceFile: "app/(site)/follow-ups/page.tsx" },
-    { path: GIVING_TUESDAY_PATH, kind: "giving-tuesday", expect: "index", file: "app/(site)/giving-tuesday/page.tsx", schema: "listing", sourceFile: "app/(site)/giving-tuesday/page.tsx" },
-    { path: VETERANS_DAY_PATH, kind: "veterans", expect: "index", file: "app/(site)/veterans-day/page.tsx", schema: "listing", sourceFile: "app/(site)/veterans-day/page.tsx" },
-    { path: WORLD_KINDNESS_PATH, kind: "world-kindness", expect: "index", file: "app/(site)/world-kindness-day/page.tsx", schema: "entity", sourceFile: "app/(site)/world-kindness-day/page.tsx" },
-    { path: FIRST_RESPONDERS_DAY_PATH, kind: "responders", expect: "index", file: "app/(site)/first-responders-day/page.tsx", schema: "listing", sourceFile: "app/(site)/first-responders-day/page.tsx" },
-    { path: THANKS_PATH, kind: "thanks", expect: "index", file: "app/(site)/50-states-of-thanks/page.tsx", schema: "listing", sourceFile: "app/(site)/50-states-of-thanks/page.tsx" },
-    { path: TABLE_TALK_PATH, kind: "table-talk", expect: "index", file: "app/(site)/table-talk/page.tsx", schema: "listing", sourceFile: "app/(site)/table-talk/page.tsx" },
+    ...getSeasonalHubs().flatMap((hub) => {
+      if (!hub.audit) return [];
+      return [{
+        path: hub.path,
+        kind: hub.audit.kind,
+        expect: "index" as const,
+        file: hub.audit.file,
+        schema: hub.audit.schema,
+        sourceFile: hub.audit.sourceFile,
+      }];
+    }),
     { path: GOOD_NEWS_MAP_PATH, kind: "map", expect: "index", file: "app/(site)/map/page.tsx", schema: "listing", sourceFile: "app/(site)/map/page.tsx" },
     { path: "/es", kind: "spanish-home", expect: "index", file: "app/es/page.tsx", schema: "entity", sourceFile: "app/es/page.tsx" },
     { path: "/es/buenas-noticias", kind: "spanish-index", expect: "index", file: "app/es/buenas-noticias/page.tsx", schema: "listing", sourceFile: "app/es/buenas-noticias/page.tsx" },
@@ -1257,15 +1257,11 @@ function contentEdges(link: (from: string, href: string) => void) {
     FOLLOW_UPS_PATH,
     "/good-news-index",
     GOOD_NEWS_MAP_PATH,
-    THANKS_PATH,
-    TABLE_TALK_PATH,
+    ...getSeasonalHubs().filter((hub) => hub.audit).map((hub) => hub.path),
     "/web-stories",
     ON_THIS_DAY_TODAY_PATH,
     CLASSROOM_INDEX_PATH,
     AMBASSADORS_PATH,
-    WORLD_KINDNESS_PATH,
-    VETERANS_DAY_PATH,
-    FIRST_RESPONDERS_DAY_PATH,
     "/rss.xml",
     "/feeds",
     "/atom.xml",
@@ -1273,7 +1269,6 @@ function contentEdges(link: (from: string, href: string) => void) {
     "/editorial-standards",
     "/sources",
     "/corrections",
-    GIVING_TUESDAY_PATH,
     "/membership",
     "/partner",
     "/featured",

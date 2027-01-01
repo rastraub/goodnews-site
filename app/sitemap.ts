@@ -3,8 +3,6 @@ import { CATEGORIES } from "@/lib/categories";
 import { ballotMonths, getBallot } from "@/lib/good-neighbor-data";
 import { editionMonth } from "@/lib/good-neighbor";
 import { kidPlaces } from "@/lib/kids";
-import { ADVENT_PATH, adventIndexablePaths, getAdventCalendar } from "@/lib/advent";
-import { GIVING_TUESDAY_PATH, getGivingGuide } from "@/lib/giving-tuesday";
 import { getHubIndex, indexableHubs } from "@/lib/hubs";
 import { BRIEFING_PATH, indexableBriefings, loadBriefings } from "@/lib/briefing";
 import { indexableAnnouncementDays, loadAnnouncementDays, MORNING_ANNOUNCEMENTS_PATH } from "@/lib/morning-announcements";
@@ -17,7 +15,7 @@ import {
 } from "@/lib/large-print";
 import { absoluteUrl } from "@/lib/seo";
 import { explainerModifiedDate, explainerPath, EXPLAINER_INDEX_PATH, getPublishedExplainers } from "@/lib/explainers";
-import { FIRST_RESPONDERS_DAY_PATH, getFirstRespondersDayHub } from "@/lib/first-responders-day";
+import { seasonalSitemapEntries } from "@/lib/seasonal-hub-sitemap";
 import { getOutlets } from "@/lib/outlets";
 import { FOLLOW_UPS_PATH, followUpEntries, storyContentDate } from "@/lib/follow-ups";
 import { getPublishedStories } from "@/lib/stories";
@@ -46,12 +44,8 @@ import { STARTERS_INDEX_PATH } from "@/lib/starter-path";
 import { getStarterWeeks } from "@/lib/starters";
 
 import { filterKudos, kudosExcludeErrors, KUDOS_PATH, loadKudosExclude } from "@/lib/kudos";
-import { TABLE_TALK_PATH, tableTalkDeck } from "@/lib/table-talk";
-import { THANKS_PATH, thanksBoard } from "@/lib/thanks";
 import { GOOD_NEWS_MAP_PATH } from "@/lib/map-path";
 import { calendarSitemapEntries } from "@/lib/good-news-calendar";
-import { getVeteransDayHub, VETERANS_DAY_PATH } from "@/lib/veterans-day";
-import { getWorldKindnessDayHub, WORLD_KINDNESS_PATH } from "@/lib/world-kindness-day";
 import { loadSpanishEditions } from "@/lib/spanish-editions";
 import { LIBRARIES_PATH } from "@/lib/libraries";
 import { digestsToPrerender, WORKPLACE_PATH } from "@/lib/workplace";
@@ -147,26 +141,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const caregiverEditions = editionsToPrerender();
   const newestCaregiver = caregiverEditions[caregiverEditions.length - 1];
-  const thanks = thanksBoard(stories);
-  const tableTalk = tableTalkDeck(stories);
-  const tableTalkLatest = tableTalk.cards.reduce<string | undefined>((latest, card) => {
-    return !latest || card.story.date > latest ? card.story.date : latest;
-  }, undefined);
-  const thanksLatest = thanks.slots.reduce<string | undefined>((latest, slot) => {
-    const date = slot.story?.date;
-    if (!date) return latest;
-    return !latest || date > latest ? date : latest;
-  }, undefined);
   const quizzes = quizzesToPrerender();
   const newestQuiz = quizzes[quizzes.length - 1];
-  const giving = getGivingGuide();
-  const givingLatest = giving.picks.reduce<string | undefined>((latest, pick) => {
-    if (!latest || pick.date > latest) return pick.date;
-    return latest;
-  }, undefined);
-  const veterans = getVeteransDayHub();
-  const kindnessDay = getWorldKindnessDayHub();
-  const responders = getFirstRespondersDayHub();
   const neighborMonths = ballotMonths();
   const neighborCurrent = editionMonth();
   const neighborLatest = getBallot(neighborCurrent)?.nominees[0]?.date ?? siteLatest;
@@ -210,36 +186,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily" as const,
       priority: 0.6,
     },
-    {
-      url: absoluteUrl(GIVING_TUESDAY_PATH),
-      lastModified: givingLatest ?? siteLatest,
-      changeFrequency: "weekly" as const,
-      priority: 0.6,
-    },
-    ...adventIndexablePaths(getAdventCalendar(mountainDay())).map((path) => ({
-      url: absoluteUrl(path),
-      lastModified: siteLatest,
-      changeFrequency: (path === ADVENT_PATH ? "daily" : "weekly") as "daily" | "weekly",
-      priority: path === ADVENT_PATH ? 0.7 : 0.5,
-    })),
-    {
-      url: absoluteUrl(VETERANS_DAY_PATH),
-      lastModified: veterans.latest ?? siteLatest,
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    },
-    {
-      url: absoluteUrl(WORLD_KINDNESS_PATH),
-      lastModified: kindnessDay.latest ?? siteLatest,
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    },
-    {
-      url: absoluteUrl(FIRST_RESPONDERS_DAY_PATH),
-      lastModified: responders.latest ?? siteLatest,
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    },
+    ...seasonalSitemapEntries(siteLatest),
     ...(yearInReviewIndexPublic()
       ? [
           {
@@ -312,18 +259,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: (digest.inProgress ? "daily" : "weekly") as "daily" | "weekly",
         priority: digest.inProgress ? 0.6 : 0.5,
       })),
-    {
-      url: absoluteUrl(THANKS_PATH),
-      lastModified: thanksLatest ?? siteLatest,
-      changeFrequency: "daily" as const,
-      priority: 0.8,
-    },
-    {
-      url: absoluteUrl(TABLE_TALK_PATH),
-      lastModified: tableTalkLatest ?? siteLatest,
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    },
     {
       url: absoluteUrl(GOOD_NEWS_MAP_PATH),
       lastModified: siteLatest,

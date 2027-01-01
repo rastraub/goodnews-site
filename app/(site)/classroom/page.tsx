@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmailSignup } from "@/components/email-signup";
+import { SeasonalCallouts } from "@/components/seasonal-callouts";
 import { JsonLd } from "@/components/json-ld";
 import { StoryImage } from "@/components/story-image";
 import {
@@ -69,6 +70,7 @@ export default function ClassroomIndexPage() {
         </p>
         <p className="kicker">For teachers</p>
         <h1>Good News Friday.</h1>
+        <SeasonalCallouts surface="classroom" />
         <p className="lede">
           A free printable pack of good news for kids, one page for each week since {formatLongDate(launch)}. Weeks start on Monday, the same weeks as the{" "}
           <Link href="/week">roundup</Link>, and the pack is meant for Friday. A week is listed once it has a story a teacher can read aloud.

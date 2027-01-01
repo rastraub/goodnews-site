@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
+import { SeasonalCallouts } from "@/components/seasonal-callouts";
 import { StoryGrid } from "@/components/story-grid";
 import { COUNTRIES, REGIONS, countriesInRegion } from "@/lib/countries";
 import { STORY_PAGE_SIZE } from "@/lib/paging";
@@ -44,6 +45,7 @@ export default function WorldPage() {
         </p>
         <p className="kicker">World</p>
         <h1>Good news from around the world.</h1>
+        <SeasonalCallouts surface="world" />
         <p className="lede">
           {stories.length
             ? `${stories.length} verified ${stories.length === 1 ? "story" : "stories"} from outside the United States, each one checked and linked to the original report. The United States stays on the local pages.`
