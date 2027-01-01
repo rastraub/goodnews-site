@@ -47,6 +47,7 @@ export function kidPlaceMetadata(kind: KidPlaceKind, slug: string, page: number)
     base: place.path,
     page,
     total: place.stories.length,
+    feedPath: "/kids/rss.xml",
     image: image ? openGraphImage(image) : undefined,
   });
 }
