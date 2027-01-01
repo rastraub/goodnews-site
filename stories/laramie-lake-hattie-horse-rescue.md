@@ -25,7 +25,6 @@ howToHelp:
     url: "https://cowboystatedaily.com/2026/12/29/volunteers-grab-axes-to-free-two-horses-trapped-in-icy-lake-near-laramie/"
     kind: learn
 featured: false
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true

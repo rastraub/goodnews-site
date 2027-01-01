@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.broomfieldenterprise.com/2026/12/30/eagle-trace-golf-club-broomfield-donation/"
     kind: learn
 featured: false
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

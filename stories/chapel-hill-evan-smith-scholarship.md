@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.wral.com/news/local/north-carolina-evan-smith-scholarship-tar-heels-december-2026/"
     kind: learn
 featured: false
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

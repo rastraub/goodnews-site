@@ -24,8 +24,7 @@ howToHelp:
   - label: "Read the KSAT story"
     url: "https://www.ksat.com/news/local/2026/12/31/anonymous-donor-helps-san-antonio-couple-reunite-at-home-for-christmas/"
     kind: learn
-featured: true
-top5: 1
+featured: false
 cheers: 0
 draft: false
 editorApproved: true
