@@ -3,6 +3,7 @@ import { QrCode } from "@/components/qr-code";
 import type { CrosswordPuzzle } from "@/lib/crossword";
 import { CROSSWORD_PRINT_URL } from "@/lib/crossword";
 import { absoluteUrl } from "@/lib/seo";
+import { siteConfig } from "@/site.config";
 
 function PrintGrid({ puzzle, filled }: { puzzle: CrosswordPuzzle; filled: boolean }) {
   return (
@@ -68,7 +69,7 @@ export function CrosswordPrintSheet({
         <PrintGrid puzzle={puzzle} filled={false} />
         <PrintClues puzzle={puzzle} />
         <p className="xw-print-foot">
-          <QrCode value={qrValue} title="QR code for tazzora.com/crossword" className="xw-qr" />
+          <QrCode value={qrValue} title={`QR code for ${siteConfig.domain}/crossword`} className="xw-qr" />
           <span>
             Play online at {CROSSWORD_PRINT_URL}
             <br />
@@ -90,7 +91,7 @@ export function CrosswordPrintSheet({
           ))}
         </ol>
         <p className="xw-print-foot">
-          <QrCode value={qrValue} title="QR code for tazzora.com/crossword" className="xw-qr" />
+          <QrCode value={qrValue} title={`QR code for ${siteConfig.domain}/crossword`} className="xw-qr" />
           <span>More puzzles at {CROSSWORD_PRINT_URL}</span>
         </p>
       </section>

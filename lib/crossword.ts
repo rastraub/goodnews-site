@@ -23,12 +23,13 @@ import {
   parseIsoDate,
   weekStart,
 } from "./weeks";
+import { siteConfig } from "@/site.config";
 
 export const CROSSWORD_INDEX_PATH = "/crossword";
 export const CROSSWORD_INDEX_TITLE = "Good News Crossword";
 export const CROSSWORD_INDEX_DESCRIPTION =
   "A weekly crossword made from that week's verified good news. Kid and adult grids, clues that link to the stories, and a printable copy with the answer key.";
-export const CROSSWORD_PRINT_URL = "tazzora.com/crossword";
+export const CROSSWORD_PRINT_URL = `${siteConfig.domain}/crossword`;
 
 export const CROSSWORD_LEVELS = ["kid", "adult"] as const;
 export type CrosswordLevel = (typeof CROSSWORD_LEVELS)[number];
