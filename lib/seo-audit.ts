@@ -18,6 +18,7 @@ import path from "path";
 import { pathToFileURL } from "url";
 import type { Metadata } from "next";
 import { AMBASSADOR_CERTIFICATE_PATH, AMBASSADORS_PATH, shoutoutsPath } from "./ambassador-tip";
+import { NEW_YEAR_PATH, NEW_YEAR_YEAR } from "./new-year";
 import { CATEGORIES } from "./categories";
 import { CALENDAR_ICS_PATH, CALENDAR_PATH } from "./calendar-path";
 import { CLASSROOM_INDEX_PATH, packsToPrerender } from "./classroom-pack";
@@ -28,6 +29,7 @@ import { FOLLOW_UPS_PATH } from "./follow-ups";
 import { GIVING_TUESDAY_PATH } from "./giving-tuesday";
 import { ballotJsonLd, ballotMonths, getBallot } from "./good-neighbor-data";
 import { editionMonth } from "./good-neighbor";
+import { READERS_CHOICE_PATH, readersChoicePhaseOn } from "./readers-choice";
 import {
   getCalendarView,
   getObservancePage,
@@ -36,6 +38,14 @@ import {
   observanceJsonLd,
 } from "./good-news-calendar";
 import { indexJsonLd, indexesToPrerender } from "./good-news-index";
+import { getYearNumbersSheet, YEAR_NUMBERS_YEAR, yearNumbersCsvPath, yearNumbersJsonLd, yearNumbersPath } from "./year-numbers";
+import {
+  YEAR_IN_REVIEW_EDITIONS,
+  YEAR_IN_REVIEW_INDEX_PATH,
+  yearInReviewIndexable,
+  yearInReviewIndexPublic,
+  yearInReviewPath,
+} from "./year-in-review";
 import { countryIsIndexable, getHubIndex, hubPageParams, hubPathsForStory, MIN_CITY_INDEX_STORIES, MIN_HUB_STORIES, storiesForHub } from "./hubs";
 import { storyThumbPath } from "./images";
 import { getKidStories, kidPlaces, kidStoriesInCountry, kidStoriesInState } from "./kids";
@@ -64,8 +74,11 @@ import { TABLE_TALK_PATH } from "./table-talk";
 import { THANKS_PATH } from "./thanks";
 import { VETERANS_DAY_PATH } from "./veterans-day";
 import { listWebStories, renderWebStoryDocument } from "./web-stories";
-import { weeksToPrerender } from "./weeks";
+import { BEDTIME_PATH, bedtimeJsonLd, bedtimePages, indexableBedtimeNights, isBedtimeIndexable, tonightBedtime } from "./bedtime";
+import { mountainDay, weeksToPrerender } from "./weeks";
 import { WORLD_KINDNESS_PATH } from "./world-kindness-day";
+import { SOLSTICE_PATH, SOLSTICE_YEAR } from "./solstice";
+import { TOP5_CARD_IMAGE_PATH, TOP5_CARD_OG_PATH, TOP5_CARD_PATH } from "./top5-card";
 import { newsBreakBanner, siteConfig } from "@/site.config";
 
 const NEWS_WINDOW_HOURS = 48;
@@ -400,6 +413,15 @@ function buildRoutes(): RouteSpec[] {
 
   const pages: Array<Omit<RouteSpec, "kind"> & { kind?: string }> = [
     { path: "/", kind: "home", expect: "index", home: true, schema: "listing", sourceFile: "components/site-frame.tsx" },
+    {
+      path: NEW_YEAR_PATH,
+      kind: "new-year",
+      expect: "index",
+      file: "app/(site)/new-year/[year]/page.tsx",
+      params: { year: String(NEW_YEAR_YEAR) },
+      schema: "listing",
+      sourceFile: "app/(site)/new-year/[year]/page.tsx",
+    },
     { path: "/about", kind: "about", expect: "index", file: "app/(site)/about/page.tsx" },
     { path: "/editorial-standards", kind: "standards", expect: "index", file: "app/(site)/editorial-standards/page.tsx" },
     { path: "/corrections", kind: "corrections", expect: "index", file: "app/(site)/corrections/page.tsx" },
@@ -417,10 +439,20 @@ function buildRoutes(): RouteSpec[] {
     { path: "/search", kind: "search", expect: "noindex", file: "app/(site)/search/page.tsx" },
     { path: "/local", kind: "local", expect: "index", file: "app/(site)/local/page.tsx", schema: "listing", sourceFile: "app/(site)/local/page.tsx" },
     { path: "/world", kind: "world", expect: "index", file: "app/(site)/world/page.tsx", schema: "listing", sourceFile: "app/(site)/world/page.tsx" },
+    {
+      path: SOLSTICE_PATH,
+      kind: "solstice",
+      expect: "index",
+      file: "app/(site)/solstice/[year]/page.tsx",
+      params: { year: String(SOLSTICE_YEAR) },
+      schema: "listing",
+      sourceFile: "app/(site)/solstice/[year]/page.tsx",
+    },
     { path: "/topics", kind: "topics", expect: "index", file: "app/(site)/topics/page.tsx", schema: "listing", sourceFile: "app/(site)/topics/page.tsx" },
     { path: "/stories", kind: "stories", expect: "index", file: "app/(site)/stories/page.tsx", schema: "listing", sourceFile: "app/(site)/stories/browse.tsx" },
     { path: "/heroes", kind: "heroes", expect: "index", file: "app/(site)/heroes/page.tsx", searchParams: {}, schema: "listing", sourceFile: "app/(site)/heroes/page.tsx" },
     { path: "/kids", kind: "kids", expect: "index", file: "app/(site)/kids/page.tsx", schema: "listing", sourceFile: "app/(site)/kids/browse.tsx" },
+    { path: BEDTIME_PATH, kind: "bedtime", expect: "index", file: "app/(site)/bedtime/page.tsx", schema: "entity", sourceFile: "app/(site)/bedtime/page.tsx" },
     { path: "/kids/print", kind: "kids-print", expect: "index", file: "app/(site)/kids/print/page.tsx", schema: "entity", sourceFile: "app/(site)/kids/print/page.tsx" },
     { path: newsBreakBanner.path, kind: "news-break", expect: "index", file: "app/(site)/news-break/page.tsx", schema: "entity", sourceFile: "app/(site)/news-break/page.tsx" },
     { path: "/week", kind: "week-index", expect: "index", file: "app/(site)/week/page.tsx", schema: "listing", sourceFile: "app/(site)/week/page.tsx" },
@@ -449,8 +481,39 @@ function buildRoutes(): RouteSpec[] {
     { path: GOOD_NEWS_MAP_PATH, kind: "map", expect: "index", file: "app/(site)/map/page.tsx", schema: "listing", sourceFile: "app/(site)/map/page.tsx" },
     { path: "/es", kind: "spanish-home", expect: "index", file: "app/es/page.tsx", schema: "entity", sourceFile: "app/es/page.tsx" },
     { path: "/es/buenas-noticias", kind: "spanish-index", expect: "index", file: "app/es/buenas-noticias/page.tsx", schema: "listing", sourceFile: "app/es/buenas-noticias/page.tsx" },
+    { path: TOP5_CARD_PATH, kind: "top5-card", expect: "index", file: "app/(site)/today/card/page.tsx", schema: "listing", sourceFile: "app/(site)/today/card/page.tsx" },
+    {
+      path: YEAR_IN_REVIEW_INDEX_PATH,
+      kind: "year-in-review-index",
+      expect: yearInReviewIndexPublic() ? "index" : "noindex",
+      file: "app/(site)/year-in-review/page.tsx",
+      schema: "listing",
+      sourceFile: "app/(site)/year-in-review/page.tsx",
+    },
   ];
+  for (const edition of YEAR_IN_REVIEW_EDITIONS) {
+    const indexable = yearInReviewIndexable(edition.year);
+    add({
+      path: yearInReviewPath(edition.year),
+      kind: "year-in-review",
+      expect: indexable ? "index" : "noindex",
+      file: "app/(site)/year-in-review/[year]/page.tsx",
+      params: { year: String(edition.year) },
+      schema: "listing",
+      sourceFile: "app/(site)/year-in-review/[year]/page.tsx",
+    });
+  }
   for (const page of pages) add({ kind: page.kind ?? "page", ...page });
+
+  const readersChoicePublic = readersChoicePhaseOn() !== "hidden";
+  add({
+    path: READERS_CHOICE_PATH,
+    kind: "readers-choice",
+    expect: readersChoicePublic ? "index" : "noindex",
+    file: "app/(site)/readers-choice/2026/page.tsx",
+    schema: readersChoicePublic ? "entity" : undefined,
+    sourceFile: readersChoicePublic ? "app/(site)/readers-choice/2026/page.tsx" : undefined,
+  });
 
   for (const story of getPublishedStories()) {
     add({
@@ -726,6 +789,20 @@ function buildRoutes(): RouteSpec[] {
     });
   }
 
+  const bedtimeToday = mountainDay();
+  for (const night of bedtimePages()) {
+    const indexable = isBedtimeIndexable(night.date, bedtimeToday);
+    add({
+      path: night.path,
+      kind: "bedtime-night",
+      expect: indexable ? "index" : "noindex",
+      file: "app/(site)/bedtime/[date]/page.tsx",
+      params: { date: night.date },
+      schema: indexable ? "entity" : undefined,
+      sourceFile: "app/(site)/bedtime/[date]/page.tsx",
+    });
+  }
+
   for (const challenge of getKindnessChallenges()) {
     add({
       path: challenge.path,
@@ -775,6 +852,16 @@ function buildRoutes(): RouteSpec[] {
       sourceFile: "components/good-news-edition.tsx",
     });
   }
+  const numbersIndexable = yearInReviewIndexable(YEAR_NUMBERS_YEAR);
+  add({
+    path: yearNumbersPath(YEAR_NUMBERS_YEAR),
+    kind: "year-numbers",
+    expect: numbersIndexable ? "index" : "noindex",
+    file: "app/(site)/year-in-review/[year]/numbers/page.tsx",
+    params: { year: String(YEAR_NUMBERS_YEAR) },
+    schema: "entity",
+    sourceFile: "app/(site)/year-in-review/[year]/numbers/page.tsx",
+  });
   for (const outlet of getOutlets()) {
     if (!outlet.pagePath) continue;
     add({
@@ -928,11 +1015,14 @@ function resourcePaths(): Set<string> {
     "/api/submit",
     "/api/cheer",
     "/api/good-neighbor",
+    "/api/readers-choice",
     "/api/search",
     "/publisher-logo.png",
     "/icon",
     "/apple-icon",
     "/opengraph-image",
+    TOP5_CARD_IMAGE_PATH,
+    TOP5_CARD_OG_PATH,
   ]);
   for (const category of CATEGORIES) paths.add(`/category/${category.slug}/rss.xml`);
   for (const state of STATES) {
@@ -942,11 +1032,13 @@ function resourcePaths(): Set<string> {
   paths.add("/embed/latest");
   for (const country of COUNTRIES) paths.add(`/country/${country.slug}/rss.xml`);
   for (const edition of indexesToPrerender()) paths.add(edition.csvPath);
+  paths.add(yearNumbersCsvPath(YEAR_NUMBERS_YEAR));
   return paths;
 }
 
 function redirectSources(): Map<string, string> {
   const redirects = new Map<string, string>();
+  redirects.set("/new-year", NEW_YEAR_PATH);
   for (const state of STATES) {
     const source = `/state/${state.code.toLowerCase()}`;
     const target = `/state/${state.slug}`;
@@ -957,6 +1049,7 @@ function redirectSources(): Map<string, string> {
     const target = `/country/${country.slug}`;
     if (source !== target) redirects.set(source, target);
   }
+  redirects.set("/solstice", SOLSTICE_PATH);
   return redirects;
 }
 
@@ -1029,6 +1122,15 @@ function checkEntityJsonLd(collector: Collector) {
     const problems = jsonLdProblems(announcementJsonLd(day.script), ["LearningResource", "BreadcrumbList"]);
     if (problems.length) collector.group("error", "jsonld-invalid", day.path, `Announcement JSON-LD: ${problems.join("; ")}`);
   }
+  const tonight = tonightBedtime();
+  if (tonight) {
+    const problems = jsonLdProblems(bedtimeJsonLd(tonight, BEDTIME_PATH), ["Article", "CreativeWork", "BreadcrumbList"]);
+    if (problems.length) collector.group("error", "jsonld-invalid", BEDTIME_PATH, `Bedtime JSON-LD: ${problems.join("; ")}`);
+  }
+  for (const night of indexableBedtimeNights()) {
+    const problems = jsonLdProblems(bedtimeJsonLd(night, night.path), ["Article", "CreativeWork", "BreadcrumbList"]);
+    if (problems.length) collector.group("error", "jsonld-invalid", night.path, `Bedtime JSON-LD: ${problems.join("; ")}`);
+  }
   for (const challenge of getKindnessChallenges()) {
     const problems = jsonLdProblems(kindnessJsonLd(challenge), ["LearningResource", "BreadcrumbList"]);
     if (problems.length) collector.group("error", "jsonld-invalid", challenge.path, `Kindness JSON-LD: ${problems.join("; ")}`);
@@ -1047,6 +1149,11 @@ function checkEntityJsonLd(collector: Collector) {
   for (const edition of indexesToPrerender()) {
     const problems = jsonLdProblems(indexJsonLd(edition), ["Dataset", "BreadcrumbList"]);
     if (problems.length) collector.group("error", "jsonld-invalid", edition.path, `Good News Index JSON-LD: ${problems.join("; ")}`);
+  }
+  const yearNumbers = getYearNumbersSheet(YEAR_NUMBERS_YEAR);
+  const yearNumberProblems = jsonLdProblems(yearNumbersJsonLd(yearNumbers), ["Dataset", "Article", "BreadcrumbList"]);
+  if (yearNumberProblems.length) {
+    collector.group("error", "jsonld-invalid", yearNumbers.path, `Year numbers JSON-LD: ${yearNumberProblems.join("; ")}`);
   }
   for (const month of shoutoutMonthsToPrerender()) {
     const classes = classesForMonth(month);
@@ -1238,6 +1345,7 @@ function checkNewsSitemap(xml: string, collector: Collector) {
 function contentEdges(link: (from: string, href: string) => void) {
   const chrome = [
     "/",
+    TOP5_CARD_PATH,
     "/local",
     "/world",
     "/submit",
@@ -1247,6 +1355,7 @@ function contentEdges(link: (from: string, href: string) => void) {
     KINDNESS_INDEX_PATH,
     MORNING_ANNOUNCEMENTS_PATH,
     "/kids",
+    BEDTIME_PATH,
     "/topics",
     EXPLAINER_INDEX_PATH,
     ON_THIS_DAY_INDEX_PATH,
@@ -1281,6 +1390,7 @@ function contentEdges(link: (from: string, href: string) => void) {
     "/privacy",
     "/terms",
     "/contact",
+    NEW_YEAR_PATH,
     ...CATEGORIES.map((category) => `/category/${category.slug}`),
   ];
   const quiz = quizzesToPrerender().at(-1);
@@ -1337,6 +1447,8 @@ function contentEdges(link: (from: string, href: string) => void) {
     link(place.path, "/kids");
   }
   linkPaged("/kids", getKidStories(), (story) => `/story/${story.slug}`);
+  link("/kids", BEDTIME_PATH);
+  for (const night of indexableBedtimeNights()) link(BEDTIME_PATH, night.path);
 
   for (const story of stories) {
     const from = `/story/${story.slug}`;

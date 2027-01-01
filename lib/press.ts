@@ -76,6 +76,7 @@ export const PRESS_EDITORIAL_LINKS = [
   { href: "/corrections", label: "Corrections" },
   { href: "/feeds", label: "Feeds" },
   { href: "/sources", label: "Sources" },
+  { href: "/year-in-review/2026/numbers", label: "2026 Good News by the Numbers" },
 ] as const;
 
 export type PressLogo = {
