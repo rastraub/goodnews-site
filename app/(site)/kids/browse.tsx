@@ -20,6 +20,7 @@ import { FAITH_INDEX_PATH } from "@/lib/faith";
 
 import { HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
 import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
+import { CROSSWORD_INDEX_PATH } from "@/lib/crossword";
 
 import { ADVENT_PATH } from "@/lib/advent";
 import { CALENDAR_PATH } from "@/lib/calendar-path";
@@ -93,6 +94,7 @@ export function KidsBrowse({ page }: { page: number }) {
 
           <Link href={HOMESCHOOL_INDEX_PATH}>Homeschool packs</Link>
           <Link href={WORD_SEARCH_INDEX_PATH}>Word search</Link>
+          <Link href={CROSSWORD_INDEX_PATH}>Good News Crossword</Link>
           <Link href={AMBASSADORS_PATH}>Kindness Ambassadors</Link>
           <Link href={GOOD_NEWS_MAP_PATH}>Good News Map</Link>
           {quiz ? (

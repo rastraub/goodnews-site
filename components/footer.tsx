@@ -20,6 +20,7 @@ import { newsBreakBanner, siteConfig, socialLinks } from "@/site.config";
 import { AMBASSADORS_PATH } from "@/lib/ambassador-tip";
 import { HOMESCHOOL_INDEX_PATH } from "@/lib/homeschool";
 import { WORD_SEARCH_INDEX_PATH } from "@/lib/word-search";
+import { CROSSWORD_INDEX_PATH } from "@/lib/crossword";
 
 import { BRIEFING_PATH } from "@/lib/briefing";
 import { LARGE_PRINT_PATH } from "@/lib/large-print";
@@ -92,6 +93,7 @@ export function Footer() {
 
               <li><Link href={HOMESCHOOL_INDEX_PATH}>Homeschool</Link></li>
               <li><Link href={WORD_SEARCH_INDEX_PATH}>Word search</Link></li>
+              <li><Link href={CROSSWORD_INDEX_PATH}>Good News Crossword</Link></li>
               <li><Link href="/kindness-challenge">Kindness Challenge</Link></li>
               <li><Link href={BREAK_INDEX_PATH}>Holiday break pack</Link></li>
               <li><Link href={BINGO_PATH}>Kindness Bingo</Link></li>

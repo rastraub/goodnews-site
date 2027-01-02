@@ -23,6 +23,7 @@ import { GOOD_NEWS_MAP_PATH } from "./map-path";
 import { MORNING_ANNOUNCEMENTS_PATH } from "./morning-announcements";
 import { placeLabel } from "./present";
 import { quizzesToPrerender } from "./quiz";
+import { CROSSWORD_INDEX_PATH, latestCrossword } from "./crossword";
 import { absoluteUrl } from "./seo";
 import { getPublishedStories, type Story } from "./stories";
 import { stateName } from "./states";
@@ -180,6 +181,15 @@ function classroomLines(): string[] {
         "Good News Quiz",
         "/quiz",
         "A weekly quiz on verified good news, with a kid mode and a printable copy for class.",
+      ),
+    );
+  }
+  if (latestCrossword()) {
+    lines.push(
+      item(
+        "Good News Crossword",
+        CROSSWORD_INDEX_PATH,
+        "A weekly crossword from that week's stories, with a kid grid, an adult grid, and a printable copy.",
       ),
     );
   }

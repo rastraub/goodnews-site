@@ -27,6 +27,7 @@ import { COACHES_INDEX_PATH } from "@/lib/coaches-pack";
 
 import { homeschoolByStart } from "@/lib/homeschool";
 import { wordSearchByStart } from "@/lib/word-search";
+import { crosswordForMonday } from "@/lib/crossword";
 import { siteConfig } from "@/site.config";
 
 export const dynamic = "force-static";
@@ -111,6 +112,7 @@ export default async function ClassroomPackPage({ params }: Props) {
         <p className="link-pills no-print">
           {homeschoolByStart(pack.start) ? <Link href={`/homeschool/week/${pack.start}`}>Homeschool pack for this week</Link> : null}
           {wordSearchByStart(pack.start) ? <Link href={`/word-search/${pack.start}`}>Word search for this week</Link> : null}
+          {crosswordForMonday(pack.start) ? <Link href={crosswordForMonday(pack.start)?.path ?? "/crossword"}>Crossword for this week</Link> : null}
           <Link href="/kids">Classroom stories</Link>
         </p>
         <div className="pack-actions no-print">
