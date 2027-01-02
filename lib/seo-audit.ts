@@ -56,6 +56,7 @@ import { parseMonthDaySlug } from "./calendar-day";
 import { getOutletForStory, getOutlets } from "./outlets";
 import { archivePageParams, listingPageParams, pageCount, pagePath, pageSlice, STORY_PAGE_SIZE } from "./paging";
 import { quizJsonLd, quizzesToPrerender } from "./quiz";
+import { CROSSWORD_INDEX_PATH, crosswordsToPrerender } from "./crossword";
 import { absoluteUrl, isWithinHours, listingJsonLd, siteGraphJsonLd, storyJsonLd } from "./seo";
 import { getSpanishEdition, loadSpanishEditions, spanishEditionJsonLd } from "./spanish-editions";
 import { getByCategory, getByCountry, getByState, getPublishedStories, relatedStories } from "./stories";
@@ -425,6 +426,7 @@ function buildRoutes(): RouteSpec[] {
     { path: newsBreakBanner.path, kind: "news-break", expect: "index", file: "app/(site)/news-break/page.tsx", schema: "entity", sourceFile: "app/(site)/news-break/page.tsx" },
     { path: "/week", kind: "week-index", expect: "index", file: "app/(site)/week/page.tsx", schema: "listing", sourceFile: "app/(site)/week/page.tsx" },
     { path: "/quiz", kind: "quiz-index", expect: "index", file: "app/(site)/quiz/page.tsx", schema: "entity", sourceFile: "app/(site)/quiz/page.tsx" },
+    { path: CROSSWORD_INDEX_PATH, kind: "crossword-index", expect: "index", file: "app/(site)/crossword/page.tsx", schema: "entity", sourceFile: "app/(site)/crossword/page.tsx" },
     { path: CLASSROOM_INDEX_PATH, kind: "classroom-index", expect: "index", file: "app/(site)/classroom/page.tsx", schema: "entity", sourceFile: "app/(site)/classroom/page.tsx" },
     { path: EXPLAINER_INDEX_PATH, kind: "explainer-index", expect: "index", file: "app/(site)/explainers/page.tsx", schema: "entity", sourceFile: "app/(site)/explainers/page.tsx" },
     { path: ON_THIS_DAY_INDEX_PATH, kind: "on-this-day-index", expect: "index", file: "app/(site)/on-this-day/page.tsx", schema: "entity", sourceFile: "app/(site)/on-this-day/page.tsx" },
@@ -630,6 +632,17 @@ function buildRoutes(): RouteSpec[] {
       params: { start: quiz.start },
       schema: "entity",
       sourceFile: "app/(site)/quiz/[start]/page.tsx",
+    });
+  }
+  for (const puzzle of crosswordsToPrerender()) {
+    add({
+      path: puzzle.path,
+      kind: "crossword",
+      expect: "index",
+      file: "app/(site)/crossword/[week]/page.tsx",
+      params: { week: puzzle.week },
+      schema: "entity",
+      sourceFile: "app/(site)/crossword/[week]/page.tsx",
     });
   }
   for (const pack of packsToPrerender()) {
@@ -1285,6 +1298,7 @@ function contentEdges(link: (from: string, href: string) => void) {
   ];
   const quiz = quizzesToPrerender().at(-1);
   if (quiz) chrome.push(quiz.path);
+  chrome.push(CROSSWORD_INDEX_PATH);
   for (const href of chrome) link("__chrome__", href);
 
   for (const state of STATES) link("/local", `/state/${state.slug}`);
@@ -1293,6 +1307,7 @@ function contentEdges(link: (from: string, href: string) => void) {
   for (const place of kidPlaces()) link("/kids", place.path);
   for (const week of weeksToPrerender()) link("/week", week.path);
   for (const item of quizzesToPrerender()) link("/quiz", item.path);
+  for (const item of crosswordsToPrerender()) link(CROSSWORD_INDEX_PATH, item.path);
   for (const pack of packsToPrerender()) link(CLASSROOM_INDEX_PATH, pack.path);
   link("/es", "/es/buenas-noticias");
   for (const edition of loadSpanishEditions()) link("/es/buenas-noticias", edition.path);
