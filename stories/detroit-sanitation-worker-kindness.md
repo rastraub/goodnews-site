@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.clickondetroit.com/news/local/2026/12/30/detroit-mom-captures-heartwarming-moment-between-autistic-son-sanitation-worker/"
     kind: learn
 featured: false
-top5: 2
 cheers: 0
 draft: false
 editorApproved: true

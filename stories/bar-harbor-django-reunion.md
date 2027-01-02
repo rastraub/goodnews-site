@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.wabi.tv/2026/12/31/lost-bar-harbor-dog-reunited-with-family-after-four-day-search/"
     kind: learn
 featured: false
-top5: 4
 cheers: 0
 draft: false
 editorApproved: true

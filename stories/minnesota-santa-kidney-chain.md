@@ -25,8 +25,7 @@ howToHelp:
   - label: "Read the KIMT story"
     url: "https://www.kimt.com/news/real-life-santa-donates-kidney-starting-domino-effect-of-giving/article_f5c68728-8c80-5614-b3ee-3e152e0de8e7.html"
     kind: learn
-featured: true
-top5: 1
+featured: false
 cheers: 0
 draft: false
 editorApproved: true

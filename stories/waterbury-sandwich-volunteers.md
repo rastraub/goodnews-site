@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.wfsb.com/2026/12/31/volunteers-make-thousands-sandwiches-neighbors-need-waterbury/"
     kind: learn
 featured: false
-top5: 5
 cheers: 0
 draft: false
 editorApproved: true

@@ -25,7 +25,6 @@ howToHelp:
     url: "https://www.vaildaily.com/news/vail-youth-ballet-company-celebrates-three-decades-of-building-a-dance-community/"
     kind: learn
 featured: false
-top5: 3
 cheers: 0
 draft: false
 editorApproved: true
